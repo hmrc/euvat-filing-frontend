@@ -19,12 +19,14 @@ package controllers.supportingdocuments
 import controllers.actions.*
 import forms.supportingdocuments.UploadFileFormProvider
 import forms.supportingdocuments.UploadFileFormProvider.fileErrorKey
-import models.UploadFileError
+import models.{UploadFileError, UserAnswers}
+import models.responses.{UploadSummary, UploadSummaryResponse}
 import play.api.Logging
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.*
-import queries.ClaimApplicationResponseQuery
+import queries.{ClaimApplicationResponseQuery, UploadSummaryQuery}
+import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -41,6 +43,7 @@ class UploadFileController @Inject() (
   requireData: DataRequiredAction,
   formProvider: UploadFileFormProvider,
   euVatRefundsService: EuVatRefundsService,
+  sessionRepository: SessionRepository,
   val controllerComponents: MessagesControllerComponents,
   view: UploadFileView
 )(implicit ec: ExecutionContext)
@@ -50,7 +53,6 @@ class UploadFileController @Inject() (
 
   private def form: Form[Option[String]] = formProvider()
 
-  // TODO: check for a reusable upload first (F6.1 - Get Upload Summary) once it is built.
   def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
@@ -65,16 +67,37 @@ class UploadFileController @Inject() (
           .map(UploadFileError.fromUpscanErrorCode)
           .fold(form)(error => form.withError(fileErrorKey, error.messageKey))
 
-        euVatRefundsService
-          .createUploadTracking(applicationId)
-          .map { uploadTracking =>
-            Ok(view(preparedForm, uploadTracking.uploadUrl, uploadTracking.fields))
-              .withHeaders("Cache-Control" -> "no-store")
-          }
+        (for {
+          summary             <- euVatRefundsService.getUploadSummary(applicationId)
+          _                   <- storeSummary(request.userAnswers, summary)
+          (uploadUrl, fields) <- awaitingUpload(summary).fold(startNewUpload(applicationId))(Future.successful)
+        } yield Ok(view(preparedForm, uploadUrl, fields)).withHeaders("Cache-Control" -> "no-store"))
           .recover { case ex =>
             logger.error(s"Could not start a supporting document upload for application $applicationId", ex)
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
     }
+  }
+
+  // an upload still waiting for its file is reused, so upscan initiate is not called again
+  private def awaitingUpload(summary: Option[UploadSummaryResponse]): Option[(String, Map[String, String])] =
+    for {
+      uploads   <- summary.map(_.uploads)
+      upload    <- uploads.find(_.fileStatus == UploadSummary.AwaitingUpload)
+      uploadUrl <- upload.uploadUrl
+      fields    <- upload.fields
+    } yield {
+      logger.info(s"Reusing upload ${upload.reference} that is awaiting upload")
+      (uploadUrl, fields)
+    }
+
+  private def startNewUpload(applicationId: Long)(implicit hc: HeaderCarrier): Future[(String, Map[String, String])] =
+    euVatRefundsService
+      .createUploadTracking(applicationId)
+      .map(uploadTracking => (uploadTracking.uploadUrl, uploadTracking.fields))
+
+  private def storeSummary(userAnswers: UserAnswers, summary: Option[UploadSummaryResponse]): Future[Unit] = {
+    val updatedAnswers = summary.fold(userAnswers.remove(UploadSummaryQuery))(userAnswers.set(UploadSummaryQuery, _))
+    Future.fromTry(updatedAnswers).flatMap(sessionRepository.set).map(_ => ())
   }
 }

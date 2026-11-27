@@ -134,4 +134,7 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
     } yield ()
   }
 
+
+  def getUploadSummary(applicationId: Long)(implicit hc: HeaderCarrier): Future[Option[UploadSummaryResponse]] =
+    euVatRefundsConnector.getUploadSummary(applicationId)
 }

@@ -227,6 +227,11 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .get(url"$euVatRefundsBaseUrl/get-application-counts/$applicationId")
       .execute[ApplicationCountsResponse]
 
+  def getUploadSummary(applicationId: Long)(implicit hc: HeaderCarrier): Future[Option[UploadSummaryResponse]] =
+    http
+      .get(url"$euVatRefundsBaseUrl/$applicationId/get-upload-results")
+      .execute[Option[UploadSummaryResponse]]
+
   def getAttachmentDetails(applicationId: Long, attachmentNumber: Int)(implicit hc: HeaderCarrier): Future[AttachmentDetailsResponse] =
     http
       .get(url"$euVatRefundsBaseUrl/get-attachment-details/$applicationId/$attachmentNumber")
