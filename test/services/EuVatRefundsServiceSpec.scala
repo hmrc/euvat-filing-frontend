@@ -750,4 +750,31 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       verify(mockSessionRepository, never()).set(any[UserAnswers])
     }
   }
+
+  "EuVatRefundsService.getUploadSummary" - {
+
+    val expectedResponse = UploadSummaryResponse(
+      applicationId = 133L,
+      uploads =
+        Seq(UploadSummary("upload-1", "ref-123", UploadSummary.AwaitingUpload, Some("https://upscan.example/upload"), Some(Map("key" -> "ref-123"))))
+    )
+
+    "should return the upload summary from the connector" in {
+      when(mockConnector.getUploadSummary(mockitoEq(133L))(any()))
+        .thenReturn(Future.successful(Some(expectedResponse)))
+
+      service.getUploadSummary(133L)(hc).futureValue mustEqual Some(expectedResponse)
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+
+      when(mockConnector.getUploadSummary(any[Long]())(any()))
+        .thenReturn(Future.failed(failure))
+
+      whenReady(service.getUploadSummary(133L).failed) { ex =>
+        ex mustEqual failure
+      }
+    }
+  }
 }

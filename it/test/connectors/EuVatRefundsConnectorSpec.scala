@@ -1018,4 +1018,39 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       }
     }
   }
+
+  "EuVatRefundsConnector.getUploadSummary" should {
+    val expectedResponse = UploadSummaryResponse(
+      applicationId = 133L,
+      uploads = Seq(
+        UploadSummary("upload-1", "ref-123", UploadSummary.AwaitingUpload, Some("https://upscan.example/upload"), Some(Map("key" -> "ref-123")))
+      )
+    )
+
+    "call the correct URL and return the upload summary" in {
+      reset(mockHttp, mockRequestBuilder)
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[Option[UploadSummaryResponse]](any(), any()))
+        .thenReturn(Future.successful(Some(expectedResponse)))
+
+      connector.getUploadSummary(133L).futureValue shouldBe Some(expectedResponse)
+
+      verify(mockHttp).get(url"$baseUrl/133/get-upload-results")
+      verify(mockRequestBuilder).execute[Option[UploadSummaryResponse]](any(), any())
+    }
+
+    "propagate failures from the HTTP client" in {
+      reset(mockHttp, mockRequestBuilder)
+      val failure = UpstreamErrorResponse("Service error", 500)
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[Option[UploadSummaryResponse]](any(), any()))
+        .thenReturn(Future.failed(failure))
+
+      whenReady(connector.getUploadSummary(133L).failed) { ex =>
+        ex shouldBe failure
+      }
+    }
+  }
 }

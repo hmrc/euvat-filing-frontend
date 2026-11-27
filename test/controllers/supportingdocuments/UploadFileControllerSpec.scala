@@ -17,13 +17,17 @@
 package controllers.supportingdocuments
 
 import base.SpecBase
-import models.responses.{ApplicationResponse, CreateUploadTrackingResponse}
+import models.UserAnswers
+import models.responses.{ApplicationResponse, CreateUploadTrackingResponse, UploadSummary, UploadSummaryResponse}
 import org.jsoup.Jsoup
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
 import org.mockito.Mockito.{never, verify, when}
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import queries.ClaimApplicationResponseQuery
+import queries.{ClaimApplicationResponseQuery, UploadSummaryQuery}
+import repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
 import scala.concurrent.Future
@@ -39,6 +43,19 @@ class UploadFileControllerSpec extends SpecBase {
     fields    = Map("key" -> "ref-123", "x-amz-algorithm" -> "AWS4-HMAC-SHA256")
   )
 
+  private def summaryWithUpload(fileStatus: String) = UploadSummaryResponse(
+    applicationId = applicationId,
+    uploads = Seq(
+      UploadSummary(
+        uploadId   = "upload-1",
+        reference  = "ref-existing",
+        fileStatus = fileStatus,
+        uploadUrl  = Some("http://localhost:9570/upscan/existing-upload"),
+        fields     = Some(Map("key" -> "ref-existing"))
+      )
+    )
+  )
+
   private val userAnswersWithApplication =
     emptyUserAnswers
       .set(ClaimApplicationResponseQuery, ApplicationResponse(applicationId = applicationId, applicationNumber = "GB123456789", updateSeqNumber = 1))
@@ -48,19 +65,73 @@ class UploadFileControllerSpec extends SpecBase {
   private def uploadTrackingReturns(result: Future[CreateUploadTrackingResponse]): Unit =
     when(mockEuVatRefundsService.createUploadTracking(any[Long]())(any())).thenReturn(result)
 
-  private def applicationWithUpload = {
-    uploadTrackingReturns(Future.successful(uploadTracking))
-    applicationBuilder(userAnswers = Some(userAnswersWithApplication)).build()
+  private def uploadSummaryReturns(result: Future[Option[UploadSummaryResponse]]): Unit =
+    when(mockEuVatRefundsService.getUploadSummary(any[Long]())(any())).thenReturn(result)
+
+  private def sessionRepositoryThatSaves(): SessionRepository = {
+    val sessionRepository = mock[SessionRepository]
+    when(sessionRepository.set(any())).thenReturn(Future.successful(true))
+    sessionRepository
   }
+
+  private def applicationWith(summary: Option[UploadSummaryResponse], sessionRepository: SessionRepository = sessionRepositoryThatSaves()) = {
+    uploadSummaryReturns(Future.successful(summary))
+    uploadTrackingReturns(Future.successful(uploadTracking))
+    applicationBuilder(userAnswers = Some(userAnswersWithApplication))
+      .overrides(bind[SessionRepository].toInstance(sessionRepository))
+      .build()
+  }
+
+  private def applicationWithUpload = applicationWith(summary = None)
 
   "UploadFileController.onPageLoad" - {
 
-    "must start an upscan upload for the application" in {
+    "must start an upscan upload when the application has no uploads" in {
       val application = applicationWithUpload
 
       running(application) {
         status(route(application, FakeRequest(GET, onPageLoadUrl)).value) mustEqual OK
+        verify(mockEuVatRefundsService).getUploadSummary(mockitoEq(applicationId))(any())
         verify(mockEuVatRefundsService).createUploadTracking(mockitoEq(applicationId))(any())
+      }
+    }
+
+    "must reuse the upload awaiting a file and not start a new one" in {
+      val application = applicationWith(summary = Some(summaryWithUpload(UploadSummary.AwaitingUpload)))
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+        val content = contentAsString(result)
+
+        status(result) mustEqual OK
+        content must include("""action="http://localhost:9570/upscan/existing-upload"""")
+        content must include("""name="key" value="ref-existing"""")
+        verify(mockEuVatRefundsService, never()).createUploadTracking(any[Long]())(any())
+      }
+    }
+
+    "must start a new upload when the existing upload is no longer awaiting a file" in {
+      val application = applicationWith(summary = Some(summaryWithUpload("VALIDATED")))
+
+      running(application) {
+        val content = contentAsString(route(application, FakeRequest(GET, onPageLoadUrl)).value)
+
+        content must include(s"""action="${uploadTracking.uploadUrl}"""")
+        verify(mockEuVatRefundsService).createUploadTracking(mockitoEq(applicationId))(any())
+      }
+    }
+
+    "must store the upload summary in the session" in {
+      val sessionRepository = sessionRepositoryThatSaves()
+      val summary = summaryWithUpload(UploadSummary.AwaitingUpload)
+      val application = applicationWith(summary = Some(summary), sessionRepository = sessionRepository)
+
+      running(application) {
+        status(route(application, FakeRequest(GET, onPageLoadUrl)).value) mustEqual OK
+
+        val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(sessionRepository).set(savedAnswers.capture())
+        savedAnswers.getValue.get(UploadSummaryQuery).value mustEqual summary
       }
     }
 
@@ -139,9 +210,27 @@ class UploadFileControllerSpec extends SpecBase {
       }
     }
 
+    "must redirect to Journey Recovery when the upload summary cannot be retrieved" in {
+      uploadSummaryReturns(Future.failed(UpstreamErrorResponse("Service error", 500)))
+      val application = applicationBuilder(userAnswers = Some(userAnswersWithApplication))
+        .overrides(bind[SessionRepository].toInstance(sessionRepositoryThatSaves()))
+        .build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        verify(mockEuVatRefundsService, never()).createUploadTracking(any[Long]())(any())
+      }
+    }
+
     "must redirect to Journey Recovery when the upload cannot be started" in {
+      uploadSummaryReturns(Future.successful(None))
       uploadTrackingReturns(Future.failed(UpstreamErrorResponse("No application found", 404)))
-      val application = applicationBuilder(userAnswers = Some(userAnswersWithApplication)).build()
+      val application = applicationBuilder(userAnswers = Some(userAnswersWithApplication))
+        .overrides(bind[SessionRepository].toInstance(sessionRepositoryThatSaves()))
+        .build()
 
       running(application) {
         val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
@@ -159,6 +248,7 @@ class UploadFileControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        verify(mockEuVatRefundsService, never()).getUploadSummary(any[Long]())(any())
         verify(mockEuVatRefundsService, never()).createUploadTracking(any[Long]())(any())
       }
     }
