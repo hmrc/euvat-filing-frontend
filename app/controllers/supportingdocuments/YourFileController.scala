@@ -16,79 +16,413 @@
 
 package controllers.supportingdocuments
 
+import config.FrontendAppConfig
+import connectors.EuVatRefundsConnector
 import controllers.actions.*
 import forms.supportingdocuments.YourFileFormProvider
+import models.responses.ApplicationResponse
+import models.{FileStatus, UploadSummary, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
-import models.YourFile
 import pages.supportingdocuments.YourFilePage
-import play.api.data.Form
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.libs.json.Json
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, RequestHeader, Result}
+import queries.ClaimApplicationResponseQuery
+import repositories.SessionRepository
+import services.EuVatRefundsService
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import views.html.supportingdocuments.YourFileView
 
 import javax.inject.Inject
-import repositories.SessionRepository
 import scala.concurrent.{ExecutionContext, Future}
 
 class YourFileController @Inject() (
-  override val messagesApi: MessagesApi,
-  identify: IdentifierAction,
-  getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
-  navigator: SupportingDocumentsNavigator,
-  sessionRepository: SessionRepository,
-  formProvider: YourFileFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: YourFileView
-)(implicit ec: ExecutionContext)
-    extends FrontendBaseController
-    with I18nSupport {
+                                     override val messagesApi: MessagesApi,
+                                     identify: IdentifierAction,
+                                     getData: DataRetrievalAction,
+                                     requireData: DataRequiredAction,
+                                     navigator: SupportingDocumentsNavigator,
+                                     sessionRepository: SessionRepository,
+                                     euVatRefundsConnector: EuVatRefundsConnector,
+                                     euVatRefundsService: EuVatRefundsService,
+                                     appConfig: FrontendAppConfig,
+                                     formProvider: YourFileFormProvider,
+                                     val controllerComponents: MessagesControllerComponents,
+                                     view: YourFileView
+                                   )(implicit ec: ExecutionContext)
+  extends FrontendBaseController
+    with I18nSupport
+    with Logging {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-    request.userAnswers.get(YourFilePage) match {
-      case Some(yourFile) =>
-        Future.successful(Ok(view(yourFile, formProvider().fill(yourFile.description))))
+  def onPageLoad(): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async {
+      implicit request =>
 
-      case None =>
-        // TODO: F6.1/F6.4 - use the real filename from the backend upload summary; the upscan reference is a placeholder
-        request.getQueryString("key") match {
-          case Some(reference) =>
-            val yourFile = YourFile(filename = reference, description = None)
-            Future
-              .fromTry(request.userAnswers.set(YourFilePage, yourFile))
-              .flatMap(sessionRepository.set)
-              .map(_ => Ok(view(yourFile, formProvider())))
-          case None =>
-            Future.successful(Redirect(routes.UploadFileController.onPageLoad()))
+        val applicationId =
+          request.userAnswers
+            .get(ClaimApplicationResponseQuery)
+            .map(_.applicationId)
+
+        val reference =
+          request
+            .getQueryString("key")
+            .orElse(
+              request.userAnswers
+                .get(YourFilePage)
+                .map(_.reference)
+            )
+
+        (applicationId, reference) match {
+          case (Some(id), Some(uploadReference)) =>
+            loadUpload(
+              applicationId = id,
+              reference     = uploadReference,
+              userAnswers   = request.userAnswers
+            )
+
+          case (None, _) =>
+            logger.warn(
+              "Application ID was not available when loading the Your File page"
+            )
+
+            Future.successful(
+              Redirect(
+                routes.UploadFileController.onPageLoad()
+              )
+            )
+
+          case (_, None) =>
+            logger.warn(
+              "Upscan reference was not available when loading the Your File page"
+            )
+
+            Future.successful(
+              Redirect(
+                routes.UploadFileController.onPageLoad()
+              )
+            )
         }
     }
-  }
 
-  def onRemove(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-    // TODO: call to delete Upload Tracking before clearing the UI-only tracking record.
-    clearUpload(request.userAnswers).map(_ => Redirect(routes.UploadFileController.onPageLoad()))
-  }
+  def uploadStatus(
+                    uploadId: String
+                  ): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async {
+      implicit request =>
 
-  def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-    request.userAnswers.get(YourFilePage) match {
-      case None => Future.successful(Redirect(routes.UploadFileController.onPageLoad()))
-      case Some(yourFile) =>
-        val boundForm = formProvider().bindFromRequest()
-        if (boundForm.hasErrors) {
-          Future.successful(BadRequest(view(yourFile, boundForm)))
-        } else {
-          val updatedAnswers =
-            request.userAnswers.set(YourFilePage, yourFile.copy(description = boundForm.value.flatten))
-          Future
-            .fromTry(updatedAnswers)
-            .flatMap { answers =>
-              sessionRepository.set(answers).map(_ => Redirect(navigator.navigateFromYourFilePage(answers)))
+        euVatRefundsConnector
+          .getUploadStatus(uploadId)
+          .map { response =>
+            response.fileStatus match {
+              case FileStatus.AwaitingUpload =>
+                Ok(
+                  Json.obj(
+                    "fileStatus" -> response.fileStatus,
+                    "isFinal"    -> false
+                  )
+                )
+
+              case FileStatus.Ready =>
+                Ok(
+                  Json.obj(
+                    "fileStatus" -> response.fileStatus,
+                    "fileName"   -> response.fileName,
+                    "isFinal"    -> true
+                  )
+                )
+
+              case FileStatus.Failed =>
+                Ok(
+                  Json.obj(
+                    "isFinal" -> true,
+                    "redirectUrl" ->
+                      (
+                        routes.UploadFileController.onPageLoad().url +
+                          "?errorCode=UploadFailed"
+                        )
+                  )
+                )
             }
+          }
+    }
+
+  def onRemove(): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async {
+      implicit request =>
+
+        // TODO:
+        // Add a backend call to remove the upload tracking record using:
+        //
+        // request.userAnswers
+        //   .get(YourFilePage)
+        //   .map(_.uploadId)
+
+        clearUpload(request.userAnswers).map { _ =>
+          Redirect(
+            routes.UploadFileController.onPageLoad()
+          )
         }
     }
+
+  def onSubmit(): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async {
+      implicit request =>
+
+        implicit val hc: HeaderCarrier =
+          HeaderCarrierConverter.fromRequestAndSession(
+            request,
+            request.session
+          )
+
+        (
+          request.userAnswers.get(YourFilePage),
+          request.userAnswers.get(ClaimApplicationResponseQuery)
+        ) match {
+          case (None, _) =>
+            Future.successful(
+              Redirect(
+                routes.UploadFileController.onPageLoad()
+              )
+            )
+
+          case (_, None) =>
+            logger.warn(
+              "Missing application details when adding a supporting document"
+            )
+
+            Future.successful(
+              Redirect(
+                controllers.routes.JourneyRecoveryController.onPageLoad()
+              )
+            )
+
+          case (Some(yourFile), Some(_))
+            if yourFile.fileStatus != FileStatus.Ready =>
+            logger.warn(
+              s"Attempt to add attachment before upload ${yourFile.uploadId} was ready"
+            )
+
+            Future.successful(
+              Redirect(
+                routes.YourFileController.onPageLoad()
+              )
+            )
+
+          case (Some(yourFile), Some(application)) =>
+            formProvider()
+              .bindFromRequest()
+              .fold(
+                formWithErrors =>
+                  Future.successful(
+                    BadRequest(
+                      renderView(
+                        yourFile = yourFile,
+                        form = formWithErrors
+                      )
+                    )
+                  ),
+                description =>
+                  euVatRefundsService
+                    .addUploadedAttachment(
+                      applicationId = application.applicationId,
+                      uploadId = yourFile.uploadId,
+                      fileDescription = description,
+                      updateSequenceNumber = application.updateSeqNumber
+                    )
+                    .flatMap { response =>
+                      saveAttachmentResultAndNavigate(
+                        updatedSequenceNumber = response.updateSequenceNumber,
+                        application = application,
+                        userAnswers = request.userAnswers
+                      )
+                    }
+              )
+        }
+    }
+
+  private def saveAttachmentResultAndNavigate(
+                                               updatedSequenceNumber: Int,
+                                               application: ApplicationResponse,
+                                               userAnswers: UserAnswers
+                                             ): Future[Result] = {
+
+    val updatedApplication =
+      application.copy(
+        updateSeqNumber = updatedSequenceNumber
+      )
+
+    for {
+      answersWithUpdatedApplication <-
+        Future.fromTry(
+          userAnswers.set(
+            ClaimApplicationResponseQuery,
+            updatedApplication
+          )
+        )
+
+      updatedAnswers <-
+        Future.fromTry(
+          answersWithUpdatedApplication.remove(
+            YourFilePage
+          )
+        )
+
+      _ <-
+        sessionRepository.set(updatedAnswers)
+
+    } yield Redirect(
+      navigator.navigateFromYourFilePage()
+    )
   }
 
-  private def clearUpload(userAnswers: models.UserAnswers): Future[Unit] =
-    Future.fromTry(userAnswers.remove(YourFilePage)).flatMap(sessionRepository.set).map(_ => ())
+  private def loadUpload(
+                          applicationId: Long,
+                          reference: String,
+                          userAnswers: UserAnswers
+                        )(implicit request: RequestHeader): Future[Result] =
+    euVatRefundsConnector
+      .getUploadSummary(applicationId)
+      .flatMap { response =>
+        response.uploads
+          .find(_.reference == reference) match {
+          case None =>
+            logger.warn(
+              s"No upload was found for application $applicationId and reference $reference"
+            )
+
+            Future.successful(
+              Redirect(
+                routes.UploadFileController.onPageLoad()
+              )
+            )
+
+          case Some(upload) =>
+            handleUpload(
+              applicationId = applicationId,
+              upload        = upload,
+              userAnswers   = userAnswers
+            )
+        }
+      }
+
+  private def handleUpload(
+                            applicationId: Long,
+                            upload: UploadSummary,
+                            userAnswers: UserAnswers
+                          )(implicit request: RequestHeader): Future[Result] =
+    upload.fileStatus match {
+      case FileStatus.Failed =>
+        logger.warn(
+          s"Upload ${upload.uploadId} failed for application $applicationId"
+        )
+
+        clearUpload(userAnswers).map { _ =>
+          Redirect(
+            routes.UploadFileController.onPageLoad()
+          )
+        }
+
+      case FileStatus.AwaitingUpload | FileStatus.Ready =>
+        val existingDescription =
+          userAnswers
+            .get(YourFilePage)
+            .filter(_.uploadId == upload.uploadId)
+            .flatMap(_.description)
+
+        val yourFile =
+          YourFile(
+            uploadId    = upload.uploadId,
+            reference   = upload.reference,
+            filename    = upload.fileName,
+            fileStatus  = upload.fileStatus,
+            description = existingDescription
+          )
+
+        saveAndRender(
+          yourFile   = yourFile,
+          userAnswers = userAnswers
+        )
+    }
+
+  private def saveAndRender(
+                             yourFile: YourFile,
+                             userAnswers: UserAnswers
+                           )(implicit request: RequestHeader): Future[Result] =
+    for {
+      updatedAnswers <-
+        Future.fromTry(
+          userAnswers.set(
+            YourFilePage,
+            yourFile
+          )
+        )
+
+      _ <-
+        sessionRepository.set(updatedAnswers)
+
+    } yield {
+      Ok(
+        renderView(
+          yourFile = yourFile,
+          form     = formProvider().fill(yourFile.description)
+        )
+      )
+    }
+
+  private def renderView(
+                          yourFile: YourFile,
+                          form: play.api.data.Form[Option[String]]
+                        )(implicit request: RequestHeader) =
+    view(
+      yourFile               = yourFile,
+      form                   = form,
+      statusUrl =
+        routes.YourFileController
+          .uploadStatus(yourFile.uploadId)
+          .url,
+      refreshIntervalSeconds =
+        appConfig.uploadStatusRefreshIntervalSeconds,
+      maxPollSeconds =
+        appConfig.uploadStatusMaxPollSeconds,
+      timeoutUrl =
+        routes.UploadFileController.onPageLoad()
+    )
+
+  private def saveDescription(
+                               yourFile: YourFile,
+                               description: Option[String],
+                               userAnswers: UserAnswers
+                             ): Future[Result] =
+    for {
+      updatedAnswers <-
+        Future.fromTry(
+          userAnswers.set(
+            YourFilePage,
+            yourFile.copy(
+              description = description
+            )
+          )
+        )
+
+      _ <-
+        sessionRepository.set(updatedAnswers)
+
+    } yield {
+      Redirect(
+        navigator.navigateFromYourFilePage()
+      )
+    }
+
+  private def clearUpload(
+                           userAnswers: UserAnswers
+                         ): Future[Unit] =
+    Future
+      .fromTry(
+        userAnswers.remove(YourFilePage)
+      )
+      .flatMap(sessionRepository.set)
+      .map(_ => ())
 }

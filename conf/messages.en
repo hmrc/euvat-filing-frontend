@@ -749,6 +749,12 @@ supportingDocuments.yourFile.description.label = Additional information (optiona
 supportingDocuments.yourFile.description.hint = You can give the details in your preferred language
 supportingDocuments.yourFile.description.remaining = You have '%{count}' characters remaining
 supportingDocuments.yourFile.description.maxLength = Additional information must be {0} characters or less
+supportingDocuments.uploadFile.defaultFileName=Your file
+supportingDocuments.uploadFile.status.uploading=Your file is uploading
+supportingDocuments.uploadFile.status.uploaded=Your file has been uploaded
+supportingDocuments.uploadFile.status.uploadingTag=Uploading
+supportingDocuments.uploadFile.status.uploadedTag=Uploaded
+supportingDocuments.uploadFile.refreshPageLink=Refresh the page
 
 submitClaimDeclaration.title = Make declaration and submit your claim
 submitClaimDeclaration.heading = Make declaration and submit your claim

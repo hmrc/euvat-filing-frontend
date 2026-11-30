@@ -18,8 +18,15 @@ package models
 
 import play.api.libs.json.{Json, OFormat}
 
-final case class YourFile(filename: String, description: Option[String])
+final case class YourFile(
+                           uploadId: String,
+                           reference: String,
+                           filename: Option[String],
+                           fileStatus: FileStatus,
+                           description: Option[String]
+                         )
 
-object YourFile {
-  implicit val format: OFormat[YourFile] = Json.format[YourFile]
-}
+object YourFile:
+
+  implicit val format: OFormat[YourFile] =
+    Json.format[YourFile]

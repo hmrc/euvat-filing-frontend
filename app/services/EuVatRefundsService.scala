@@ -107,6 +107,22 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
   def createUploadTracking(applicationId: Long)(implicit hc: HeaderCarrier): Future[CreateUploadTrackingResponse] =
     euVatRefundsConnector.createUploadTracking(applicationId)
 
+  def addUploadedAttachment(
+                             applicationId: Long,
+                             uploadId: String,
+                             fileDescription: Option[String],
+                             updateSequenceNumber: Int
+                           )(implicit hc: HeaderCarrier): Future[AddAttachmentResponse] =
+    euVatRefundsConnector.addUploadedAttachment(
+      applicationId = applicationId,
+      uploadId = uploadId,
+      request = CompleteUploadRequest(
+        fileDescription = fileDescription,
+        updateSequenceNumber = updateSequenceNumber
+      )
+    )
+
+
   def getApplicationCounts(applicationId: Long)(implicit hc: HeaderCarrier): Future[ApplicationCountsResponse] =
     euVatRefundsConnector.getApplicationCounts(applicationId)
 

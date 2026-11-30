@@ -23,48 +23,51 @@ import queries.UploadedFileStatusQuery
 
 class SupportingDocumentsNavigatorSpec extends SpecBase {
 
-  private val navigator = new SupportingDocumentsNavigator()
+  private val navigator =
+    new SupportingDocumentsNavigator()
 
   "SupportingDocumentsNavigator" - {
 
     "must go from the before you start page to AnyDocumentsController" in {
-      navigator.navigateFromBeforeYouStartPage() mustBe supportingDocumentsRoutes.AnyDocumentsController.onPageLoad()
+      navigator.navigateFromBeforeYouStartPage() mustBe
+        supportingDocumentsRoutes.AnyDocumentsController.onPageLoad()
     }
 
     "must go from AnyDocumentsPage to UploadFileController when the user has documents" in {
-      val answers = emptyUserAnswers.set(AnyDocumentsPage, true).success.value
+      val answers =
+        emptyUserAnswers
+          .set(AnyDocumentsPage, true)
+          .success
+          .value
 
-      navigator.navigateFromAnyDocumentsPage(answers) mustBe supportingDocumentsRoutes.UploadFileController.onPageLoad()
+      navigator.navigateFromAnyDocumentsPage(answers) mustBe
+        supportingDocumentsRoutes.UploadFileController.onPageLoad()
     }
 
     "must go from AnyDocumentsPage to TaskListDashboardController when the user has no documents" in {
-      val answers = emptyUserAnswers.set(AnyDocumentsPage, false).success.value
+      val answers =
+        emptyUserAnswers
+          .set(AnyDocumentsPage, false)
+          .success
+          .value
 
-      navigator.navigateFromAnyDocumentsPage(answers) mustBe controllers.routes.TaskListDashboardController.onPageLoad()
+      navigator.navigateFromAnyDocumentsPage(answers) mustBe
+        controllers.routes.TaskListDashboardController.onPageLoad()
     }
 
     "must go from AnyDocumentsPage to Journey Recovery when no answer is saved" in {
-      navigator.navigateFromAnyDocumentsPage(emptyUserAnswers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      navigator.navigateFromAnyDocumentsPage(emptyUserAnswers) mustBe
+        controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-    "must go from the your file page to UploadedFilesController when the upload is validated" in {
-      val answers = emptyUserAnswers.set(UploadedFileStatusQuery, "VALIDATED").success.value
-
-      navigator.navigateFromYourFilePage(answers) mustBe supportingDocumentsRoutes.UploadedFilesController.onPageLoad()
-    }
-
-    "must go from the your file page back to YourFileController when the upload is not validated" in {
-      val answers = emptyUserAnswers.set(UploadedFileStatusQuery, "UPLOADING").success.value
-
-      navigator.navigateFromYourFilePage(answers) mustBe supportingDocumentsRoutes.YourFileController.onPageLoad()
+    "must go from the your file page to UploadedFilesController" in {
+      navigator.navigateFromYourFilePage() mustBe
+        supportingDocumentsRoutes.UploadedFilesController.onPageLoad()
     }
 
     "must go from the uploaded files page to TaskListDashboardController" in {
-      navigator.navigateFromUploadedFilesPage() mustBe controllers.routes.TaskListDashboardController.onPageLoad()
-    }
-
-    "must go from the your file page to YourFileController when the upload status is missing" in {
-      navigator.navigateFromYourFilePage(emptyUserAnswers) mustBe supportingDocumentsRoutes.YourFileController.onPageLoad()
+      navigator.navigateFromUploadedFilesPage() mustBe
+        controllers.routes.TaskListDashboardController.onPageLoad()
     }
 
     "must go from RemoveFilePage to the Uploaded files page" in {

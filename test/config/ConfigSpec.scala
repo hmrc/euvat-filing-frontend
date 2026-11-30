@@ -72,7 +72,10 @@ class ConfigSpec extends SpecBase {
         "refund.start.earliest.month"                      -> 1,
         "refund.start.earliest.year"                       -> 1,
         "refund.start.latest.month"                        -> 1,
-        "refund.start.latest.year"                         -> 1
+        "refund.start.latest.year"                         -> 1,
+        "upscan.status.refreshIntervalSeconds"             -> 2,
+        "upscan.status.maxPollSeconds"                     -> 60
+
       )
 
       val config = Configuration(base.toSeq*)
@@ -84,6 +87,9 @@ class ConfigSpec extends SpecBase {
 
       val countries = appConfig.countriesInEU
       countries mustBe Map("UK" -> "United Kingdom", "DE" -> "Germany")
+
+      appConfig.uploadStatusRefreshIntervalSeconds mustBe 2
+      appConfig.uploadStatusMaxPollSeconds mustBe 60
     }
   }
 }
