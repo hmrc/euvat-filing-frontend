@@ -658,6 +658,26 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     }
   }
 
+  "EuVatRefundsService.getApplicationCounts" - {
+    val applicationId = 123L
+    val expectedResponse = ApplicationCountsResponse(purchaseCount = 2, importCount = 3, attachmentCount = 4)
+
+    "should return application counts from the connector" in {
+      when(mockConnector.getApplicationCounts(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getApplicationCounts(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getApplicationCounts(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getApplicationCounts(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
   "EuVatRefundsService.getAttachmentDetails" - {
     val userAnswers = emptyUserAnswers
 

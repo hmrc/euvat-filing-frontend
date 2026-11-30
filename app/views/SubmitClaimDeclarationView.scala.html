@@ -1,0 +1,57 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import models.responses.ApplicationCountsResponse
+@import uk.gov.hmrc.govukfrontend.views.html.components.*
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
+@import viewmodels.SubmitClaimDeclarationSummary
+
+@this(
+    layout: templates.Layout,
+    formHelper: FormWithCSRF,
+    govukSummaryList: GovukSummaryList,
+    govukButton: GovukButton
+)
+
+@(refundingCountry: String, periodStart: String, periodEnd: String, counts: ApplicationCountsResponse)(implicit request: Request[_], messages: Messages)
+
+@layout(pageTitle = titleNoForm(messages("submitClaimDeclaration.title"))) {
+
+    @formHelper(
+        action = controllers.routes.SubmitClaimDeclarationController.onSubmit,
+        Symbol("autoComplete") -> "off"
+    ) {
+        <h1 class="govuk-heading-l">@messages("submitClaimDeclaration.heading")</h1>
+        <p class="govuk-body-l">@messages("submitClaimDeclaration.review")</p>
+
+        <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.summary.heading")</h2>
+        @govukSummaryList(
+            SummaryList(
+                rows = SubmitClaimDeclarationSummary.rows(refundingCountry, periodStart, periodEnd, counts)
+            )
+        )
+
+        <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.declaration.heading")</h2>
+        <p class="govuk-body">@messages("submitClaimDeclaration.declaration.intro")</p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>@messages("submitClaimDeclaration.declaration.point1")</li>
+            <li>@messages("submitClaimDeclaration.declaration.point2")</li>
+        </ul>
+        <p class="govuk-body">@messages("submitClaimDeclaration.declaration.email")</p>
+
+        @govukButton(ButtonViewModel(messages("submitClaimDeclaration.button")))
+    }
+}

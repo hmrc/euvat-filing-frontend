@@ -750,6 +750,27 @@ supportingDocuments.yourFile.description.hint = You can give the details in your
 supportingDocuments.yourFile.description.remaining = You have '%{count}' characters remaining
 supportingDocuments.yourFile.description.maxLength = Additional information must be {0} characters or less
 
+submitClaimDeclaration.title = Make declaration and submit your claim
+submitClaimDeclaration.heading = Make declaration and submit your claim
+submitClaimDeclaration.review = Review the details of your application.
+submitClaimDeclaration.summary.heading = Claim summary
+submitClaimDeclaration.summary.country = Refunding country
+submitClaimDeclaration.summary.start = Refund period start date
+submitClaimDeclaration.summary.end = Refund period end date
+submitClaimDeclaration.summary.items = Purchases and imports
+submitClaimDeclaration.summary.documents = Supporting documents
+submitClaimDeclaration.item.singular = 1 item added to claim
+submitClaimDeclaration.item.plural = {0} items added to claim
+submitClaimDeclaration.files.none = No files uploaded to claim
+submitClaimDeclaration.files.singular = 1 file uploaded to claim
+submitClaimDeclaration.files.plural = {0} files uploaded to claim
+submitClaimDeclaration.declaration.heading = Declaration
+submitClaimDeclaration.declaration.intro = By submitting this application, I declare that:
+submitClaimDeclaration.declaration.point1 = during the period covered by this application, the applicant business made no supply of goods or services in the Member State of Refund (other than goods and services in respect of which tax is payable solely by the person to whom they are supplied, and certain supporting exempted transport services)
+submitClaimDeclaration.declaration.point2 = the details given in this application are true, and I acknowledge that monies wrongly claimed shall be recovered directly together with any penalty and interest
+submitClaimDeclaration.declaration.email = I understand and accept that further communications about this application will be conducted by email to the email address I supplied.
+submitClaimDeclaration.button = Accept and submit
+
 # Warning messages
 refundPeriodStartDateWarning.title = Are you sure the refund period start date is correct?
 refundPeriodStartDateWarning.heading = Are you sure the refund period start date is correct?
