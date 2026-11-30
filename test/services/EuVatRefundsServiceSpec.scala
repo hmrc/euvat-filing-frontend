@@ -60,6 +60,28 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       result mustEqual expected
     }
   }
+
+  "EuVatRefundsService.submitApplication" - {
+    val applicationId = 123L
+
+    "should delegate the submission request to the connector" in {
+      val response = SubmitApplicationResponse("App123", LocalDateTime.of(2026, 4, 22, 0, 0))
+      when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.successful(response))
+
+      service.submitApplication(applicationId)(hc).futureValue mustEqual response
+    }
+
+    "should propagate a submission failure" in {
+      val failure = new RuntimeException("Submission failed")
+      when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.failed(failure))
+
+      service.submitApplication(applicationId)(hc).failed.futureValue mustEqual failure
+    }
+
+  }
+
   "EuVatRefundsService.getLatestApplications" - {
 
     val request = LatestApplicationRequest(
