@@ -16,8 +16,8 @@
 
 @import models.responses.ApplicationCountsResponse
 @import uk.gov.hmrc.govukfrontend.views.html.components.*
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{Key, SummaryList, SummaryListRow, Value}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
+@import viewmodels.SubmitClaimDeclarationSummary
 
 @this(
     layout: templates.Layout,
@@ -28,42 +28,30 @@
 
 @(refundingCountry: String, periodStart: String, periodEnd: String, counts: ApplicationCountsResponse)(implicit request: Request[_], messages: Messages)
 
-@defining(counts.purchaseCount + counts.importCount) { itemCount =>
-    @defining(if (itemCount == 1) messages("submitClaimDeclaration.item.singular") else messages("submitClaimDeclaration.item.plural", itemCount)) { itemsText =>
-        @defining(if (counts.attachmentCount == 0) messages("submitClaimDeclaration.files.none") else if (counts.attachmentCount == 1) messages("submitClaimDeclaration.files.singular") else messages("submitClaimDeclaration.files.plural", counts.attachmentCount)) { filesText =>
-            @layout(pageTitle = titleNoForm(messages("submitClaimDeclaration.title"))) {
+@layout(pageTitle = titleNoForm(messages("submitClaimDeclaration.title"))) {
 
-                @formHelper(
-                        action = controllers.routes.SubmitClaimDeclarationController.onSubmit,
-                        Symbol("autoComplete") -> "off"
-                    ) {
-                    <h1 class="govuk-heading-l">@messages("submitClaimDeclaration.heading")</h1>
-                    <p class="govuk-body-l">@messages("submitClaimDeclaration.review")</p>
+    @formHelper(
+        action = controllers.routes.SubmitClaimDeclarationController.onSubmit,
+        Symbol("autoComplete") -> "off"
+    ) {
+        <h1 class="govuk-heading-l">@messages("submitClaimDeclaration.heading")</h1>
+        <p class="govuk-body-l">@messages("submitClaimDeclaration.review")</p>
 
-                    <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.summary.heading")</h2>
-                    @govukSummaryList(
-                        SummaryList(
-                            rows = Seq(
-                                SummaryListRow(key = Key(content = Text(messages("submitClaimDeclaration.summary.country")), classes = "govuk-!-width-one-half"), value = Value(content = Text(refundingCountry))),
-                                SummaryListRow(key = Key(content = Text(messages("submitClaimDeclaration.summary.start")), classes = "govuk-!-width-one-half"), value = Value(content = Text(periodStart))),
-                                SummaryListRow(key = Key(content = Text(messages("submitClaimDeclaration.summary.end")), classes = "govuk-!-width-one-half"), value = Value(content = Text(periodEnd))),
-                                SummaryListRow(key = Key(content = Text(messages("submitClaimDeclaration.summary.items")), classes = "govuk-!-width-one-half"), value = Value(content = Text(itemsText))),
-                                SummaryListRow(key = Key(content = Text(messages("submitClaimDeclaration.summary.documents")), classes = "govuk-!-width-one-half"), value = Value(content = Text(filesText)))
-                            )
-                        )
-                    )
+        <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.summary.heading")</h2>
+        @govukSummaryList(
+            SummaryList(
+                rows = SubmitClaimDeclarationSummary.rows(refundingCountry, periodStart, periodEnd, counts)
+            )
+        )
 
-                    <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.declaration.heading")</h2>
-                    <p class="govuk-body">@messages("submitClaimDeclaration.declaration.intro")</p>
-                    <ul class="govuk-list govuk-list--bullet">
-                        <li>@messages("submitClaimDeclaration.declaration.point1")</li>
-                        <li>@messages("submitClaimDeclaration.declaration.point2")</li>
-                    </ul>
-                    <p class="govuk-body">@messages("submitClaimDeclaration.declaration.email")</p>
+        <h2 class="govuk-heading-m">@messages("submitClaimDeclaration.declaration.heading")</h2>
+        <p class="govuk-body">@messages("submitClaimDeclaration.declaration.intro")</p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>@messages("submitClaimDeclaration.declaration.point1")</li>
+            <li>@messages("submitClaimDeclaration.declaration.point2")</li>
+        </ul>
+        <p class="govuk-body">@messages("submitClaimDeclaration.declaration.email")</p>
 
-                    @govukButton(ButtonViewModel(messages("submitClaimDeclaration.button")))
-                }
-            }
-        }
+        @govukButton(ButtonViewModel(messages("submitClaimDeclaration.button")))
     }
 }

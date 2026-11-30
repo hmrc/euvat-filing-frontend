@@ -945,4 +945,35 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       }
     }
   }
+
+  "EuVatRefundsConnector.getApplicationCounts" should {
+    val applicationId = 123L
+    val expectedResponse = ApplicationCountsResponse(purchaseCount = 2, importCount = 3, attachmentCount = 4)
+
+    "call the correct URL and return the expected response" in {
+      reset(mockHttp, mockRequestBuilder)
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[ApplicationCountsResponse](any(), any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      val result = connector.getApplicationCounts(applicationId).futureValue
+
+      result shouldBe expectedResponse
+      verify(mockHttp).get(url"$baseUrl/get-application-counts/$applicationId")
+      verify(mockRequestBuilder).execute[ApplicationCountsResponse](any(), any())
+    }
+
+    "propagate failures from the HTTP client" in {
+      val failure = new RuntimeException("boom")
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[ApplicationCountsResponse](any(), any()))
+        .thenReturn(Future.failed(failure))
+
+      whenReady(connector.getApplicationCounts(applicationId).failed) { ex =>
+        ex shouldBe failure
+      }
+    }
+  }
 }
