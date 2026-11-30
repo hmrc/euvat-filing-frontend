@@ -917,4 +917,24 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       verify(mockSessionRepository, never()).set(any[UserAnswers])
     }
   }
+
+  "EuVatRefundsService.getSubmissionDateTime" - {
+    val applicationId = 123L
+    val expectedResponse = SubmissionDateTimeResponse(LocalDateTime.of(2026, 4, 22, 0, 0))
+
+    "should return the submission date and time from the connector" in {
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getSubmissionDateTime(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getSubmissionDateTime(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
 }

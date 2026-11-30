@@ -125,7 +125,6 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
   def getApplicationCounts(applicationId: Long)(implicit hc: HeaderCarrier): Future[ApplicationCountsResponse] =
     euVatRefundsConnector.getApplicationCounts(applicationId)
 
-
   def getAttachmentDetails(applicationId: Long, attachmentNumber: Int, userAnswers: UserAnswers)(implicit
     hc: HeaderCarrier
   ): Future[AttachmentDetailsResponse] = {
@@ -148,5 +147,8 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
       _       <- sessionRepository.set(updated)
     } yield ()
   }
+
+  def getSubmissionDateTime(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmissionDateTimeResponse] =
+    euVatRefundsConnector.getSubmissionDateTime(applicationId)
 
 }

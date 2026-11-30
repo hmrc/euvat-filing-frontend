@@ -1017,6 +1017,37 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         ex shouldBe failure
       }
     }
+
+    "EuVatRefundsConnector.getSubmissionDateTime" should {
+      val applicationId = 123L
+      val expectedResponse = SubmissionDateTimeResponse(LocalDateTime.of(2026, 4, 22, 0, 0))
+
+      "call the correct URL and return the expected response" in {
+        reset(mockHttp, mockRequestBuilder)
+
+        when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+        when(mockRequestBuilder.execute[SubmissionDateTimeResponse](any(), any()))
+          .thenReturn(Future.successful(expectedResponse))
+
+        val result = connector.getSubmissionDateTime(applicationId).futureValue
+
+        result shouldBe expectedResponse
+        verify(mockHttp).get(url"$baseUrl/get-submission-datetime/$applicationId")
+        verify(mockRequestBuilder).execute[SubmissionDateTimeResponse](any(), any())
+      }
+
+      "propagate failures from the HTTP client" in {
+        val failure = new RuntimeException("boom")
+
+        when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+        when(mockRequestBuilder.execute[SubmissionDateTimeResponse](any(), any()))
+          .thenReturn(Future.failed(failure))
+
+        whenReady(connector.getSubmissionDateTime(applicationId).failed) { ex =>
+          ex shouldBe failure
+        }
+      }
+    }
   }
 
   "EuVatRefundsConnector.getUploadSummary" should {
