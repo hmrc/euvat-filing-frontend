@@ -113,10 +113,8 @@ object CheckYourImportDetailsSummary {
                    )
       } yield options
     ).getOrElse(Seq.empty)
-    println(s"******* subCodeOptions: $subCodeOptions")
 
     val selectedSubCode = answers.get(ImportSubCodePage)
-    println(s"******* selectedSubCode: $selectedSubCode")
 
     val descriptionRequired =
       importType.contains(Other) &&
@@ -124,7 +122,6 @@ object CheckYourImportDetailsSummary {
           subCodeOptions.isEmpty ||
             selectedSubCode.exists(isNoneSelection)
         )
-    println(s"******* descriptionRequired: $descriptionRequired")
 
     if (descriptionRequired) {
       Seq(
