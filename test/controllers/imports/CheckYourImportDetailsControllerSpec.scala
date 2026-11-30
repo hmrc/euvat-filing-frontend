@@ -36,6 +36,7 @@ import utils.ConfigPurchaseOrImportMapping
 
 import java.time.{LocalDate, LocalDateTime}
 import scala.concurrent.Future
+import scala.jdk.CollectionConverters.*
 
 class CheckYourImportDetailsControllerSpec extends SpecBase {
 
@@ -110,13 +111,43 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         values must include("Example Supplier")
         values must include("SAD123")
         values must include("Imported equipment")
-        values must include("Example import details")
+        values must not include("Example import details")
 
         val labels = document.select(".govuk-summary-list__key").text()
-        labels must include("Other import type")
+        val descriptionLabel =  messages(application)("checkYourImportDetails.importDescription.label")
+        val otherTypeLabel =  messages(application)("checkYourImportDetails.otherImportType.label")
 
-        document.select("form").attr("action") mustBe
-          routes.CheckYourImportDetailsController.onSubmit().url
+        labels must include(descriptionLabel)
+        labels must not include(otherTypeLabel)
+      }
+    }
+
+    "must show the document information with import document information and when there is no SAD reference" in {
+      val answers = completeAnswers
+        .set(SadReferenceCheckPage, false)
+        .flatMap(_.remove(SadReferenceNumberPage))
+        .success
+        .value
+
+      val application = buildApplication(Some(answers), mock[SessionRepository])
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, routes.CheckYourImportDetailsController.onPageLoad().url)).value
+
+        status(result) mustBe OK
+
+        val document       = Jsoup.parse(contentAsString(result))
+        val msgs           = messages(application)
+        val values         = document.select(".govuk-summary-list__value").eachText().asScala
+        val labels         = document.select(".govuk-summary-list__key").eachText().asScala
+        val docInfoLabel   = msgs("checkYourImportDetails.documentInformation.label")
+        val otherTypeLabel = msgs("checkYourImportDetails.otherImportType.label")
+        val docInfoLink    = routes.ImportDetailsInfoController.onPageLoad(CheckMode).url
+
+        values.count(_ == "Example import details") mustBe 1
+        labels must contain(docInfoLabel)
+        labels must not contain (otherTypeLabel)
+        document.select(s"a[href='$docInfoLink']").size() mustBe 1
       }
     }
 
@@ -371,7 +402,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       updateSequenceNumber    = 2
     )
 
-    val changeUrl = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4).url
+    def changeUrl:String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4).url
 
     // claim answers only, as on the purchases and imports summary page
     def claimAnswers: UserAnswers =
