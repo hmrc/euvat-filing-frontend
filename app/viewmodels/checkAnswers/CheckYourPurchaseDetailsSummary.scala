@@ -227,10 +227,7 @@ object CheckYourPurchaseDetailsSummary {
       val url = routes.TotalPurchaseAmountBeforeVatController.onPageLoad(CheckMode).url
       val formattedNumber = amountFormat(amt)
       val display = maybeSymbol.map(_ + formattedNumber).getOrElse(formattedNumber)
-      (messages("totalAmountWithoutVat.checkYourAnswersLabel"),
-        Some(display),
-        Seq((url, "site.change", "totalAmountWithoutVat.change.hidden"))
-      )
+      (messages("totalAmountWithoutVat.checkYourAnswersLabel"), Some(display), Seq((url, "site.change", "totalAmountWithoutVat.change.hidden")))
     }
 
   private def rowVatPaid(answers: UserAnswers, maybeSymbol: Option[String])(implicit messages: Messages): Option[Row] =
