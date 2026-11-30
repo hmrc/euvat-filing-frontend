@@ -19,7 +19,7 @@ package controllers
 import base.SpecBase
 import models.RefundPeriod
 import org.jsoup.Jsoup
-import models.responses.{ApplicationCountsResponse, ApplicationResponse}
+import models.responses.{ApplicationCountsResponse, ApplicationResponse, SubmitApplicationResponse}
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
 import org.mockito.Mockito.{verify, when}
 import pages.claim.{RefundPeriodPage, RefundingCountryNamePage}
@@ -123,6 +123,9 @@ class SubmitClaimDeclarationControllerSpec extends SpecBase {
     }
 
     "redirects to the successful submission page through the navigator when Accept and submit is selected" in {
+      when(mockEuVatRefundsService.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.successful(SubmitApplicationResponse("App1", LocalDateTime.of(2026, 4, 22, 0, 0))))
+
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
@@ -130,6 +133,20 @@ class SubmitClaimDeclarationControllerSpec extends SpecBase {
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe routes.SubmitClaimSuccessfulController.onPageLoad.url
+        verify(mockEuVatRefundsService).submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]())
+      }
+    }
+
+    "does not redirect to the successful submission page when the backend submission fails" in {
+      when(mockEuVatRefundsService.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.failed(new RuntimeException("Backend submission failed")))
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, routes.SubmitClaimDeclarationController.onSubmit.url)).value
+
+        result.failed.futureValue mustBe a[RuntimeException]
       }
     }
   }

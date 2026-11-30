@@ -44,6 +44,9 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
     euVatRefundsConnector.createApplication(appRequest)
   }
 
+  def submitApplication(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmitApplicationResponse] =
+    euVatRefundsConnector.submitApplication(applicationId)
+
   def addPurchase(request: AddPurchaseRequest)(implicit hc: HeaderCarrier): Future[AddPurchaseResponse] =
     euVatRefundsConnector.addPurchase(request)
 

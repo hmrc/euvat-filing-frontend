@@ -80,7 +80,19 @@ class SubmitClaimDeclarationController @Inject() (
     }
   }
 
-  def onSubmit: Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
-    Redirect(navigator.nextPage(SubmitClaimDeclarationPage, NormalMode, request.userAnswers))
+  def onSubmit: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    request.userAnswers.get(ClaimApplicationResponseQuery) match {
+      case Some(application) =>
+        service
+          .submitApplication(application.applicationId)
+          .map(_ => Redirect(navigator.nextPage(SubmitClaimDeclarationPage, NormalMode, request.userAnswers)))
+          .recoverWith { case error =>
+            logger.error(s"Unable to submit application ${application.applicationId}", error)
+            Future.failed(error)
+          }
+      case None =>
+        logger.warn("Missing claim application for submission")
+        Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+    }
   }
 }
