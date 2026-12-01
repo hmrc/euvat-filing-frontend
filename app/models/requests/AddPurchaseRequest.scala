@@ -25,8 +25,8 @@ import java.time.LocalDateTime
 
 case class AddPurchaseRequest(
   applicationId: Long,
-  goodsDescriptionCode: String,
-  goodsDescriptionSubCode: Option[String] = None,
+  goodsDescriptionCategory: String,
+  goodsDescriptionSubCategory: Option[String] = None,
   goodsDescriptionText: Option[String] = None,
   simplifiedInvoiceIndicator: Option[String] = None,
   supplierName: Option[String] = None,
@@ -48,9 +48,9 @@ object AddPurchaseRequest {
 
   def from(answers: UserAnswers, purchaseType: PurchaseOrImportType, claimResponse: ApplicationResponse): AddPurchaseRequest = {
     AddPurchaseRequest(
-      applicationId        = claimResponse.applicationId,
-      goodsDescriptionCode = PurchaseOrImportType.codes(purchaseType),
-      updateSequenceNumber = answers.get(UpdateSequenceNumberQuery).getOrElse(claimResponse.updateSeqNumber)
+      applicationId            = claimResponse.applicationId,
+      goodsDescriptionCategory = PurchaseOrImportType.codes(purchaseType),
+      updateSequenceNumber     = answers.get(UpdateSequenceNumberQuery).getOrElse(claimResponse.updateSeqNumber)
     )
   }
 }

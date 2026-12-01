@@ -246,7 +246,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
   "EuVatRefundsConnector.addPurchase" should {
     val request = AddPurchaseRequest(
       applicationId            = 123456,
-      goodsDescriptionCode = "1",
+      goodsDescriptionCategory = "1",
       goodsDescriptionText     = Some("Fuel"),
       updateSequenceNumber     = 1
     )
@@ -286,7 +286,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
 
     val request = AddImportRequest(
       applicationId            = 123456,
-      goodsDescriptionCode = "1",
+      goodsDescriptionCategory = "1",
       goodsDescriptionText     = Some("Fuel"),
       updateSequenceNumber     = 1
     )
@@ -358,8 +358,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
     val updateRequest = models.requests.UpdatePurchaseRequest(
       applicationId               = 123L,
       itemNumber                  = 1,
-      goodsDescriptionCode    = "1.2",
-      goodsDescriptionSubCode = None,
+      goodsDescriptionCategory    = "1.2",
+      goodsDescriptionSubCategory = None,
       goodsDescriptionText        = Some("Fuel"),
       simplifiedInvoiceIndicator  = Some("true"),
       supplierName                = Some("Supplier"),
@@ -412,8 +412,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
 
     "EuVatRefundsConnector.getPurchaseDetails" should {
       val expectedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = Some("1.2"),
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = Some("1.2"),
         goodsDescriptionText       = Some("Fuel"),
         simplifiedInvoiceIndicator = Some("false"),
         supplierName               = Some("Supplier"),
@@ -469,8 +469,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         PurchaseImport(
           itemNumber                  = 123,
           itemType                    = "P",
-          goodsDescriptionCode    = "1",
-          goodsDescriptionSubCode = Some("1.2.3"),
+          goodsDescriptionCategory    = "1",
+          goodsDescriptionSubCategory = Some("1.2.3"),
           currencyCode                = Some("EU"),
           taxableAmount               = BigDecimal(300),
           vatAmount                   = BigDecimal(200),
@@ -479,8 +479,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         PurchaseImport(
           itemNumber                  = 456,
           itemType                    = "I",
-          goodsDescriptionCode    = "7",
-          goodsDescriptionSubCode = Some("7.9"),
+          goodsDescriptionCategory    = "7",
+          goodsDescriptionSubCategory = Some("7.9"),
           currencyCode                = Some("EU"),
           taxableAmount               = BigDecimal(456),
           vatAmount                   = BigDecimal(345),
@@ -529,7 +529,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         supplierAddressLine2        = None,
         supplierAddressLine3        = None,
         supplierCountryCode         = Some("FR"),
-        goodsDescriptionCode    = "1",
+        goodsDescriptionCategory    = "1",
         currencyCode                = Some("EUR"),
         taxableAmount               = Some(BigDecimal(300)),
         vatAmount                   = Some(BigDecimal(200)),
@@ -538,7 +538,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         sadReferenceNumber          = None,
         referenceInformation        = None,
         goodsDescriptionText        = Some("Import details"),
-        goodsDescriptionSubCode = Some("1.2.3"),
+        goodsDescriptionSubCategory = Some("1.2.3"),
         updateSequenceNumber        = 7
       )
 
@@ -556,8 +556,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
     "call the item details URL and return the purchase details response" in {
       reset(mockHttp, mockRequestBuilder)
       val expectedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = Some("1.2.3"),
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = Some("1.2.3"),
         goodsDescriptionText       = Some("Purchase details"),
         simplifiedInvoiceIndicator = Some("false"),
         supplierName               = Some("Supplier"),

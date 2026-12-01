@@ -47,7 +47,7 @@ object PurchaseOrImportType extends Enumerable.Implicits:
     "10" -> "Other"
   )
 
-  val urlSlugForPurchaseType: Map[PurchaseOrImportType, String] = Map(
+  val urlSlugForPurchaseImportType: Map[PurchaseOrImportType, String] = Map(
     Fuel         -> "fuel-use",
     Transport    -> "transport-cost",
     FoodAndDrink -> "food-drink-restaurant-cost",
@@ -55,7 +55,7 @@ object PurchaseOrImportType extends Enumerable.Implicits:
     Other        -> "other"
   )
 
-  val valueFromUrlSlug: Map[String, String] = urlSlugForPurchaseType.map((k, v) => (v, k.toString))
+  val valueFromUrlSlug: Map[String, String] = urlSlugForPurchaseImportType.map((k, v) => (v, k.toString))
 
   def options(messagePrefix: String = "purchaseType")(implicit messages: Messages): Seq[RadioItem] =
     values.zipWithIndex.map { case (value, index) =>

@@ -140,7 +140,7 @@ object CheckYourImportDetailsSummary {
           Seq.empty
         } else {
           val slug =
-            PurchaseOrImportType.urlSlugForPurchaseType(selectedType)
+            PurchaseOrImportType.urlSlugForPurchaseImportType(selectedType)
 
           val label =
             if (selectedType == Other) {
