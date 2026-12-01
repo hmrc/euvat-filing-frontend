@@ -127,13 +127,6 @@ object CheckYourImportDetailsSummary {
       Seq(
         typeRow,
         row(
-          "otherImportType",
-          text(answers.get(ImportDetailsInfoPage)),
-          routes.ImportDetailsInfoController
-            .onPageLoad(CheckMode)
-            .url
-        ),
-        row(
           "importDescription",
           text(answers.get(DescribeItemsOnImportDocPage)),
           routes.DescribeItemsOnImportDocController
