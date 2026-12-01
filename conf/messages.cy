@@ -1,5 +1,6 @@
 service.name = TAW yr UE
 
+back.text = Yn ôl
 site.back = Yn ôl
 site.remove = Remove
 site.change = Change
