@@ -37,8 +37,8 @@ timeout.message = For security reasons, you will be signed out of this service i
 timeout.keepAlive = Stay signed in
 timeout.signOut = Sign out
 
-error.title.prefix = Error:
-error.prefix = Error
+error.title.prefix = Gwall:
+error.prefix = Gwall
 error.summary.title = Mae problem
 
 journeyRecovery.continue.title = Sorry, there is a problem with the service
