@@ -139,17 +139,10 @@ attributes = Map(
                     Actions(
                         items = Seq(
                             ActionItem(
-                                content = Text(
-                                    messages(
-                                        if (isReady) "site.remove"
-                                        else "site.cancel"
-                                    )
-                                ),
+                                content = Text(messages("site.remove")),
                                 href = controllers.supportingdocuments.routes.YourFileController.onRemove().url,
                                 visuallyHiddenText = Some(displayFileName),
-                                attributes = Map(
-                                    "id" -> "upload-action-link"
-                                )
+                                attributes = Map("id" -> "upload-action-link")
                             )
                         )
                     )
@@ -191,26 +184,26 @@ attributes = Map(
         )
 )
 
-<button
-        id="continueButton"
-        class="govuk-button"
-        type="submit"
-        data-module="govuk-button"
->
-    @messages("site.continue")
-</button>
+    <button
+            id="continueButton"
+            class="govuk-button"
+            type="submit"
+            data-module="govuk-button"
+    >
+        @messages("site.continue")
+    </button>
 }
 } else {
-<button
-        id="continueButton"
-        class="govuk-button"
-        type="button"
-        data-module="govuk-button"
-        disabled
-        aria-disabled="true"
->
-    @messages("site.continue")
-</button>
+    <button
+            id="continueButton"
+            class="govuk-button"
+            type="button"
+            data-module="govuk-button"
+            disabled
+            aria-disabled="true"
+    >
+        @messages("site.continue")
+    </button>
 }
 
 <div
