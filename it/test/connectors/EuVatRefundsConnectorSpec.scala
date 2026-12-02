@@ -18,7 +18,7 @@ package connectors
 
 import models.requests.*
 import models.responses.*
-import models.{ApplicationDetails, Attachment, EncryptionStatus, PurchaseImport}
+import models.{ApplicationDetails, Attachment, EncryptionStatus, FileStatus, PurchaseImport, UploadSummary}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
 import org.mockito.Mockito.*
