@@ -1070,4 +1070,53 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       }
     }
   }
+
+  "YourFileController.onRemove" - {
+
+    lazy val removeUrl = routes.YourFileController.onRemove().url
+
+    "must delete the upload, clear the file from the session and redirect to the upload page" in {
+      when(mockEuVatRefundsService.deleteUpload(any[Long](), any())(any())).thenReturn(Future.unit)
+      val application = applicationWithMockSessionRepository(answersWithApplicationAndUpload)
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, removeUrl)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.UploadFileController.onPageLoad().url
+        verify(mockEuVatRefundsService).deleteUpload(mockitoEq(applicationId), mockitoEq(reference))(any())
+
+        val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(savedAnswers.capture())
+        savedAnswers.getValue.get(YourFilePage) mustBe None
+        savedAnswers.getValue.get(UploadedFileStatusQuery) mustBe None
+      }
+    }
+
+    "must redirect to Journey Recovery and keep the file when the delete fails" in {
+      when(mockEuVatRefundsService.deleteUpload(any[Long](), any())(any()))
+        .thenReturn(Future.failed(UpstreamErrorResponse("Service error", 500)))
+      val application = applicationWithMockSessionRepository(answersWithApplicationAndUpload)
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, removeUrl)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        verify(mockSessionRepository, never()).set(any())
+      }
+    }
+
+    "must not call the backend when there is no file in the session" in {
+      val application = applicationWithMockSessionRepository(answersWithApplication)
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, removeUrl)).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.UploadFileController.onPageLoad().url
+        verify(mockEuVatRefundsService, never()).deleteUpload(any[Long](), any())(any())
+      }
+    }
+  }
 }

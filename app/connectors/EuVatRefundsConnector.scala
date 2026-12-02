@@ -20,10 +20,11 @@ import models.EncryptionStatus
 import models.requests.*
 import models.responses.*
 import play.api.Logging
+import play.api.http.Status.{NOT_FOUND, NO_CONTENT}
 import play.api.libs.json.Json
 import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 import uk.gov.hmrc.http.client.HttpClientV2
-import uk.gov.hmrc.http.{HeaderCarrier, HttpReadsInstances, HttpResponse, StringContextOps}
+import uk.gov.hmrc.http.{HeaderCarrier, HttpReadsInstances, HttpResponse, StringContextOps, UpstreamErrorResponse}
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 import utils.AesEncryption
 
@@ -273,4 +274,16 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .get(url"$euVatRefundsBaseUrl/get-submission-datetime/$applicationId")
       .execute[SubmissionDateTimeResponse]
 
+
+  def deleteUpload(applicationId: Long, reference: String)(implicit hc: HeaderCarrier): Future[Unit] =
+    http
+      .delete(url"$euVatRefundsBaseUrl/$applicationId/delete-upload/$reference")
+      .execute[HttpResponse]
+      .flatMap { response =>
+        response.status match {
+          case NO_CONTENT | NOT_FOUND => Future.unit
+          case status =>
+            Future.failed(UpstreamErrorResponse(s"Failed to delete upload $reference for application $applicationId", status))
+        }
+      }
 }
