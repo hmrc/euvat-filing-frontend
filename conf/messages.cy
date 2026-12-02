@@ -266,14 +266,14 @@ checkYourClaimDetails.businessActivity2.change.hidden = Newidiwch yr ail god SIC
 checkYourClaimDetails.businessActivity3.change.hidden = Bwrw golwg dros y cod SIC cyntaf
 checkYourClaimDetails.paragraph = Ni allwch newid yr aelod-wladwriaeth UE sy’n ad-dalu ar ôl i chi gadw a pharhau.
 
-checkYourStateDetails.title = Cannot change EU member state
-checkYourStateDetails.heading = Cannot change EU member state
-checkYourStateDetails.p1 = You cannot change the refunding EU member state for an existing claim.
-checkYourStateDetails.p2 = If you want to claim a VAT refund from a different EU member state, you must delete this claim and start a new one. Any existing claim details will not be saved.
-checkYourStateDetails.legend = Do you want to delete this claim and start a new one for a different EU member state?
-checkYourStateDetails.yes = Yes, delete this claim
-checkYourStateDetails.no = No, return to claim
-checkYourStateDetails.error.required = Select yes if you want to delete this claim
+checkYourStateDetails.title = Ni ellir newid aelod-wladwriaeth yr UE
+checkYourStateDetails.heading = Ni ellir newid aelod-wladwriaeth yr UE
+checkYourStateDetails.p1 = Ni allwch newid aelod-wladwriaeth yr UE sy’n ad-dalu ar gyfer hawliad presennol.
+checkYourStateDetails.p2 = Os ydych am hawlio ad-daliad TAW gan aelod-wladwriaeth wahanol o’r UE, mae’n rhaid i chi ddileu’r hawliad hwn a dechrau hawliad newydd. Ni fydd unrhyw fanylion presennol am hawliad yn cael eu cadw.
+checkYourStateDetails.legend = A ydych chi am ddileu’r hawliad hwn a dechrau hawliad newydd ar gyfer aelod-wladwriaeth wahanol o’r UE?
+checkYourStateDetails.yes = Iawn, dileu’r hawliad hwn
+checkYourStateDetails.no = Na, dychwelyd at yr hawliad
+checkYourStateDetails.error.required = Dewiswch ‘Iawn’ os ydych chi am ddileu’r hawliad hwn
 
 checkYourPurchaseDetails.title = Check your answers
 checkYourPurchaseDetails.heading = Check your answers
