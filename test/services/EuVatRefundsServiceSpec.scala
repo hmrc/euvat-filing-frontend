@@ -678,6 +678,173 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     }
   }
 
+  "EuVatRefundsService.addUploadedAttachment" - {
+
+    val applicationId =
+      133L
+
+    val uploadId =
+      "upload-123"
+
+    val fileDescription =
+      Some("Supporting invoice")
+
+    val updateSequenceNumber =
+      4
+
+    val expectedResponse =
+      AddAttachmentResponse(
+        attachmentNumber     = 2,
+        updateSequenceNumber = 5
+      )
+
+    "should build the CompleteUploadRequest and return the connector response" in {
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = fileDescription,
+          updateSequenceNumber = updateSequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .futureValue
+
+      result mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should pass None when the file description is absent" in {
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = None,
+          updateSequenceNumber = updateSequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = None,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .futureValue
+
+      result mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should use the supplied update sequence number" in {
+      val sequenceNumber =
+        17
+
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = fileDescription,
+          updateSequenceNumber = sequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      service
+        .addUploadedAttachment(
+          applicationId        = applicationId,
+          uploadId             = uploadId,
+          fileDescription      = fileDescription,
+          updateSequenceNumber = sequenceNumber
+        )(hc)
+        .futureValue mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure =
+        new RuntimeException(
+          "Failed to add uploaded attachment"
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          any[Long](),
+          any[String](),
+          any[CompleteUploadRequest]()
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.failed(failure)
+      )
+
+      val thrown =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .failed
+          .futureValue
+
+      thrown mustEqual failure
+    }
+  }
+
   "EuVatRefundsService.getAttachmentDetails" - {
     val userAnswers = emptyUserAnswers
 

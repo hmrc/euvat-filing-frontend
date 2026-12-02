@@ -67,4 +67,10 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val earliestRefundStart: YearMonth = getYearMonth("refund.start.earliest")
   val latestRefundStart: YearMonth = getYearMonth("refund.start.latest")
 
+  val uploadStatusRefreshIntervalSeconds: Int =
+    configuration.get[Int]("upscan.status.refreshIntervalSeconds")
+
+  val uploadStatusMaxPollSeconds: Int =
+    configuration.get[Int]("upscan.status.maxPollSeconds")
+
 }

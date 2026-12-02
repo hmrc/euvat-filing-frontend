@@ -34,8 +34,8 @@ object SubmitClaimDeclarationSummary {
       if (itemCount == 1) messages("submitClaimDeclaration.item.singular")
       else messages("submitClaimDeclaration.item.plural", itemCount)
     val filesText = counts.attachmentCount match {
-      case 0 => messages("submitClaimDeclaration.files.none")
-      case 1 => messages("submitClaimDeclaration.files.singular")
+      case 0     => messages("submitClaimDeclaration.files.none")
+      case 1     => messages("submitClaimDeclaration.files.singular")
       case count => messages("submitClaimDeclaration.files.plural", count)
     }
 
@@ -50,7 +50,7 @@ object SubmitClaimDeclarationSummary {
 
   private def row(keyText: String, valueText: String): SummaryListRow =
     SummaryListRow(
-      key = Key(content = Text(keyText), classes = "govuk-!-width-one-half"),
+      key   = Key(content = Text(keyText), classes = "govuk-!-width-one-half"),
       value = Value(content = Text(valueText))
     )
 }

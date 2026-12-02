@@ -18,7 +18,7 @@ package connectors
 
 import models.requests.*
 import models.responses.*
-import models.{ApplicationDetails, Attachment, EncryptionStatus, PurchaseImport}
+import models.{ApplicationDetails, Attachment, EncryptionStatus, FileStatus, PurchaseImport, UploadSummary}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
 import org.mockito.Mockito.*
@@ -1016,6 +1016,392 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       whenReady(connector.getApplicationCounts(applicationId).failed) { ex =>
         ex shouldBe failure
       }
+    }
+  }
+
+  "EuVatRefundsConnector.getUploadSummary" should {
+
+    val applicationId =
+      133L
+
+    val expectedResponse =
+      UploadSummaryResponse(
+        applicationId = applicationId,
+        uploads = Seq(
+          UploadSummary(
+            uploadId = "upload-123",
+            reference = "ref-123",
+            fileStatus = FileStatus.Ready,
+            fileName = Some("invoice.pdf"),
+            uploadUrl = "https://upscan.example/upload",
+            fields = Some(
+              Map(
+                "key" -> "ref-123"
+              )
+            )
+          )
+        )
+      )
+
+    "call the correct URL and return the expected response" in {
+      when(
+        mockHttp.get(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[UploadSummaryResponse](any(), any())
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        connector
+          .getUploadSummary(applicationId)
+          .futureValue
+
+      result shouldBe expectedResponse
+
+      verify(mockHttp)
+        .get(
+          url"$baseUrl/$applicationId/get-upload-results"
+        )
+
+      verify(mockRequestBuilder)
+        .execute[UploadSummaryResponse](
+          any(),
+          any()
+        )
+    }
+
+    "propagate failures from the HTTP client" in {
+      val failure =
+        new RuntimeException(
+          "Failed to retrieve upload summary"
+        )
+
+      when(
+        mockHttp.get(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[UploadSummaryResponse](any(), any())
+      ).thenReturn(
+        Future.failed(failure)
+      )
+
+      val thrown =
+        connector
+          .getUploadSummary(applicationId)
+          .failed
+          .futureValue
+
+      thrown shouldBe failure
+    }
+  }
+
+  "EuVatRefundsConnector.getUploadStatus" should {
+
+    val uploadId =
+      "upload-123"
+
+    "call the correct URL and return an AwaitingUpload response" in {
+      val expectedResponse =
+        UploadStatusResponse(
+          fileStatus = FileStatus.AwaitingUpload,
+          fileName = None,
+          fileMimeType = None,
+          fileSize = None,
+          failureDetails = None
+        )
+
+      when(
+        mockHttp.get(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[UploadStatusResponse](any(), any())
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        connector
+          .getUploadStatus(uploadId)
+          .futureValue
+
+      result shouldBe expectedResponse
+
+      verify(mockHttp)
+        .get(
+          url"$baseUrl/$uploadId/upload-status"
+        )
+
+      verify(mockRequestBuilder)
+        .execute[UploadStatusResponse](
+          any(),
+          any()
+        )
+    }
+
+    "return file metadata when the upload is Ready" in {
+      val expectedResponse =
+        UploadStatusResponse(
+          fileStatus = FileStatus.Ready,
+          fileName = Some("invoice.pdf"),
+          fileMimeType = Some("application/pdf"),
+          fileSize = Some(139886L),
+          failureDetails = None
+        )
+
+      when(
+        mockHttp.get(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[UploadStatusResponse](any(), any())
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        connector
+          .getUploadStatus(uploadId)
+          .futureValue
+
+      result shouldBe expectedResponse
+    }
+
+    "propagate failures from the HTTP client" in {
+      val failure =
+        new RuntimeException(
+          "Failed to retrieve upload status"
+        )
+
+      when(
+        mockHttp.get(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[UploadStatusResponse](any(), any())
+      ).thenReturn(
+        Future.failed(failure)
+      )
+
+      val thrown =
+        connector
+          .getUploadStatus(uploadId)
+          .failed
+          .futureValue
+
+      thrown shouldBe failure
+    }
+  }
+  "EuVatRefundsConnector.addUploadedAttachment" should {
+
+    val applicationId =
+      133L
+
+    val uploadId =
+      "upload-123"
+
+    val request =
+      CompleteUploadRequest(
+        fileDescription = Some("Supporting invoice"),
+        updateSequenceNumber = 4
+      )
+
+    val expectedResponse =
+      AddAttachmentResponse(
+        attachmentNumber = 2,
+        updateSequenceNumber = 5
+      )
+
+    "call the correct URL with the request body and return the AddAttachmentResponse" in {
+      when(
+        mockHttp.post(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .withBody(any())(
+            any(),
+            any(),
+            any()
+          )
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[AddAttachmentResponse](
+            any(),
+            any()
+          )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        connector
+          .addUploadedAttachment(
+            applicationId = applicationId,
+            uploadId = uploadId,
+            request = request
+          )
+          .futureValue
+
+      result shouldBe expectedResponse
+
+      verify(mockHttp)
+        .post(
+          url"$baseUrl/$applicationId/uploads/$uploadId/add-attachment"
+        )
+
+      val bodyCaptor =
+        ArgumentCaptor.forClass(
+          classOf[JsValue]
+        )
+
+      verify(mockRequestBuilder)
+        .withBody(
+          bodyCaptor.capture()
+        )(
+          any(),
+          any(),
+          any()
+        )
+
+      bodyCaptor.getValue shouldBe
+        Json.toJson(request)
+
+      verify(mockRequestBuilder)
+        .execute[AddAttachmentResponse](
+          any(),
+          any()
+        )
+    }
+
+    "send an absent file description when no description was supplied" in {
+      val requestWithoutDescription =
+        request.copy(
+          fileDescription = None
+        )
+
+      when(
+        mockHttp.post(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .withBody(any())(
+            any(),
+            any(),
+            any()
+          )
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[AddAttachmentResponse](
+            any(),
+            any()
+          )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      connector
+        .addUploadedAttachment(
+          applicationId,
+          uploadId,
+          requestWithoutDescription
+        )
+        .futureValue shouldBe expectedResponse
+
+      val bodyCaptor =
+        ArgumentCaptor.forClass(
+          classOf[JsValue]
+        )
+
+      verify(mockRequestBuilder)
+        .withBody(
+          bodyCaptor.capture()
+        )(
+          any(),
+          any(),
+          any()
+        )
+
+      bodyCaptor.getValue shouldBe
+        Json.toJson(requestWithoutDescription)
+    }
+
+    "propagate failures from the HTTP client" in {
+      val failure =
+        new RuntimeException(
+          "Failed to add uploaded attachment"
+        )
+
+      when(
+        mockHttp.post(any())(any())
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .withBody(any())(
+            any(),
+            any(),
+            any()
+          )
+      ).thenReturn(
+        mockRequestBuilder
+      )
+
+      when(
+        mockRequestBuilder
+          .execute[AddAttachmentResponse](
+            any(),
+            any()
+          )
+      ).thenReturn(
+        Future.failed(failure)
+      )
+
+      val thrown =
+        connector
+          .addUploadedAttachment(
+            applicationId,
+            uploadId,
+            request
+          )
+          .failed
+          .futureValue
+
+      thrown shouldBe failure
     }
   }
 }
