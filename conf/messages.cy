@@ -498,7 +498,7 @@ importSubCode.luxuries.heading = Beth yw’r math o gost moethusrwydd, adloniant
 importSubCode.luxuries.error.required = Dewiswch y math o gost moethusrwydd, adloniant neu lletygarwch
 importSubCode.other.title = Pa gategori arall sy’n disgrifio’r eitem orau?
 importSubCode.other.heading = Pa gategori arall sy’n disgrifio’r eitem orau?
-importSubCode.other.error.required = Dewiswch y math o fewnforio
+importSubCode.other.error.required = Dewiswch y math o fewnforiad
 
 describeItemsOnImportDoc.title = List each item from your import document
 describeItemsOnImportDoc.heading = List each item from your import document
