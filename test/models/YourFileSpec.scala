@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsObject, JsSuccess, Json}
 
-class YourFileSpec
-  extends AnyWordSpec
-    with Matchers {
+class YourFileSpec extends AnyWordSpec with Matchers {
 
   private val yourFile =
     YourFile(
@@ -143,7 +141,7 @@ class YourFileSpec
           (
             "fileStatus" ->
               Json.toJson("UNKNOWN")
-            )
+          )
 
       json.validate[YourFile] shouldBe
         a[JsError]
@@ -157,7 +155,7 @@ class YourFileSpec
           (
             "uploadId" ->
               Json.toJson(123)
-            )
+          )
 
       json.validate[YourFile] shouldBe
         a[JsError]
@@ -171,7 +169,7 @@ class YourFileSpec
           (
             "filename" ->
               Json.toJson(123)
-            )
+          )
 
       json.validate[YourFile] shouldBe
         a[JsError]
@@ -185,7 +183,7 @@ class YourFileSpec
           (
             "description" ->
               Json.toJson(123)
-            )
+          )
 
       json.validate[YourFile] shouldBe
         a[JsError]

@@ -694,14 +694,14 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     val expectedResponse =
       AddAttachmentResponse(
-        attachmentNumber = 2,
+        attachmentNumber     = 2,
         updateSequenceNumber = 5
       )
 
     "should build the CompleteUploadRequest and return the connector response" in {
       val expectedRequest =
         CompleteUploadRequest(
-          fileDescription = fileDescription,
+          fileDescription      = fileDescription,
           updateSequenceNumber = updateSequenceNumber
         )
 
@@ -720,9 +720,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       val result =
         service
           .addUploadedAttachment(
-            applicationId = applicationId,
-            uploadId = uploadId,
-            fileDescription = fileDescription,
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
             updateSequenceNumber = updateSequenceNumber
           )(hc)
           .futureValue
@@ -739,7 +739,7 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     "should pass None when the file description is absent" in {
       val expectedRequest =
         CompleteUploadRequest(
-          fileDescription = None,
+          fileDescription      = None,
           updateSequenceNumber = updateSequenceNumber
         )
 
@@ -758,9 +758,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       val result =
         service
           .addUploadedAttachment(
-            applicationId = applicationId,
-            uploadId = uploadId,
-            fileDescription = None,
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = None,
             updateSequenceNumber = updateSequenceNumber
           )(hc)
           .futureValue
@@ -780,7 +780,7 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
       val expectedRequest =
         CompleteUploadRequest(
-          fileDescription = fileDescription,
+          fileDescription      = fileDescription,
           updateSequenceNumber = sequenceNumber
         )
 
@@ -798,9 +798,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
       service
         .addUploadedAttachment(
-          applicationId = applicationId,
-          uploadId = uploadId,
-          fileDescription = fileDescription,
+          applicationId        = applicationId,
+          uploadId             = uploadId,
+          fileDescription      = fileDescription,
           updateSequenceNumber = sequenceNumber
         )(hc)
         .futureValue mustEqual expectedResponse
@@ -833,9 +833,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       val thrown =
         service
           .addUploadedAttachment(
-            applicationId = applicationId,
-            uploadId = uploadId,
-            fileDescription = fileDescription,
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
             updateSequenceNumber = updateSequenceNumber
           )(hc)
           .failed

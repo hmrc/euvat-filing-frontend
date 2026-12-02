@@ -18,17 +18,9 @@ package models
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import play.api.libs.json.{
-  JsError,
-  JsNumber,
-  JsString,
-  JsSuccess,
-  Json
-}
+import play.api.libs.json.{JsError, JsNumber, JsString, JsSuccess, Json}
 
-class FailureReasonSpec
-  extends AnyWordSpec
-    with Matchers {
+class FailureReasonSpec extends AnyWordSpec with Matchers {
 
   "FailureReason format" should {
 
@@ -91,8 +83,7 @@ class FailureReasonSpec
 
       result shouldBe a[JsError]
 
-      result.asEither.left.toOption
-        .get
+      result.asEither.left.toOption.get
         .flatMap(_._2)
         .map(_.message) should contain(
         "Unsupported Upscan failure reason: INVALID"

@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsSuccess, Json}
 
-class AddAttachmentResponseSpec
-  extends AnyWordSpec
-    with Matchers {
+class AddAttachmentResponseSpec extends AnyWordSpec with Matchers {
 
   "AddAttachmentResponse format" should {
 

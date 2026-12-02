@@ -19,12 +19,12 @@ package models
 import play.api.libs.json.{Json, OFormat}
 
 final case class YourFile(
-                           uploadId: String,
-                           reference: String,
-                           filename: Option[String],
-                           fileStatus: FileStatus,
-                           description: Option[String]
-                         )
+  uploadId: String,
+  reference: String,
+  filename: Option[String],
+  fileStatus: FileStatus,
+  description: Option[String]
+)
 
 object YourFile:
 

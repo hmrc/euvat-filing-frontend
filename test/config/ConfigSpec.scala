@@ -75,7 +75,6 @@ class ConfigSpec extends SpecBase {
         "refund.start.latest.year"                         -> 1,
         "upscan.status.refreshIntervalSeconds"             -> 2,
         "upscan.status.maxPollSeconds"                     -> 60
-
       )
 
       val config = Configuration(base.toSeq*)

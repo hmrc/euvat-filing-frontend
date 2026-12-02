@@ -19,9 +19,9 @@ package models.requests
 import play.api.libs.json.{Json, OFormat}
 
 final case class CompleteUploadRequest(
-                                        fileDescription: Option[String],
-                                        updateSequenceNumber: Int
-                                      )
+  fileDescription: Option[String],
+  updateSequenceNumber: Int
+)
 
 object CompleteUploadRequest:
 

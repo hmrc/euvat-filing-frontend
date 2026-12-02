@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsSuccess, Json}
 
-class CompleteUploadRequestSpec
-  extends AnyWordSpec
-    with Matchers {
+class CompleteUploadRequestSpec extends AnyWordSpec with Matchers {
 
   "CompleteUploadRequest format" should {
 
@@ -49,7 +47,7 @@ class CompleteUploadRequestSpec
       val json =
         Json.toJson(request)
 
-      (json \ "fileDescription").toOption shouldBe None
+      (json \ "fileDescription").toOption     shouldBe None
       (json \ "updateSequenceNumber").as[Int] shouldBe 3
     }
 

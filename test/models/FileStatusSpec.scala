@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.*
 
-class FileStatusSpec
-  extends AnyWordSpec
-    with Matchers {
+class FileStatusSpec extends AnyWordSpec with Matchers {
 
   "FileStatus format" should {
 

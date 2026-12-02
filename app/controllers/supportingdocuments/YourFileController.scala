@@ -21,7 +21,7 @@ import connectors.EuVatRefundsConnector
 import controllers.actions.*
 import forms.supportingdocuments.YourFileFormProvider
 import models.responses.ApplicationResponse
-import models.{FileStatus, UploadSummary, UserAnswers, YourFile}
+import models.{FailureDetails, FailureReason, FileStatus, UploadSummary, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import pages.supportingdocuments.YourFilePage
 import play.api.Logging
@@ -40,214 +40,207 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class YourFileController @Inject() (
-                                     override val messagesApi: MessagesApi,
-                                     identify: IdentifierAction,
-                                     getData: DataRetrievalAction,
-                                     requireData: DataRequiredAction,
-                                     navigator: SupportingDocumentsNavigator,
-                                     sessionRepository: SessionRepository,
-                                     euVatRefundsConnector: EuVatRefundsConnector,
-                                     euVatRefundsService: EuVatRefundsService,
-                                     appConfig: FrontendAppConfig,
-                                     formProvider: YourFileFormProvider,
-                                     val controllerComponents: MessagesControllerComponents,
-                                     view: YourFileView
-                                   )(implicit ec: ExecutionContext)
-  extends FrontendBaseController
+  override val messagesApi: MessagesApi,
+  identify: IdentifierAction,
+  getData: DataRetrievalAction,
+  requireData: DataRequiredAction,
+  navigator: SupportingDocumentsNavigator,
+  sessionRepository: SessionRepository,
+  euVatRefundsConnector: EuVatRefundsConnector,
+  euVatRefundsService: EuVatRefundsService,
+  appConfig: FrontendAppConfig,
+  formProvider: YourFileFormProvider,
+  val controllerComponents: MessagesControllerComponents,
+  view: YourFileView
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
     with I18nSupport
     with Logging {
 
   def onPageLoad(): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async {
-      implicit request =>
+    (identify andThen getData andThen requireData).async { implicit request =>
 
-        val applicationId =
-          request.userAnswers
-            .get(ClaimApplicationResponseQuery)
-            .map(_.applicationId)
+      val applicationId =
+        request.userAnswers
+          .get(ClaimApplicationResponseQuery)
+          .map(_.applicationId)
 
-        val reference =
-          request
-            .getQueryString("key")
-            .orElse(
-              request.userAnswers
-                .get(YourFilePage)
-                .map(_.reference)
+      val reference =
+        request
+          .getQueryString("key")
+          .orElse(
+            request.userAnswers
+              .get(YourFilePage)
+              .map(_.reference)
+          )
+
+      (applicationId, reference) match {
+        case (Some(id), Some(uploadReference)) =>
+          loadUpload(
+            applicationId = id,
+            reference     = uploadReference,
+            userAnswers   = request.userAnswers
+          )
+
+        case (None, _) =>
+          logger.warn(
+            "Application ID was not available when loading the Your File page"
+          )
+
+          Future.successful(
+            Redirect(
+              routes.UploadFileController.onPageLoad()
             )
+          )
 
-        (applicationId, reference) match {
-          case (Some(id), Some(uploadReference)) =>
-            loadUpload(
-              applicationId = id,
-              reference     = uploadReference,
-              userAnswers   = request.userAnswers
-            )
+        case (_, None) =>
+          logger.warn(
+            "Upscan reference was not available when loading the Your File page"
+          )
 
-          case (None, _) =>
-            logger.warn(
-              "Application ID was not available when loading the Your File page"
+          Future.successful(
+            Redirect(
+              routes.UploadFileController.onPageLoad()
             )
-
-            Future.successful(
-              Redirect(
-                routes.UploadFileController.onPageLoad()
-              )
-            )
-
-          case (_, None) =>
-            logger.warn(
-              "Upscan reference was not available when loading the Your File page"
-            )
-
-            Future.successful(
-              Redirect(
-                routes.UploadFileController.onPageLoad()
-              )
-            )
-        }
+          )
+      }
     }
 
   def uploadStatus(
-                    uploadId: String
-                  ): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async {
-      implicit request =>
+    uploadId: String
+  ): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async { implicit request =>
 
-        euVatRefundsConnector
-          .getUploadStatus(uploadId)
-          .map { response =>
-            response.fileStatus match {
-              case FileStatus.AwaitingUpload =>
-                Ok(
-                  Json.obj(
-                    "fileStatus" -> response.fileStatus,
-                    "isFinal"    -> false
-                  )
+      euVatRefundsConnector
+        .getUploadStatus(uploadId)
+        .map { response =>
+          response.fileStatus match {
+            case FileStatus.AwaitingUpload =>
+              Ok(
+                Json.obj(
+                  "fileStatus" -> response.fileStatus,
+                  "isFinal"    -> false
                 )
+              )
 
-              case FileStatus.Ready =>
-                Ok(
-                  Json.obj(
-                    "fileStatus" -> response.fileStatus,
-                    "fileName"   -> response.fileName,
-                    "isFinal"    -> true
-                  )
+            case FileStatus.Ready =>
+              Ok(
+                Json.obj(
+                  "fileStatus" -> response.fileStatus,
+                  "fileName"   -> response.fileName,
+                  "isFinal"    -> true
                 )
+              )
 
-              case FileStatus.Failed =>
-                Ok(
-                  Json.obj(
-                    "isFinal" -> true,
-                    "redirectUrl" ->
-                      (
-                        routes.UploadFileController.onPageLoad().url +
-                          "?errorCode=UploadFailed"
-                        )
-                  )
+            case FileStatus.Failed =>
+              Ok(
+                Json.obj(
+                  "isFinal" -> true,
+                  "redirectUrl" ->
+                    uploadFailedUrl(
+                      response.failureDetails
+                    )
                 )
-            }
+              )
           }
+        }
     }
 
   def onRemove(): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async {
-      implicit request =>
+    (identify andThen getData andThen requireData).async { implicit request =>
+      // TODO:
+      // Add a backend call to remove the upload tracking record using:
+      //
+      // request.userAnswers
+      //   .get(YourFilePage)
+      //   .map(_.uploadId)
 
-        // TODO:
-        // Add a backend call to remove the upload tracking record using:
-        //
-        // request.userAnswers
-        //   .get(YourFilePage)
-        //   .map(_.uploadId)
-
-        clearUpload(request.userAnswers).map { _ =>
-          Redirect(
-            routes.UploadFileController.onPageLoad()
-          )
-        }
+      clearUpload(request.userAnswers).map { _ =>
+        Redirect(
+          routes.UploadFileController.onPageLoad()
+        )
+      }
     }
 
   def onSubmit(): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async {
-      implicit request =>
+    (identify andThen getData andThen requireData).async { implicit request =>
 
-        implicit val hc: HeaderCarrier =
-          HeaderCarrierConverter.fromRequestAndSession(
-            request,
-            request.session
+      implicit val hc: HeaderCarrier =
+        HeaderCarrierConverter.fromRequestAndSession(
+          request,
+          request.session
+        )
+
+      (
+        request.userAnswers.get(YourFilePage),
+        request.userAnswers.get(ClaimApplicationResponseQuery)
+      ) match {
+        case (None, _) =>
+          Future.successful(
+            Redirect(
+              routes.UploadFileController.onPageLoad()
+            )
           )
 
-        (
-          request.userAnswers.get(YourFilePage),
-          request.userAnswers.get(ClaimApplicationResponseQuery)
-        ) match {
-          case (None, _) =>
-            Future.successful(
-              Redirect(
-                routes.UploadFileController.onPageLoad()
-              )
-            )
+        case (_, None) =>
+          logger.warn(
+            "Missing application details when adding a supporting document"
+          )
 
-          case (_, None) =>
-            logger.warn(
-              "Missing application details when adding a supporting document"
+          Future.successful(
+            Redirect(
+              controllers.routes.JourneyRecoveryController.onPageLoad()
             )
+          )
 
-            Future.successful(
-              Redirect(
-                controllers.routes.JourneyRecoveryController.onPageLoad()
-              )
+        case (Some(yourFile), Some(_)) if yourFile.fileStatus != FileStatus.Ready =>
+          logger.warn(
+            s"Attempt to add attachment before upload ${yourFile.uploadId} was ready"
+          )
+
+          Future.successful(
+            Redirect(
+              routes.YourFileController.onPageLoad()
             )
+          )
 
-          case (Some(yourFile), Some(_))
-            if yourFile.fileStatus != FileStatus.Ready =>
-            logger.warn(
-              s"Attempt to add attachment before upload ${yourFile.uploadId} was ready"
-            )
-
-            Future.successful(
-              Redirect(
-                routes.YourFileController.onPageLoad()
-              )
-            )
-
-          case (Some(yourFile), Some(application)) =>
-            formProvider()
-              .bindFromRequest()
-              .fold(
-                formWithErrors =>
-                  Future.successful(
-                    BadRequest(
-                      renderView(
-                        yourFile = yourFile,
-                        form = formWithErrors
-                      )
+        case (Some(yourFile), Some(application)) =>
+          formProvider()
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(
+                  BadRequest(
+                    renderView(
+                      yourFile = yourFile,
+                      form     = formWithErrors
                     )
-                  ),
-                description =>
-                  euVatRefundsService
-                    .addUploadedAttachment(
-                      applicationId = application.applicationId,
-                      uploadId = yourFile.uploadId,
-                      fileDescription = description,
-                      updateSequenceNumber = application.updateSeqNumber
+                  )
+                ),
+              description =>
+                euVatRefundsService
+                  .addUploadedAttachment(
+                    applicationId        = application.applicationId,
+                    uploadId             = yourFile.uploadId,
+                    fileDescription      = description,
+                    updateSequenceNumber = application.updateSeqNumber
+                  )
+                  .flatMap { response =>
+                    saveAttachmentResultAndNavigate(
+                      updatedSequenceNumber = response.updateSequenceNumber,
+                      application           = application,
+                      userAnswers           = request.userAnswers
                     )
-                    .flatMap { response =>
-                      saveAttachmentResultAndNavigate(
-                        updatedSequenceNumber = response.updateSequenceNumber,
-                        application = application,
-                        userAnswers = request.userAnswers
-                      )
-                    }
-              )
-        }
+                  }
+            )
+      }
     }
 
   private def saveAttachmentResultAndNavigate(
-                                               updatedSequenceNumber: Int,
-                                               application: ApplicationResponse,
-                                               userAnswers: UserAnswers
-                                             ): Future[Result] = {
+    updatedSequenceNumber: Int,
+    application: ApplicationResponse,
+    userAnswers: UserAnswers
+  ): Future[Result] = {
 
     val updatedApplication =
       application.copy(
@@ -279,10 +272,10 @@ class YourFileController @Inject() (
   }
 
   private def loadUpload(
-                          applicationId: Long,
-                          reference: String,
-                          userAnswers: UserAnswers
-                        )(implicit request: RequestHeader): Future[Result] =
+    applicationId: Long,
+    reference: String,
+    userAnswers: UserAnswers
+  )(implicit request: RequestHeader): Future[Result] =
     euVatRefundsConnector
       .getUploadSummary(applicationId)
       .flatMap { response =>
@@ -309,10 +302,10 @@ class YourFileController @Inject() (
       }
 
   private def handleUpload(
-                            applicationId: Long,
-                            upload: UploadSummary,
-                            userAnswers: UserAnswers
-                          )(implicit request: RequestHeader): Future[Result] =
+    applicationId: Long,
+    upload: UploadSummary,
+    userAnswers: UserAnswers
+  )(implicit request: RequestHeader): Future[Result] =
     upload.fileStatus match {
       case FileStatus.Failed =>
         logger.warn(
@@ -321,7 +314,10 @@ class YourFileController @Inject() (
 
         clearUpload(userAnswers).map { _ =>
           Redirect(
-            routes.UploadFileController.onPageLoad()
+            routes.UploadFileController
+              .onPageLoad()
+              .url +
+              "?errorCode=UploadFailed"
           )
         }
 
@@ -342,15 +338,15 @@ class YourFileController @Inject() (
           )
 
         saveAndRender(
-          yourFile   = yourFile,
+          yourFile    = yourFile,
           userAnswers = userAnswers
         )
     }
 
   private def saveAndRender(
-                             yourFile: YourFile,
-                             userAnswers: UserAnswers
-                           )(implicit request: RequestHeader): Future[Result] =
+    yourFile: YourFile,
+    userAnswers: UserAnswers
+  )(implicit request: RequestHeader): Future[Result] =
     for {
       updatedAnswers <-
         Future.fromTry(
@@ -373,56 +369,73 @@ class YourFileController @Inject() (
     }
 
   private def renderView(
-                          yourFile: YourFile,
-                          form: play.api.data.Form[Option[String]]
-                        )(implicit request: RequestHeader) =
+    yourFile: YourFile,
+    form: play.api.data.Form[Option[String]]
+  )(implicit request: RequestHeader) =
     view(
-      yourFile               = yourFile,
-      form                   = form,
-      statusUrl =
-        routes.YourFileController
-          .uploadStatus(yourFile.uploadId)
-          .url,
-      refreshIntervalSeconds =
-        appConfig.uploadStatusRefreshIntervalSeconds,
-      maxPollSeconds =
-        appConfig.uploadStatusMaxPollSeconds,
-      timeoutUrl =
-        routes.UploadFileController.onPageLoad()
+      yourFile = yourFile,
+      form     = form,
+      statusUrl = routes.YourFileController
+        .uploadStatus(yourFile.uploadId)
+        .url,
+      refreshIntervalSeconds = appConfig.uploadStatusRefreshIntervalSeconds,
+      maxPollSeconds         = appConfig.uploadStatusMaxPollSeconds,
+      timeoutUrl             = routes.UploadFileController.onPageLoad()
     )
 
-  private def saveDescription(
-                               yourFile: YourFile,
-                               description: Option[String],
-                               userAnswers: UserAnswers
-                             ): Future[Result] =
-    for {
-      updatedAnswers <-
-        Future.fromTry(
-          userAnswers.set(
-            YourFilePage,
-            yourFile.copy(
-              description = description
-            )
-          )
-        )
-
-      _ <-
-        sessionRepository.set(updatedAnswers)
-
-    } yield {
-      Redirect(
-        navigator.navigateFromYourFilePage()
-      )
-    }
-
   private def clearUpload(
-                           userAnswers: UserAnswers
-                         ): Future[Unit] =
+    userAnswers: UserAnswers
+  ): Future[Unit] =
     Future
       .fromTry(
         userAnswers.remove(YourFilePage)
       )
       .flatMap(sessionRepository.set)
       .map(_ => ())
+
+  private def uploadFailureErrorCode(
+    failureDetails: Option[FailureDetails]
+  ): String =
+    failureDetails match {
+      case Some(
+            FailureDetails(
+              FailureReason.Quarantine,
+              _
+            )
+          ) =>
+        "Quarantine"
+
+      case Some(
+            FailureDetails(
+              FailureReason.Rejected,
+              _
+            )
+          ) =>
+        "UploadFailed"
+
+      case Some(
+            FailureDetails(
+              FailureReason.Unknown,
+              _
+            )
+          ) =>
+        "UploadFailed"
+
+      case None =>
+        "UploadFailed"
+    }
+
+  private def uploadFailedUrl(
+    failureDetails: Option[FailureDetails]
+  ): String = {
+
+    val errorCode =
+      uploadFailureErrorCode(failureDetails)
+
+    routes.UploadFileController
+      .onPageLoad()
+      .url +
+      s"?errorCode=$errorCode"
+  }
+
 }

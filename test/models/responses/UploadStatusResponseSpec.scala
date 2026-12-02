@@ -21,9 +21,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsSuccess, Json}
 
-class UploadStatusResponseSpec
-  extends AnyWordSpec
-    with Matchers {
+class UploadStatusResponseSpec extends AnyWordSpec with Matchers {
 
   "UploadStatusResponse format" should {
 
@@ -185,9 +183,9 @@ class UploadStatusResponseSpec
       result.fileStatus shouldBe
         FileStatus.AwaitingUpload
 
-      result.fileName shouldBe None
-      result.fileMimeType shouldBe None
-      result.fileSize shouldBe None
+      result.fileName       shouldBe None
+      result.fileMimeType   shouldBe None
+      result.fileSize       shouldBe None
       result.failureDetails shouldBe None
     }
 

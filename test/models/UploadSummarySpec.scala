@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsObject, JsSuccess, Json}
 
-class UploadSummarySpec
-  extends AnyWordSpec
-    with Matchers {
+class UploadSummarySpec extends AnyWordSpec with Matchers {
 
   private val uploadId =
     "upload-123"
@@ -93,7 +91,7 @@ class UploadSummarySpec
         )
 
       (json \ "uploadUrl").toOption shouldBe None
-      (json \ "fields").toOption shouldBe None
+      (json \ "fields").toOption    shouldBe None
     }
 
     "write READY status" in {
@@ -296,7 +294,7 @@ class UploadSummarySpec
           (
             "fileStatus" ->
               Json.toJson("UNKNOWN")
-            )
+          )
 
       json.validate[UploadSummary](
         UploadSummary.format
@@ -327,7 +325,7 @@ class UploadSummarySpec
           (
             "fileName" ->
               Json.toJson(123)
-            )
+          )
 
       json.validate[UploadSummary](
         UploadSummary.format

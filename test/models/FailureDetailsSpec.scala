@@ -20,9 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsSuccess, Json}
 
-class FailureDetailsSpec
-  extends AnyWordSpec
-    with Matchers {
+class FailureDetailsSpec extends AnyWordSpec with Matchers {
 
   "FailureDetails format" should {
 

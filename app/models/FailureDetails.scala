@@ -19,9 +19,9 @@ package models
 import play.api.libs.json.{Format, Json}
 
 final case class FailureDetails(
-                                 failureReason: FailureReason,
-                                 message: String
-                               )
+  failureReason: FailureReason,
+  message: String
+)
 
 object FailureDetails:
 

@@ -238,8 +238,8 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .withBody(Json.toJson(request))
       .execute[DeleteAttachmentResponse]
   def getUploadSummary(
-                        applicationId: Long
-                      )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
+    applicationId: Long
+  )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
     http
       .get(
         url"$euVatRefundsBaseUrl/$applicationId/get-upload-results"
@@ -247,8 +247,8 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .execute[UploadSummaryResponse]
 
   def getUploadStatus(
-                       uploadId: String
-                     )(implicit hc: HeaderCarrier): Future[UploadStatusResponse] =
+    uploadId: String
+  )(implicit hc: HeaderCarrier): Future[UploadStatusResponse] =
     http
       .get(
         url"$euVatRefundsBaseUrl/$uploadId/upload-status"
@@ -256,10 +256,10 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .execute[UploadStatusResponse]
 
   def addUploadedAttachment(
-                             applicationId: Long,
-                             uploadId: String,
-                             request: CompleteUploadRequest
-                           )(implicit hc: HeaderCarrier): Future[AddAttachmentResponse] =
+    applicationId: Long,
+    uploadId: String,
+    request: CompleteUploadRequest
+  )(implicit hc: HeaderCarrier): Future[AddAttachmentResponse] =
     http
       .post(
         url"$euVatRefundsBaseUrl/$applicationId/uploads/$uploadId/add-attachment"

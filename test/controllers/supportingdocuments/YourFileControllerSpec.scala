@@ -19,37 +19,14 @@ package controllers.supportingdocuments
 import base.SpecBase
 import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
-import forms.supportingdocuments.YourFileFormProvider.{
-  descriptionFieldName,
-  descriptionMaxLength,
-  descriptionMaxLengthMessage
-}
-import models.responses.{
-  AddAttachmentResponse,
-  ApplicationResponse,
-  UploadStatusResponse,
-  UploadSummaryResponse
-}
-import models.{
-  FileStatus,
-  UploadSummary,
-  UserAnswers,
-  YourFile
-}
+import forms.supportingdocuments.YourFileFormProvider.{descriptionFieldName, descriptionMaxLength, descriptionMaxLengthMessage}
+import models.responses.{AddAttachmentResponse, ApplicationResponse, UploadStatusResponse, UploadSummaryResponse}
+import models.{FileStatus, UploadSummary, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.{
-  any,
-  eq as mockitoEq
-}
-import org.mockito.Mockito.{
-  never,
-  reset,
-  verify,
-  verifyNoInteractions,
-  when
-}
+import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
+import org.mockito.Mockito.{never, reset, verify, verifyNoInteractions, when}
 import org.scalatest.BeforeAndAfterEach
 import pages.supportingdocuments.YourFilePage
 import play.api.inject.bind
@@ -62,9 +39,7 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.Future
 
-class YourFileControllerSpec
-  extends SpecBase
-    with BeforeAndAfterEach {
+class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
   /*
    * Do not declare another mockEuVatRefundsService here.
@@ -187,8 +162,8 @@ class YourFileControllerSpec
   }
 
   private def application(
-                           answers: UserAnswers = readyAnswers
-                         ) =
+    answers: UserAnswers = readyAnswers
+  ) =
     applicationBuilder(
       userAnswers = Some(answers)
     )
@@ -203,8 +178,8 @@ class YourFileControllerSpec
       .build()
 
   private def stubUploadSummary(
-                                 upload: UploadSummary
-                               ): Unit =
+    upload: UploadSummary
+  ): Unit =
     when(
       mockConnector.getUploadSummary(
         mockitoEq(applicationId)
@@ -272,8 +247,7 @@ class YourFileControllerSpec
         verify(mockSessionRepository)
           .set(answersCaptor.capture())
 
-        answersCaptor
-          .getValue
+        answersCaptor.getValue
           .get(YourFilePage) mustBe
           Some(
             YourFile(
@@ -333,14 +307,14 @@ class YourFileControllerSpec
           (
             appConfig.uploadStatusRefreshIntervalSeconds *
               1000
-            ).toString
+          ).toString
 
         pollingConfig
           .attr("data-max-poll-ms") mustBe
           (
             appConfig.uploadStatusMaxPollSeconds *
               1000
-            ).toString
+          ).toString
 
         pollingConfig
           .attr("data-is-final") mustBe
@@ -451,7 +425,7 @@ class YourFileControllerSpec
         Future.successful(
           UploadSummaryResponse(
             applicationId = applicationId,
-            uploads = Seq.empty
+            uploads       = Seq.empty
           )
         )
       )
@@ -478,7 +452,7 @@ class YourFileControllerSpec
       }
     }
 
-    "clear YourFilePage and redirect when the upload has Failed" in {
+    "clear YourFilePage and redirect to the upload page with an UploadFailed error when the upload has Failed" in {
       stubUploadSummary(
         readySummary.copy(
           fileStatus = FileStatus.Failed,
@@ -502,9 +476,12 @@ class YourFileControllerSpec
         status(result) mustBe SEE_OTHER
 
         redirectLocation(result).value mustBe
-          routes.UploadFileController
-            .onPageLoad()
-            .url
+          (
+            routes.UploadFileController
+              .onPageLoad()
+              .url +
+              "?errorCode=UploadFailed"
+          )
 
         val answersCaptor =
           ArgumentCaptor.forClass(
@@ -514,8 +491,7 @@ class YourFileControllerSpec
         verify(mockSessionRepository)
           .set(answersCaptor.capture())
 
-        answersCaptor
-          .getValue
+        answersCaptor.getValue
           .get(YourFilePage) mustBe None
       }
     }
@@ -648,7 +624,7 @@ class YourFileControllerSpec
                   .onPageLoad()
                   .url +
                   "?errorCode=UploadFailed"
-                )
+              )
           )
       }
     }
@@ -1089,8 +1065,7 @@ class YourFileControllerSpec
         verify(mockSessionRepository)
           .set(answersCaptor.capture())
 
-        answersCaptor
-          .getValue
+        answersCaptor.getValue
           .get(YourFilePage) mustBe None
       }
     }
