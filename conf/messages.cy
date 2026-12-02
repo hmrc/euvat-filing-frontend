@@ -14,7 +14,7 @@ site.startAgain = Start again
 site.signIn = Sign in
 site.govuk = GOV.UK
 site.save.continue = Save and continue
-site.warning = Warning
+site.warning = Rhybudd
 site.notProvided = Not provided
 site.none = Dim
 site.add = Add details
@@ -25,12 +25,12 @@ site.pagination.previous = Previous
 site.pagination.next = Next
 site.pagination.pageTitle = (page {0} of {1})
 
-date.day = Day
+date.day = Diwrnod
 date.month = Mis
 date.year = Blwyddyn
-date.error.day = day
-date.error.month = month
-date.error.year = year
+date.error.day = ddiwrnod
+date.error.month = fis
+date.error.year = flwyddyn
 
 timeout.title = You’re about to be signed out
 timeout.message = For security reasons, you will be signed out of this service in
@@ -83,8 +83,8 @@ refundingCountry.heading = O ba aelod-wladwriaeth yr UE ydych chi’n hawlio TAW
 refundingCountry.hint = Dechreuwch deipio i ddod o hyd i’r aelod-wladwriaeth
 refundingCountry.error.summary = Dewiswch aelod-wladwriaeth yr UE
 refundingCountry.error.required = Dewiswch aelod-wladwriaeth yr UE
-refundingCountry.error.invalid = Select an EU member state from the list
-refundingCountry.error.invalid.summary = Select an EU member state from the list
+refundingCountry.error.invalid = Dewiswch aelod wladwriaeth yr UE o’r rhestr
+refundingCountry.error.invalid.summary = Dewiswch aelod wladwriaeth yr UE o’r rhestr
 refundingCountry.error.duplicate = Ni allwch greu mwy nag un hawliad drafft ar gyfer pob un aelod-wladwriaeth yr UE
 refundingCountry.error.duplicate.summary = Ni allwch greu mwy nag un hawliad drafft ar gyfer pob un aelod-wladwriaeth yr UE
 
