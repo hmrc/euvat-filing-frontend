@@ -81,7 +81,7 @@ class PurchaseNavigatorSpec extends SpecBase {
 
         val ua = userAnswers.set(RefundingCountryPage, "AT").success.value.set(PurchaseTypePage, Fuel).success.value
         nav.navigateFromPurchaseTypePage(NormalMode)(ua) mustBe
-          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(Fuel), NormalMode)
+          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(Fuel), NormalMode)
       }
 
       "must go from PurchaseTypePage to InvoiceTypeController when mapping is empty for country" in {
@@ -112,7 +112,7 @@ class PurchaseNavigatorSpec extends SpecBase {
 
         val ua = userAnswers.set(RefundingCountryNamePage, "Austria").success.value.set(PurchaseTypePage, Fuel).success.value
         nav.navigateFromPurchaseTypePage(NormalMode)(ua) mustBe
-          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(Fuel), NormalMode)
+          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(Fuel), NormalMode)
       }
 
       "must go from PurchaseTypePage to InvoiceTypeController when country stored as name-only and mapping empty" in {
@@ -265,7 +265,7 @@ class PurchaseNavigatorSpec extends SpecBase {
 
         val ua = userAnswers.set(RefundingCountryPage, "AT").success.value.set(PurchaseTypePage, Fuel).success.value
         nav.navigateFromPurchaseTypePage(CheckMode)(ua) mustBe
-          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(Fuel), CheckMode)
+          purchaseRoutes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(Fuel), CheckMode)
       }
 
       "must go from PurchaseTypePage to CheckYourPurchaseDetailsController when mapping is empty for country" in {

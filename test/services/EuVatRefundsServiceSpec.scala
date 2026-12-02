@@ -224,9 +224,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     val request = AddPurchaseRequest(
       applicationId              = 123456,
-      goodsDescriptionCode       = "1",
+      goodsDescriptionCategory       = "1",
       goodsDescriptionText       = Some("Fuel"),
-      goodsDescriptionSubCode    = None,
+      goodsDescriptionSubCategory    = None,
       simplifiedInvoiceIndicator = None,
       supplierName               = None,
       supplierAddress1           = None,
@@ -268,7 +268,7 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     val request = AddImportRequest(
       applicationId        = 123456,
-      goodsDescriptionCode = "1",
+      goodsDescriptionCategory = "1",
       updateSequenceNumber = 1
     )
 
@@ -298,8 +298,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     val updateRequest = models.requests.UpdatePurchaseRequest(
       applicationId              = 123L,
       itemNumber                 = 1,
-      goodsDescriptionCode       = "1.2",
-      goodsDescriptionSubCode    = None,
+      goodsDescriptionCategory       = "1.2",
+      goodsDescriptionSubCategory    = None,
       goodsDescriptionText       = Some("Fuel"),
       simplifiedInvoiceIndicator = Some("true"),
       supplierName               = Some("Supplier"),
@@ -342,8 +342,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     val updateRequest = UpdateImportDetailsRequest(
       applicationId           = 123L,
       itemNumber              = 4,
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = Some("10.4.1"),
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.4.1"),
       goodsDescriptionText    = Some("Equipment"),
       hasSadReferenceNumber   = Some("true"),
       sadReferenceNumber      = Some("SAD123456789"),
@@ -381,8 +381,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.getPurchaseDetails" - {
 
     val expectedResponse = PurchaseDetailsResponse(
-      goodsDescriptionCode       = "1",
-      goodsDescriptionSubCode    = Some("1.2"),
+      goodsDescriptionCategory       = "1",
+      goodsDescriptionSubCategory    = Some("1.2"),
       goodsDescriptionText       = Some("Fuel"),
       simplifiedInvoiceIndicator = Some("false"),
       supplierName               = Some("Supplier"),
@@ -428,8 +428,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       supplierAddressLine2    = None,
       supplierAddressLine3    = None,
       supplierCountryCode     = Some("GB"),
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = None,
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = None,
       goodsDescriptionText    = Some("Equipment"),
       hasSadReferenceNumber   = Some("false"),
       sadReferenceNumber      = None,

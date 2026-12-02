@@ -90,7 +90,7 @@ object CheckYourPurchaseDetailsSummary {
   }
 
   private def renderSubTypeRow(answers: UserAnswers, pt: models.PurchaseOrImportType)(implicit messages: Messages): Option[Row] = {
-    val parentSlug = PurchaseOrImportType.urlSlugForPurchaseType(pt)
+    val parentSlug = PurchaseOrImportType.urlSlugForPurchaseImportType(pt)
     val msgKey = s"purchase.subType.$parentSlug"
     val keyLabel = if (messages.isDefinedAt(msgKey)) messages(msgKey) else parentSlug.replace('-', ' ').capitalize
 

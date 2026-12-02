@@ -141,8 +141,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         status(result) mustEqual SEE_OTHER
 
         val sent = captor.getValue
-        sent.goodsDescriptionCode       must include("1")
-        sent.goodsDescriptionSubCode    must contain("1.2")
+        sent.goodsDescriptionCategory       must include("1")
+        sent.goodsDescriptionSubCategory    must contain("1.2")
         sent.simplifiedInvoiceIndicator must contain("true")
       }
     }
@@ -338,8 +338,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCode       = "1",
-            goodsDescriptionSubCode    = Some("1.2"),
+            goodsDescriptionCategory       = "1",
+            goodsDescriptionSubCategory    = Some("1.2"),
             goodsDescriptionText       = Some("Fuel"),
             simplifiedInvoiceIndicator = Some("false"),
             supplierName               = Some("Supplier"),
@@ -373,8 +373,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
 
     "changeYourAnswers should show Continue when cached purchase detail matches current answers" in {
       val cachedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = Some("1.2"),
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = Some("1.2"),
         goodsDescriptionText       = Some("Fuel"),
         simplifiedInvoiceIndicator = Some("true"),
         supplierName               = Some("Supplier"),
@@ -498,8 +498,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCode       = "1",
-            goodsDescriptionSubCode    = Some("1.2"),
+            goodsDescriptionCategory       = "1",
+            goodsDescriptionSubCategory    = Some("1.2"),
             goodsDescriptionText       = Some("Fuel"),
             simplifiedInvoiceIndicator = Some("false"),
             supplierName               = None,
@@ -536,8 +536,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val savedCaptor: ArgumentCaptor[models.UserAnswers] = ArgumentCaptor.forClass(classOf[models.UserAnswers])
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
       val selectedItem = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "3",
-        goodsDescriptionSubCode    = None,
+        goodsDescriptionCategory       = "3",
+        goodsDescriptionSubCategory    = None,
         goodsDescriptionText       = None,
         simplifiedInvoiceIndicator = None,
         supplierName               = None,
@@ -600,8 +600,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCode       = "1",
-            goodsDescriptionSubCode    = Some("1.2"),
+            goodsDescriptionCategory       = "1",
+            goodsDescriptionSubCategory    = Some("1.2"),
             goodsDescriptionText       = Some("Fuel"),
             simplifiedInvoiceIndicator = Some("false"),
             supplierName               = None,
@@ -645,8 +645,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = Some("1.2.6"),
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = Some("1.2.6"),
         goodsDescriptionText       = Some("Fuel purchase"),
         simplifiedInvoiceIndicator = Some("true"),
         supplierName               = Some("Supplier Ltd"),
@@ -700,7 +700,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         saved.get(SupplierVatRegCheckPage) mustBe Some(true)
         saved.get(SuppliersNamePage) mustBe Some("Supplier Ltd")
         saved.get(SupplierVatRegistrationNumberPage) mustBe Some("FR123456789")
-        saved.get(queries.PurchaseDetailResponseQuery).map(_.goodsDescriptionCode) mustBe Some("1")
+        saved.get(queries.PurchaseDetailResponseQuery).map(_.goodsDescriptionCategory) mustBe Some("1")
         saved.get(queries.PurchaseDetailResponseQuery).map(_.updateSequenceNumber) mustBe Some(11)
         saved.get(queries.PurchaseDetailRouteQuery) mustBe Some(queries.PurchaseDetailRoute(123L, 7))
       }
@@ -772,8 +772,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       )
 
       val selectedPurchase = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = Some("1.2"),
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = Some("1.2"),
         goodsDescriptionText       = Some("Fuel"),
         simplifiedInvoiceIndicator = None,
         supplierName               = None,
@@ -883,8 +883,8 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCode       = "",
-            goodsDescriptionSubCode    = None,
+            goodsDescriptionCategory       = "",
+            goodsDescriptionSubCategory    = None,
             goodsDescriptionText       = None,
             simplifiedInvoiceIndicator = None,
             supplierName               = None,
@@ -963,7 +963,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         status(result) mustEqual SEE_OTHER
 
         val sent = captor.getValue
-        sent.goodsDescriptionSubCode must contain("7.1")
+        sent.goodsDescriptionSubCategory must contain("7.1")
         sent.invoiceDate             must contain(invoiceDate.atStartOfDay())
         sent.supplierAddress1        must contain("L1")
         sent.supplierAddress2        must contain("L2")

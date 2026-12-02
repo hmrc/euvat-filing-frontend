@@ -172,7 +172,7 @@ class PurchaseTypeController @Inject() (
     } else if (answers.get(DescribeItemsArrivedFromCheckYourAnswersQuery).contains(true) && shouldReturnToDescribe(answers, value)) {
       routes.DescribeItemsOnInvoiceController.onPageLoad(CheckMode)
     } else {
-      routes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(value), CheckMode)
+      routes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(value), CheckMode)
     }
 
   private def saveAndContinue(withValue: Try[UserAnswers], value: PurchaseOrImportType)(implicit request: DataRequest[?]): Future[Result] =
@@ -275,9 +275,9 @@ class PurchaseTypeController @Inject() (
     }
 
   private def resolvePurchaseType(response: PurchaseDetailsResponse, itemNumber: Int): Try[PurchaseOrImportType] =
-    PurchaseOrImportType.codes.collectFirst { case (importType, code) if code == response.goodsDescriptionCode.trim => importType } match {
+    PurchaseOrImportType.codes.collectFirst { case (importType, code) if code == response.goodsDescriptionCategory.trim => importType } match {
       case None =>
-        Failure(new IllegalStateException(s"Unknown import category ${response.goodsDescriptionCode} for item $itemNumber"))
+        Failure(new IllegalStateException(s"Unknown import category ${response.goodsDescriptionCategory} for item $itemNumber"))
 
       case Some(importType) =>
         Success(importType)

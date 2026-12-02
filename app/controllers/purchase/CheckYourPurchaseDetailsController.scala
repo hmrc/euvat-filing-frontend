@@ -87,8 +87,8 @@ class CheckYourPurchaseDetailsController @Inject() (
     val supplierAddress = userAnswers.get(SupplierAddressPage)
 
     PurchaseDetailsResponse(
-      goodsDescriptionCode       = goodsDescriptionCode,
-      goodsDescriptionSubCode    = goodsDescriptionSubCode,
+      goodsDescriptionCategory       = goodsDescriptionCode,
+      goodsDescriptionSubCategory    = goodsDescriptionSubCode,
       goodsDescriptionText       = goodsDescriptionText,
       simplifiedInvoiceIndicator = simplifiedInvoiceIndicator,
       supplierName               = userAnswers.get(SuppliersNamePage),
@@ -242,8 +242,8 @@ class CheckYourPurchaseDetailsController @Inject() (
         val updateReq = UpdatePurchaseRequest(
           applicationId              = appId,
           itemNumber                 = itemNumber,
-          goodsDescriptionCode       = currentDetails.goodsDescriptionCode,
-          goodsDescriptionSubCode    = currentDetails.goodsDescriptionSubCode,
+          goodsDescriptionCategory       = currentDetails.goodsDescriptionCategory,
+          goodsDescriptionSubCategory    = currentDetails.goodsDescriptionSubCategory,
           goodsDescriptionText       = currentDetails.goodsDescriptionText,
           simplifiedInvoiceIndicator = currentDetails.simplifiedInvoiceIndicator,
           supplierName               = currentDetails.supplierName,
@@ -329,7 +329,7 @@ class CheckYourPurchaseDetailsController @Inject() (
               val currencyList = countryCodeOpt.flatMap(code => currencyConfig.currencyConfig.get(code)).getOrElse(currencyConfig.default)
 
               val purchaseTypeOpt: Option[models.PurchaseOrImportType] =
-                PurchaseOrImportType.codes.find(_._2 == resp.goodsDescriptionCode).map(_._1)
+                PurchaseOrImportType.codes.find(_._2 == resp.goodsDescriptionCategory).map(_._1)
 
               val invoiceTypeOpt: Option[InvoiceType] =
                 Some(
@@ -350,7 +350,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                 f = setIfPresent(f, purchaseTypeOpt, PurchaseTypePage)
                 f = f.flatMap(ua =>
                   Future.fromTry(
-                    restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCode, countryCodeOpt)
+                    restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCategory, countryCodeOpt)
                   )
                 )
                 f = setIfPresent(f, resp.goodsDescriptionText, DescribeItemsOnInvoicePage)
