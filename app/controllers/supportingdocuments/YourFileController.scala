@@ -403,7 +403,7 @@ class YourFileController @Inject() (
               _
             )
           ) =>
-        "Quarantine"
+        "Quarantined"
 
       case Some(
             FailureDetails(
