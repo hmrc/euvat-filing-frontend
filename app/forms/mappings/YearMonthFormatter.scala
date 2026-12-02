@@ -62,7 +62,32 @@ class YearMonthFormatter(
       "december"  -> 12,
       "dec"       -> 12
     )
-    months.get(normalised).map(_.toString)
+
+    val welshMonths = Map(
+      "ionawr"    -> 1,
+      "ion"       -> 1,
+      "chwefror"  -> 2,
+      "chwef"     -> 2,
+      "mawrth"    -> 3,
+      "maw"       -> 3,
+      "ebrill"    -> 4,
+      "ebr"       -> 4,
+      "mai"       -> 5,
+      "mehefin"   -> 6,
+      "meh"       -> 6,
+      "gorffennaf" -> 7,
+      "gorff"     -> 7,
+      "awst"      -> 8,
+      "medi"      -> 9,
+      "hydref"    -> 10,
+      "hyd"       -> 10,
+      "tachwedd"  -> 11,
+      "tach"      -> 11,
+      "rhagfyr"   -> 12,
+      "rhag"      -> 12
+    )
+    val monthsForLanguage = if (messages.lang.code == "cy") welshMonths else months
+    monthsForLanguage.get(normalised).map(_.toString)
   }
 
   private def normaliseData(key: String, data: Map[String, String]): Map[String, String] =
