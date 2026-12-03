@@ -482,7 +482,7 @@ importType.transport = Costau teithio
 importType.foodAndDrink = Bwyd, diod a gwasanaethau bwytai
 importType.luxuries = Moethau, adloniant a lletygarwch
 importType.other = Arall
-importType.error.required = Dewiswch y math o gais mewnforio
+importType.error.required = Dewiswch y math o fewnforiad
 
 importSubCode.fuel.title = Ar gyfer beth mae’r tanwydd yn cael ei ddefnyddio?
 importSubCode.fuel.heading = Ar gyfer beth mae’r tanwydd yn cael ei ddefnyddio?
