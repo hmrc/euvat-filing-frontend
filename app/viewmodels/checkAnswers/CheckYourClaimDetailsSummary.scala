@@ -16,6 +16,7 @@
 
 package viewmodels.checkAnswers
 
+import config.FrontendAppConfig
 import controllers.claim.routes
 import models.{CheckMode, UserAnswers}
 import pages.claim.*
@@ -27,8 +28,19 @@ object CheckYourClaimDetailsSummary {
 
   type Row = (String, Option[String], Seq[(String, String, String)])
 
-  def rowCountry(answers: UserAnswers)(implicit messages: Messages): Option[Row] =
+  def rowCountry(answers: UserAnswers, config: FrontendAppConfig)(implicit messages: Messages): Option[Row] =
     answers.get(RefundingCountryNamePage).map { countryName =>
+
+      val localisedCountryName =
+        if (messages.lang.code == "cy") {
+          config.countriesInEU
+            .find(_._2 == countryName)
+            .flatMap { case (code, _) =>
+              config.countriesInEUWelsh.get(code)
+            }
+            .getOrElse(countryName)
+        } else { countryName }
+
       val changeUrl =
         if (answers.get(ClaimDetailsCompletedQuery).contains(true)) {
           routes.CheckYourStateDetailsController.onPageLoad(CheckMode).url
@@ -37,7 +49,7 @@ object CheckYourClaimDetailsSummary {
         }
       (
         messages("checkYourClaimDetails.refundingCountry.subLabel"),
-        Some(countryName),
+        Some(localisedCountryName),
         Seq((changeUrl, "site.change", "checkYourClaimDetails.refundingCountry.change.hidden"))
       )
     }

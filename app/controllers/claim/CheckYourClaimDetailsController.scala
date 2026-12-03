@@ -16,6 +16,7 @@
 
 package controllers.claim
 
+import config.FrontendAppConfig
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import models.UserAnswers
 import models.requests.{ApplicationRequest, LatestApplicationRequest, UpdateApplicationDetailsRequest}
@@ -46,6 +47,7 @@ class CheckYourClaimDetailsController @Inject() (
   view: CheckYourClaimDetailsView,
   configLanguageMapping: ConfigLanguageMapping,
   sessionRepository: SessionRepository,
+  config: FrontendAppConfig,
   service: EuVatRefundsService
 )(using ExecutionContext)
     extends FrontendBaseController
@@ -123,7 +125,7 @@ class CheckYourClaimDetailsController @Inject() (
         case _ => Seq.empty
       }
 
-    Seq(("checkYourClaimDetails.refundingCountry.label", Seq(CheckYourClaimDetailsSummary.rowCountry(answers)).flatten)) ++
+    Seq(("checkYourClaimDetails.refundingCountry.label", Seq(CheckYourClaimDetailsSummary.rowCountry(answers, config)).flatten)) ++
       languageSection ++
       Seq(
         ("checkYourClaimDetails.refundingPeriod.label",
