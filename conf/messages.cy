@@ -58,7 +58,6 @@ unauthorised.guidance = You do not have access to this service.
 
 claim.caption = Manylion yr hawliad
 purchase.caption = Manylion y pryniant
-
 purchasesAndImports.caption = Purchases and imports
 import.caption = Manylion y mewnforio
 bankDetails.caption = Bank details
