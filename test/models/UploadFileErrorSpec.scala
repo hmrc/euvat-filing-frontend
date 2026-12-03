@@ -34,6 +34,11 @@ class UploadFileErrorSpec extends AnyWordSpec with Matchers {
       UploadFileError.fromUpscanErrorCode("EntityTooLarge") mustBe UploadFileError.FileTooLarge
     }
 
+    "map Rejected to message key supportingDocuments.uploadFile.error.type" in {
+      UploadFileError.fromUpscanErrorCode("Rejected") mustBe UploadFileError.Rejected
+      UploadFileError.Rejected.messageKey mustBe "supportingDocuments.uploadFile.error.type"
+    }
+
     "map any other error code to UploadFailed" in {
       UploadFileError.fromUpscanErrorCode("SomethingElse") mustBe UploadFileError.UploadFailed
     }
