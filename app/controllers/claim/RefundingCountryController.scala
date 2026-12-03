@@ -60,10 +60,14 @@ class RefundingCountryController @Inject() (
 
   val form: Form[String] = formProvider()
 
+  private def welshOrEnglishCountries(using request: RequestHeader): Map[String, String] =
+    if (messagesApi.preferred(request).lang.code == "cy") config.countriesInEUWelsh
+    else config.countriesInEU
+
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
     val countryCode = CountryCode.findCountryCode(request.userAnswers)
     val preparedForm = countryCode.fold(form)(code => form.fill(code))
-    Ok(view(preparedForm, config.countriesInEU, mode))
+    Ok(view(preparedForm, welshOrEnglishCountries, mode))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
@@ -77,7 +81,7 @@ class RefundingCountryController @Inject() (
               val filtered = formWithErrors.errors.filterNot(e => e.key == "value" && e.message == "refundingCountry.error.required")
               formWithErrors.copy(errors = filtered :+ FormError("value", "refundingCountry.error.invalid"))
             else formWithErrors
-          Future.successful(BadRequest(view(adjustedForm, config.countriesInEU, mode)))
+          Future.successful(BadRequest(view(adjustedForm, welshOrEnglishCountries, mode)))
         },
         value => {
           val latestReq = LatestApplicationRequest(
@@ -92,7 +96,7 @@ class RefundingCountryController @Inject() (
               if (latestResponse.totalApplication > 0) {
                 // duplicate application - show error on the form
                 val formWithError = form.fill(value).withError("value", "refundingCountry.error.duplicate")
-                Future.successful(BadRequest(view(formWithError, config.countriesInEU, mode)))
+                Future.successful(BadRequest(view(formWithError, welshOrEnglishCountries, mode)))
               } else {
                 val baseAnswers: UserAnswers = request.userAnswers
                 val countryName = config.countriesInEU(value)
@@ -134,7 +138,7 @@ class RefundingCountryController @Inject() (
                       Future.successful(updatedAnswers3)
                     }
                   }
-                  result <- saveAndRedirect(updatedAnswers4, value, form, config.countriesInEU, mode)
+                  result <- saveAndRedirect(updatedAnswers4, value, form, welshOrEnglishCountries, mode)
                 } yield result
               }
             }

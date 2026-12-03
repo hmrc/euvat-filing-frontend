@@ -66,6 +66,7 @@ class ConfigSpec extends SpecBase {
         "timeout-dialog.countdown"                         -> 120,
         "mongodb.timeToLiveInSeconds"                      -> 900,
         "eu.member-states"                                 -> Map("UK" -> "United Kingdom", "DE" -> "Germany"),
+        "eu.member-states-cy"                              -> Map("UK" -> "Y Deyrnas Unedig", "DE" -> "Yr Almaen"),
         "supplier-countryCode"                             -> Map("AF" -> "AFGHANISTAN", "IN" -> "INDIA"),
         "allowlist.refund.amend.vrns"                      -> Seq.empty,
         "allowlist.refund.create.vrns"                     -> Seq.empty,
@@ -89,6 +90,9 @@ class ConfigSpec extends SpecBase {
 
       appConfig.uploadStatusRefreshIntervalSeconds mustBe 2
       appConfig.uploadStatusMaxPollSeconds mustBe 60
+
+      val welshCountries = appConfig.countriesInEUWelsh
+      welshCountries mustBe Map("UK" -> "Y Deyrnas Unedig", "DE" -> "Yr Almaen")
     }
   }
 }
