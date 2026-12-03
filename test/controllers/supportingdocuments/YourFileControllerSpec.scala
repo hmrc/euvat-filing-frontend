@@ -20,8 +20,8 @@ import base.SpecBase
 import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
 import forms.supportingdocuments.YourFileFormProvider.{descriptionFieldName, descriptionMaxLength, descriptionMaxLengthMessage}
-import models.responses.{AddAttachmentResponse, ApplicationResponse, UploadStatusResponse, UploadSummaryResponse}
-import models.{FileStatus, UploadSummary, UserAnswers, YourFile}
+import models.responses.{AddAttachmentResponse, ApplicationResponse, UploadStatusResponse, UploadSummary, UploadSummaryResponse}
+import models.{FileStatus, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
@@ -49,26 +49,13 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
    * the controller receives a different instance.
    */
 
-  private val mockConnector =
-    mock[EuVatRefundsConnector]
-
-  private val mockNavigator =
-    mock[SupportingDocumentsNavigator]
-
-  private val applicationId =
-    133L
-
-  private val uploadId =
-    "upload-123"
-
-  private val reference =
-    "reference-123"
-
-  private val fileName =
-    "receipt1.jpg"
-
-  private val uploadUrl =
-    "https://upscan.example/upload"
+  private val mockConnector = mock[EuVatRefundsConnector]
+  private val mockNavigator = mock[SupportingDocumentsNavigator]
+  private val applicationId = 133L
+  private val uploadId = "upload-123"
+  private val reference = "reference-123"
+  private val fileName = "receipt1.jpg"
+  private val uploadUrl = "https://upscan.example/upload"
 
   private val applicationResponse =
     ApplicationResponse(
@@ -99,7 +86,7 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       reference  = reference,
       fileStatus = FileStatus.Ready,
       fileName   = Some(fileName),
-      uploadUrl  = uploadUrl,
+      uploadUrl  = Some(uploadUrl),
       fields     = Some(Map("key" -> reference))
     )
 

@@ -20,14 +20,14 @@ import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
 import controllers.actions.*
 import forms.supportingdocuments.YourFileFormProvider
-import models.responses.ApplicationResponse
-import models.{FailureDetails, FailureReason, FileStatus, UploadSummary, UserAnswers, YourFile}
+import models.responses.{ApplicationResponse, UploadSummary}
+import models.{FailureDetails, FailureReason, FileStatus, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import pages.supportingdocuments.YourFilePage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.libs.json.Json
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, RequestHeader, Result}
+import play.api.mvc.*
 import queries.ClaimApplicationResponseQuery
 import repositories.SessionRepository
 import services.EuVatRefundsService
