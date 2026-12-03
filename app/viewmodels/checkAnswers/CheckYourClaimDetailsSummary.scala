@@ -106,7 +106,7 @@ object CheckYourClaimDetailsSummary {
     answers.get(ContactDetailsPage).map { answer =>
       (
         messages("checkYourClaimDetails.contactPhone.subLabel"),
-        Some(answer.telephone.getOrElse("Not provided")),
+        Some(answer.telephone.getOrElse(messages("site.notProvided"))),
         Seq(
           (routes.ContactDetailsController.onPageLoad(CheckMode).url + "#contactTelephone",
            "site.change",
