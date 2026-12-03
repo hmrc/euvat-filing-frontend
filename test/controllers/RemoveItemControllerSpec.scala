@@ -45,7 +45,7 @@ class RemoveItemControllerSpec extends SpecBase {
       supplierAddressLine2    = None,
       supplierAddressLine3    = None,
       supplierCountryCode     = Some("FR"),
-      goodsDescriptionCode    = "1",
+      goodsDescriptionCategory    = "1",
       currencyCode            = Some("EU"),
       taxableAmount           = Some(BigDecimal(300)),
       vatAmount               = Some(BigDecimal(200)),
@@ -54,13 +54,13 @@ class RemoveItemControllerSpec extends SpecBase {
       sadReferenceNumber      = None,
       referenceInformation    = None,
       goodsDescriptionText    = Some("Import details"),
-      goodsDescriptionSubCode = Some("1.2.3"),
+      goodsDescriptionSubCategory = Some("1.2.3"),
       updateSequenceNumber    = 7
     )
 
     val purchaseDetailsResponse = PurchaseDetailsResponse(
-      goodsDescriptionCode       = "1",
-      goodsDescriptionSubCode    = Some("1.2.3"),
+      goodsDescriptionCategory       = "1",
+      goodsDescriptionSubCategory    = Some("1.2.3"),
       goodsDescriptionText       = Some("Purchase details"),
       simplifiedInvoiceIndicator = Some("false"),
       supplierName               = Some("Supplier"),

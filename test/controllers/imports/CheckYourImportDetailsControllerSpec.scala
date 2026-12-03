@@ -111,14 +111,14 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         values must include("Example Supplier")
         values must include("SAD123")
         values must include("Imported equipment")
-        values must not include("Example import details")
+        values must not include "Example import details"
 
         val labels = document.select(".govuk-summary-list__key").text()
-        val descriptionLabel =  messages(application)("checkYourImportDetails.importDescription.label")
-        val otherTypeLabel =  messages(application)("checkYourImportDetails.otherImportType.label")
+        val descriptionLabel = messages(application)("checkYourImportDetails.importDescription.label")
+        val otherTypeLabel = messages(application)("checkYourImportDetails.otherImportType.label")
 
         labels must include(descriptionLabel)
-        labels must not include(otherTypeLabel)
+        labels must not include otherTypeLabel
       }
     }
 
@@ -136,17 +136,17 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
 
         status(result) mustBe OK
 
-        val document       = Jsoup.parse(contentAsString(result))
-        val msgs           = messages(application)
-        val values         = document.select(".govuk-summary-list__value").eachText().asScala
-        val labels         = document.select(".govuk-summary-list__key").eachText().asScala
-        val docInfoLabel   = msgs("checkYourImportDetails.documentInformation.label")
+        val document = Jsoup.parse(contentAsString(result))
+        val msgs = messages(application)
+        val values = document.select(".govuk-summary-list__value").eachText().asScala
+        val labels = document.select(".govuk-summary-list__key").eachText().asScala
+        val docInfoLabel = msgs("checkYourImportDetails.documentInformation.label")
         val otherTypeLabel = msgs("checkYourImportDetails.otherImportType.label")
-        val docInfoLink    = routes.ImportDetailsInfoController.onPageLoad(CheckMode).url
+        val docInfoLink = routes.ImportDetailsInfoController.onPageLoad(CheckMode).url
 
         values.count(_ == "Example import details") mustBe 1
         labels must contain(docInfoLabel)
-        labels must not contain (otherTypeLabel)
+        labels must not contain otherTypeLabel
         document.select(s"a[href='$docInfoLink']").size() mustBe 1
       }
     }
@@ -247,8 +247,8 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         requestCaptor.getValue mustBe UpdateImportDetailsRequest(
           applicationId           = 404,
           itemNumber              = 4,
-          goodsDescriptionCode    = "10",
-          goodsDescriptionSubCode = Some("10.99"),
+          goodsDescriptionCategory    = "10",
+          goodsDescriptionSubCategory = Some("10.99"),
           goodsDescriptionText    = Some("Imported equipment"),
           hasSadReferenceNumber   = Some("true"),
           sadReferenceNumber      = Some("SAD123"),
@@ -389,8 +389,8 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       supplierAddressLine2    = None,
       supplierAddressLine3    = None,
       supplierCountryCode     = Some("IN"),
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = Some("10.99"),
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.99"),
       goodsDescriptionText    = Some("Imported equipment"),
       hasSadReferenceNumber   = Some("true"),
       sadReferenceNumber      = Some("SAD123"),
@@ -402,7 +402,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       updateSequenceNumber    = 2
     )
 
-    def changeUrl:String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4).url
+    def changeUrl: String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4).url
 
     // claim answers only, as on the purchases and imports summary page
     def claimAnswers: UserAnswers =
@@ -462,7 +462,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val repository = mock[SessionRepository]
       when(repository.set(any[UserAnswers]())).thenReturn(Future.successful(true))
       when(mockEuVatRefundsService.getImportDetails(any(), any())(any()))
-        .thenReturn(Future.successful(savedImport.copy(goodsDescriptionCode = "1", goodsDescriptionSubCode = Some("1.1.2"))))
+        .thenReturn(Future.successful(savedImport.copy(goodsDescriptionCategory = "1", goodsDescriptionSubCategory = Some("1.1.2"))))
 
       val fuelMapping = new ConfigPurchaseOrImportMapping() {
         override def subcodesFor(country: String, parentKey: String): Seq[(String, String)] =
@@ -496,7 +496,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val repository = mock[SessionRepository]
       when(repository.set(any[UserAnswers]())).thenReturn(Future.successful(true))
       when(mockEuVatRefundsService.getImportDetails(any(), any())(any()))
-        .thenReturn(Future.successful(savedImport.copy(goodsDescriptionCode = "1", goodsDescriptionSubCode = Some("1.3"))))
+        .thenReturn(Future.successful(savedImport.copy(goodsDescriptionCategory = "1", goodsDescriptionSubCategory = Some("1.3"))))
 
       val fuelMapping = new ConfigPurchaseOrImportMapping() {
         override def subcodesFor(country: String, parentKey: String): Seq[(String, String)] =

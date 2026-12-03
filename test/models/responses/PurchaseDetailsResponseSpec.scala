@@ -27,12 +27,12 @@ class PurchaseDetailsResponseSpec extends AnyWordSpec with Matchers {
     "deserialize a response with omitted optional fields" in {
       Json
         .obj(
-          "goodsDescriptionCode" -> "1",
+          "goodsDescriptionCategory" -> "1",
           "updateSequenceNumber" -> 7
         )
         .as[PurchaseDetailsResponse] shouldBe PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = None,
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = None,
         goodsDescriptionText       = None,
         simplifiedInvoiceIndicator = None,
         supplierName               = None,

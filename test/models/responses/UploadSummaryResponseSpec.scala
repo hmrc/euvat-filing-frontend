@@ -16,6 +16,7 @@
 
 package models.responses
 
+import models.FileStatus
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.libs.json.Json
@@ -25,7 +26,8 @@ class UploadSummaryResponseSpec extends AnyFreeSpec with Matchers {
   private val awaitingUpload = UploadSummary(
     uploadId   = "upload-1",
     reference  = "ref-123",
-    fileStatus = UploadSummary.AwaitingUpload,
+    fileStatus = FileStatus.AwaitingUpload,
+    fileName   = Some("test1.jpg"),
     uploadUrl  = Some("https://upscan.example/upload"),
     fields     = Some(Map("key" -> "ref-123", "acl" -> "private"))
   )
@@ -34,12 +36,13 @@ class UploadSummaryResponseSpec extends AnyFreeSpec with Matchers {
 
     "must read the upload summary sent by the backend" in {
       val backendJson = Json.parse(
-        """{
+        s"""{
           |  "applicationId": 133,
           |  "uploads": [
           |    {
           |      "uploadId": "upload-1",
           |      "reference": "ref-123",
+          |      "fileName": "test1.jpg",
           |      "fileStatus": "AWAITING_UPLOAD",
           |      "uploadUrl": "https://upscan.example/upload",
           |      "fields": { "key": "ref-123", "acl": "private" }
@@ -53,16 +56,16 @@ class UploadSummaryResponseSpec extends AnyFreeSpec with Matchers {
 
     "must read an upload without an upload url or fields" in {
       val backendJson = Json.parse(
-        """{
+        s"""{
           |  "applicationId": 133,
           |  "uploads": [
-          |    { "uploadId": "upload-2", "reference": "ref-456", "fileStatus": "VALIDATED" }
+          |    { "uploadId": "upload-2", "reference": "ref-456", "fileStatus": "READY" }
           |  ]
           |}""".stripMargin
       )
 
       backendJson.as[UploadSummaryResponse].uploads mustEqual Seq(
-        UploadSummary("upload-2", "ref-456", "VALIDATED", uploadUrl = None, fields = None)
+        UploadSummary("upload-2", "ref-456", FileStatus.Ready, fileName = None, uploadUrl = None, fields = None)
       )
     }
 

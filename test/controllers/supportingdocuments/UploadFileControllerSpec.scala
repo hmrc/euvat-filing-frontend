@@ -17,7 +17,7 @@
 package controllers.supportingdocuments
 
 import base.SpecBase
-import models.UserAnswers
+import models.{FileStatus, UserAnswers}
 import models.responses.{ApplicationResponse, CreateUploadTrackingResponse, UploadSummary, UploadSummaryResponse}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
@@ -43,13 +43,14 @@ class UploadFileControllerSpec extends SpecBase {
     fields    = Map("key" -> "ref-123", "x-amz-algorithm" -> "AWS4-HMAC-SHA256")
   )
 
-  private def summaryWithUpload(fileStatus: String) = UploadSummaryResponse(
+  private def summaryWithUpload(fileStatus: FileStatus) = UploadSummaryResponse(
     applicationId = applicationId,
     uploads = Seq(
       UploadSummary(
         uploadId   = "upload-1",
         reference  = "ref-existing",
         fileStatus = fileStatus,
+        fileName   = Some("test.pdf"),
         uploadUrl  = Some("http://localhost:9570/upscan/existing-upload"),
         fields     = Some(Map("key" -> "ref-existing"))
       )
@@ -82,22 +83,32 @@ class UploadFileControllerSpec extends SpecBase {
       .build()
   }
 
-  private def applicationWithUpload = applicationWith(summary = None)
+//  private def applicationWithUpload = {
+//    uploadSummaryReturns(Future.successful(Some(summaryWithUpload(FileStatus.Ready))))
+//    uploadTrackingReturns(Future.successful(uploadTracking))
+//    applicationBuilder(userAnswers = Some(userAnswersWithApplication)).build()
+//  }
+
+  private def applicationWithoutUploads = applicationWith(summary = None)
+  private def applicationWithAwaitingUpload = applicationWith(summary = Some(summaryWithUpload(FileStatus.AwaitingUpload)))
+  private def applicationWithReadyUpload = applicationWith(summary = Some(summaryWithUpload(FileStatus.Ready)))
 
   "UploadFileController.onPageLoad" - {
 
     "must start an upscan upload when the application has no uploads" in {
-      val application = applicationWithUpload
+      val application = applicationWithoutUploads
 
       running(application) {
-        status(route(application, FakeRequest(GET, onPageLoadUrl)).value) mustEqual OK
+        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+
+        status(result) mustEqual OK
         verify(mockEuVatRefundsService).getUploadSummary(mockitoEq(applicationId))(any())
         verify(mockEuVatRefundsService).createUploadTracking(mockitoEq(applicationId))(any())
       }
     }
 
     "must reuse the upload awaiting a file and not start a new one" in {
-      val application = applicationWith(summary = Some(summaryWithUpload(UploadSummary.AwaitingUpload)))
+      val application = applicationWithAwaitingUpload
 
       running(application) {
         val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
@@ -110,8 +121,8 @@ class UploadFileControllerSpec extends SpecBase {
       }
     }
 
-    "must start a new upload when the existing upload is no longer awaiting a file" in {
-      val application = applicationWith(summary = Some(summaryWithUpload("VALIDATED")))
+    "must start a new upload when the existing upload is already uploaded (ready)" in {
+      val application = applicationWithReadyUpload
 
       running(application) {
         val content = contentAsString(route(application, FakeRequest(GET, onPageLoadUrl)).value)
@@ -123,7 +134,7 @@ class UploadFileControllerSpec extends SpecBase {
 
     "must store the upload summary in the session" in {
       val sessionRepository = sessionRepositoryThatSaves()
-      val summary = summaryWithUpload(UploadSummary.AwaitingUpload)
+      val summary = summaryWithUpload(FileStatus.AwaitingUpload)
       val application = applicationWith(summary = Some(summary), sessionRepository = sessionRepository)
 
       running(application) {
@@ -136,14 +147,14 @@ class UploadFileControllerSpec extends SpecBase {
     }
 
     "must display the upload page as designed" in {
-      val application = applicationWithUpload
+      val application = applicationWithoutUploads
 
       running(application) {
         val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
         val content = contentAsString(result)
 
         status(result) mustEqual OK
-        header("Cache-Control", result).value mustEqual "no-store"
+        header("Cache-Control", result).value mustEqual "no-cache,no-store,max-age=0"
         onPageLoadUrl mustEqual "/file-eu-vat/supporting-documents/upload-file"
         content must include("<title>Upload file - EU VAT - GOV.UK</title>")
         content must include("<h1 class=\"govuk-label-wrapper\">")
@@ -156,7 +167,7 @@ class UploadFileControllerSpec extends SpecBase {
     }
 
     "must post the file straight to upscan with the upscan fields" in {
-      val application = applicationWithUpload
+      val application = applicationWithReadyUpload
 
       running(application) {
         val content = contentAsString(route(application, FakeRequest(GET, onPageLoadUrl)).value)
@@ -170,7 +181,7 @@ class UploadFileControllerSpec extends SpecBase {
     }
 
     "must make the file the last field in the upscan form, with the button inside the form" in {
-      val application = applicationWithUpload
+      val application = applicationWithReadyUpload
 
       running(application) {
         val upscanForm = Jsoup.parse(contentAsString(route(application, FakeRequest(GET, onPageLoadUrl)).value)).getElementById("upscan-form")
@@ -182,7 +193,7 @@ class UploadFileControllerSpec extends SpecBase {
     }
 
     "must show an error when upscan sends the user back with an error code" in {
-      val application = applicationWithUpload
+      val application = applicationWithReadyUpload
 
       running(application) {
         val result = route(application, FakeRequest(GET, s"$onPageLoadUrl?key=ref-123&errorCode=EntityTooLarge")).value
@@ -200,7 +211,7 @@ class UploadFileControllerSpec extends SpecBase {
     }
 
     "must show the empty-file error when upscan reports the file is too small" in {
-      val application = applicationWithUpload
+      val application = applicationWithReadyUpload
 
       running(application) {
         val content = contentAsString(route(application, FakeRequest(GET, s"$onPageLoadUrl?errorCode=EntityTooSmall")).value)

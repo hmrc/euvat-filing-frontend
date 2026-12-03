@@ -275,7 +275,7 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.purchase.routes.PurchaseSubTypeController
-          .onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(Fuel), CheckMode)
+          .onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(Fuel), CheckMode)
           .url
       }
     }
@@ -630,8 +630,8 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "1",
-        goodsDescriptionSubCode    = None,
+        goodsDescriptionCategory       = "1",
+        goodsDescriptionSubCategory    = None,
         goodsDescriptionText       = None,
         simplifiedInvoiceIndicator = None,
         supplierName               = None,
@@ -692,8 +692,8 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "3",
-        goodsDescriptionSubCode    = None,
+        goodsDescriptionCategory       = "3",
+        goodsDescriptionSubCategory    = None,
         goodsDescriptionText       = None,
         simplifiedInvoiceIndicator = None,
         supplierName               = None,
@@ -779,12 +779,12 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       }
     }
 
-    "addDetails should redirect to JourneyRecovery when goodsDescriptionCode does not match" in {
+    "addDetails should redirect to JourneyRecovery when goodsDescriptionCategory does not match" in {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCode       = "111",
-        goodsDescriptionSubCode    = None,
+        goodsDescriptionCategory       = "111",
+        goodsDescriptionSubCategory    = None,
         goodsDescriptionText       = None,
         simplifiedInvoiceIndicator = None,
         supplierName               = None,
@@ -915,7 +915,7 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
 
             status(result) mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual
-              routes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseType(Fuel), CheckMode).url
+              routes.PurchaseSubTypeController.onPageLoad(PurchaseOrImportType.urlSlugForPurchaseImportType(Fuel), CheckMode).url
 
             val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
             verify(mockSessionRepository, atLeastOnce()).set(captor.capture())

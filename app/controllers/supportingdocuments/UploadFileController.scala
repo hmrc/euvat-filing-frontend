@@ -19,7 +19,7 @@ package controllers.supportingdocuments
 import controllers.actions.*
 import forms.supportingdocuments.UploadFileFormProvider
 import forms.supportingdocuments.UploadFileFormProvider.fileErrorKey
-import models.{UploadFileError, UserAnswers}
+import models.{FileStatus, UploadFileError, UserAnswers}
 import models.responses.{UploadSummary, UploadSummaryResponse}
 import play.api.Logging
 import play.api.data.Form
@@ -80,10 +80,9 @@ class UploadFileController @Inject() (
   }
 
   // an upload still waiting for its file is reused, so upscan initiate is not called again
-  private def awaitingUpload(summary: Option[UploadSummaryResponse]): Option[(String, Map[String, String])] =
+  private def awaitingUpload(summary: UploadSummaryResponse): Option[(String, Map[String, String])] =
     for {
-      uploads   <- summary.map(_.uploads)
-      upload    <- uploads.find(_.fileStatus == UploadSummary.AwaitingUpload)
+      upload    <- summary.uploads.find(_.fileStatus == FileStatus.AwaitingUpload)
       uploadUrl <- upload.uploadUrl
       fields    <- upload.fields
     } yield {
@@ -96,8 +95,10 @@ class UploadFileController @Inject() (
       .createUploadTracking(applicationId)
       .map(uploadTracking => (uploadTracking.uploadUrl, uploadTracking.fields))
 
-  private def storeSummary(userAnswers: UserAnswers, summary: Option[UploadSummaryResponse]): Future[Unit] = {
-    val updatedAnswers = summary.fold(userAnswers.remove(UploadSummaryQuery))(userAnswers.set(UploadSummaryQuery, _))
+  private def storeSummary(userAnswers: UserAnswers, summary: UploadSummaryResponse): Future[Unit] = {
+    val updatedAnswers = userAnswers.set(UploadSummaryQuery, summary)
+
+//    val updatedAnswers = summary.fold(userAnswers.remove(UploadSummaryQuery))(userAnswers.set(UploadSummaryQuery, _))
     Future.fromTry(updatedAnswers).flatMap(sessionRepository.set).map(_ => ())
   }
 }

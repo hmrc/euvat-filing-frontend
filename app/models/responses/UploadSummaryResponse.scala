@@ -16,20 +16,35 @@
 
 package models.responses
 
-import play.api.libs.json.{Json, OFormat}
+import models.FileStatus
+import play.api.libs.json.{Json, OFormat, OWrites, Reads}
 
 final case class UploadSummary(
   uploadId: String,
   reference: String,
-  fileStatus: String,
+  fileStatus: FileStatus,
+  fileName: Option[String],
   uploadUrl: Option[String],
-  fields: Option[Map[String, String]]
+  fields: Option[Map[String, String]] = None
 )
 
 object UploadSummary {
-  val AwaitingUpload: String = "AWAITING_UPLOAD"
+  implicit val reads: Reads[UploadSummary] = Json.reads[UploadSummary]
 
-  implicit val format: OFormat[UploadSummary] = Json.format[UploadSummary]
+  implicit val writes: OWrites[UploadSummary] = (uploadSummary: UploadSummary) => {
+    val mandatoryFields = Json.obj(
+      "uploadId"   -> uploadSummary.uploadId,
+      "reference"  -> uploadSummary.reference,
+      "fileStatus" -> uploadSummary.fileStatus
+    )
+
+    (uploadSummary.uploadUrl, uploadSummary.fields, uploadSummary.fileName) match {
+      case (url, Some(fields), fileName) =>
+        mandatoryFields + ("fileName" -> Json.toJson(fileName)) + ("uploadUrl" -> Json.toJson(url)) + ("fields" -> Json.toJson(fields))
+      case _ =>
+        mandatoryFields
+    }
+  }
 }
 
 final case class UploadSummaryResponse(applicationId: Long, uploads: Seq[UploadSummary])
