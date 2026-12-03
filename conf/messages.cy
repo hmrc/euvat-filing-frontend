@@ -190,7 +190,7 @@ businessActivity.legend = A ydych am ychwanegu cod SIC arall?
 businessActivity.paragraph = Os yw’ch hawliad yn ymwneud â gweithgarwch busnes arall, bydd angen i chi nodi cod SIC ar gyfer pob un
 businessActivity.error.required = Dewiswch ‘Iawn’ os ydych am ychwanegu cod SIC arall
 
-businessActivityCodeTwo.title = Beth y’wr ail god SIC?
+businessActivityCodeTwo.title = Beth yw’r ail god SIC?
 businessActivityCodeTwo.heading = Beth yw’r ail god SIC?
 businessActivityCodeTwo.textLabel = Nodwch y cod SIC
 businessActivityCodeTwo.p = <p class="govuk-body">Gallwch ddod o hyd i’r codau SIC ar <a href="https://www.ons.gov.uk/methodology/classificationsandstandards/ukstandardindustrialclassificationofeconomicactivities/uksic2007" class="govuk-link" target="_blank" rel="noreferrer noopener">wefan y Swyddfa Ystadegau Gwladol (yn agor tab newydd)</a>.</p>
