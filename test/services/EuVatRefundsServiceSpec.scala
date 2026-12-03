@@ -915,11 +915,17 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   }
 
   "EuVatRefundsService.getUploadSummary" - {
-
     val expectedResponse = UploadSummaryResponse(
       applicationId = 133L,
-      uploads =
-        Seq(UploadSummary("upload-1", "ref-123", FileStatus.AwaitingUpload, Some("https://upscan.example/upload"), Some("test1.jpg"), Some(Map("key" -> "ref-123"))))
+      uploads = Seq(
+        UploadSummary("upload-1",
+                      "ref-123",
+                      FileStatus.AwaitingUpload,
+                      Some("https://upscan.example/upload"),
+                      Some("test1.jpg"),
+                      Some(Map("key" -> "ref-123"))
+                     )
+      )
     )
 
     "should return the upload summary from the connector" in {
@@ -931,7 +937,6 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     "should propagate an exception from the connector" in {
       val failure = new RuntimeException("Connector failed")
-
       when(mockConnector.getUploadSummary(any[Long]())(any()))
         .thenReturn(Future.failed(failure))
 
@@ -940,4 +945,25 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       }
     }
   }
+
+  "EuVatRefundsService.getSubmissionDateTime" - {
+    val applicationId = 123L
+    val expectedResponse = SubmissionDateTimeResponse(LocalDateTime.of(2026, 4, 22, 0, 0))
+
+    "should return the submission date and time from the connector" in {
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getSubmissionDateTime(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getSubmissionDateTime(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
 }

@@ -777,6 +777,17 @@ submitClaimDeclaration.declaration.point2 = the details given in this applicatio
 submitClaimDeclaration.declaration.email = I understand and accept that further communications about this application will be conducted by email to the email address I supplied.
 submitClaimDeclaration.button = Accept and submit
 
+submitClaimSuccessful.title = Claim submitted
+submitClaimSuccessful.heading = Claim submitted
+submitClaimSuccessful.referenceNumber = Application reference number
+submitClaimSuccessful.submittedAt = You submitted your claim at {0} {1} on {2}.
+submitClaimSuccessful.timezone = GMT
+submitClaimSuccessful.whatHappensNext = What happens next
+submitClaimSuccessful.nextSteps = The refunding country will email you about the progress of your claim. Quote your reference number if you need to contact them.
+submitClaimSuccessful.printOrSave = Print or save this page
+submitClaimSuccessful.returnToService = To continue using this service,
+submitClaimSuccessful.returnToClaims = return to your claims
+
 # Warning messages
 refundPeriodStartDateWarning.title = Are you sure the refund period start date is correct?
 refundPeriodStartDateWarning.heading = Are you sure the refund period start date is correct?

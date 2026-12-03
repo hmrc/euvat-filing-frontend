@@ -264,4 +264,9 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .withBody(Json.toJson(request))
       .execute[AddAttachmentResponse]
 
+  def getSubmissionDateTime(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmissionDateTimeResponse] =
+    http
+      .get(url"$euVatRefundsBaseUrl/get-submission-datetime/$applicationId")
+      .execute[SubmissionDateTimeResponse]
+
 }

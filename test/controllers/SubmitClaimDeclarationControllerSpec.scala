@@ -122,14 +122,14 @@ class SubmitClaimDeclarationControllerSpec extends SpecBase {
       }
     }
 
-    "redirects to journey recovery through the navigator when Accept and submit is selected" in {
+    "redirects to the successful submission page through the navigator when Accept and submit is selected" in {
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
         val result = route(application, FakeRequest(POST, routes.SubmitClaimDeclarationController.onSubmit.url)).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).value mustBe routes.SubmitClaimSuccessfulController.onPageLoad.url
       }
     }
   }
