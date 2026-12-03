@@ -237,6 +237,7 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .delete(url"$euVatRefundsBaseUrl/delete-attachment")
       .withBody(Json.toJson(request))
       .execute[DeleteAttachmentResponse]
+
   def getUploadSummary(
     applicationId: Long
   )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
@@ -266,5 +267,10 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       )
       .withBody(Json.toJson(request))
       .execute[AddAttachmentResponse]
+
+  def getSubmissionDateTime(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmissionDateTimeResponse] =
+    http
+      .get(url"$euVatRefundsBaseUrl/get-submission-datetime/$applicationId")
+      .execute[SubmissionDateTimeResponse]
 
 }
