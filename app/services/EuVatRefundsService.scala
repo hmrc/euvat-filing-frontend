@@ -151,4 +151,7 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
   def getSubmissionDateTime(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmissionDateTimeResponse] =
     euVatRefundsConnector.getSubmissionDateTime(applicationId)
 
+  def deleteUpload(applicationId: Long, reference: String)(implicit hc: HeaderCarrier): Future[Unit] =
+    euVatRefundsConnector.deleteUpload(applicationId, reference)
+
 }
