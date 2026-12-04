@@ -35,7 +35,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import queries.ClaimApplicationResponseQuery
 import repositories.SessionRepository
-import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
 import scala.concurrent.Future
 
@@ -1034,21 +1034,32 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
   "YourFileController.onRemove" - {
 
-    "remove YourFilePage and return to the upload form" in {
+    "delete the upload, clear YourFilePage and return to the upload form" in {
+      when(
+        mockEuVatRefundsService.deleteUpload(
+          mockitoEq(applicationId),
+          mockitoEq(reference)
+        )(
+          any[HeaderCarrier]
+        )
+      ).thenReturn(
+        Future.unit
+      )
+
       val app =
         application()
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            routes.YourFileController
-              .onRemove()
-              .url
-          )
-
         val result =
-          route(app, request).value
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
 
         status(result) mustBe SEE_OTHER
 
@@ -1056,6 +1067,14 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
           routes.UploadFileController
             .onPageLoad()
             .url
+
+        verify(mockEuVatRefundsService)
+          .deleteUpload(
+            mockitoEq(applicationId),
+            mockitoEq(reference)
+          )(
+            any[HeaderCarrier]
+          )
 
         val answersCaptor =
           ArgumentCaptor.forClass(
@@ -1069,53 +1088,84 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
           .get(YourFilePage) mustBe None
       }
     }
-  }
 
-  "YourFileController.onRemove" - {
+    "redirect to journey recovery and keep YourFilePage when the delete fails" in {
+      when(
+        mockEuVatRefundsService.deleteUpload(
+          mockitoEq(applicationId),
+          mockitoEq(reference)
+        )(
+          any[HeaderCarrier]
+        )
+      ).thenReturn(
+        Future.failed(
+          UpstreamErrorResponse("Service error", 500)
+        )
+      )
 
-    lazy val removeUrl = routes.YourFileController.onRemove().url
+      val app =
+        application()
 
-    "must delete the upload, clear the file from the session and redirect to the upload page" in {
-      when(mockEuVatRefundsService.deleteUpload(any[Long](), any())(any())).thenReturn(Future.unit)
-      val application = applicationWithMockSessionRepository(answersWithApplicationAndUpload)
+      running(app) {
+        val result =
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
 
-      running(application) {
-        val result = route(application, FakeRequest(GET, removeUrl)).value
+        status(result) mustBe SEE_OTHER
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.UploadFileController.onPageLoad().url
-        verify(mockEuVatRefundsService).deleteUpload(mockitoEq(applicationId), mockitoEq(reference))(any())
+        redirectLocation(result).value mustBe
+          controllers.routes.JourneyRecoveryController
+            .onPageLoad()
+            .url
 
-        val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-        verify(mockSessionRepository).set(savedAnswers.capture())
-        savedAnswers.getValue.get(YourFilePage) mustBe None
-        savedAnswers.getValue.get(UploadedFileStatusQuery) mustBe None
+        verify(
+          mockSessionRepository,
+          never()
+        ).set(
+          any[UserAnswers]
+        )
       }
     }
 
-    "must redirect to Journey Recovery and keep the file when the delete fails" in {
-      when(mockEuVatRefundsService.deleteUpload(any[Long](), any())(any()))
-        .thenReturn(Future.failed(UpstreamErrorResponse("Service error", 500)))
-      val application = applicationWithMockSessionRepository(answersWithApplicationAndUpload)
+    "return to the upload form without calling the backend when there is no upload in the session" in {
+      val app =
+        application(baseAnswers)
 
-      running(application) {
-        val result = route(application, FakeRequest(GET, removeUrl)).value
+      running(app) {
+        val result =
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
-        verify(mockSessionRepository, never()).set(any())
-      }
-    }
+        status(result) mustBe SEE_OTHER
 
-    "must not call the backend when there is no file in the session" in {
-      val application = applicationWithMockSessionRepository(answersWithApplication)
+        redirectLocation(result).value mustBe
+          routes.UploadFileController
+            .onPageLoad()
+            .url
 
-      running(application) {
-        val result = route(application, FakeRequest(GET, removeUrl)).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.UploadFileController.onPageLoad().url
-        verify(mockEuVatRefundsService, never()).deleteUpload(any[Long](), any())(any())
+        verify(
+          mockEuVatRefundsService,
+          never()
+        ).deleteUpload(
+          any[Long],
+          any[String]
+        )(
+          any[HeaderCarrier]
+        )
       }
     }
   }
