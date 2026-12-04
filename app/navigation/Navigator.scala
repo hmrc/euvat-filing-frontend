@@ -88,10 +88,11 @@ class Navigator @Inject() (
     case ImportTotalVatClaimPage           => userAnswers => importNavigator.navigateFromImportTotalVatClaimPage(NormalMode)(userAnswers)
     case BeforeYouStartSupportingDocsPage  => _ => supportingDocumentsNavigator.navigateFromBeforeYouStartPage()
     case AnyDocumentsPage                  => userAnswers => supportingDocumentsNavigator.navigateFromAnyDocumentsPage(userAnswers)
+    case RemoveFilePage                    => _ => supportingDocumentsNavigator.navigateFromRemoveFilePage()
     case RemoveItemPage                    => userAnswers => navigateFromRemoveItemPage(userAnswers)
     case AccountHolderPage                 => _ => controllers.bankdetails.routes.BankDetailsController.onPageLoad(NormalMode)
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
-    case SubmitClaimDeclarationPage        => _ => routes.JourneyRecoveryController.onPageLoad()
+    case SubmitClaimDeclarationPage        => _ => routes.SubmitClaimSuccessfulController.onPageLoad
     case _                                 => _ => controllers.routes.IndexController.onPageLoad()
   }
 

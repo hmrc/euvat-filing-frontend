@@ -147,7 +147,7 @@ class PurchaseSubTypeController @Inject() (
     }
 
   private def resolvedSlugFor(parentKey: String, fallback: String): String =
-    PurchaseOrImportType.values.find(_.toString == parentKey).map(PurchaseOrImportType.urlSlugForPurchaseType).getOrElse(fallback)
+    PurchaseOrImportType.values.find(_.toString == parentKey).map(PurchaseOrImportType.urlSlugForPurchaseImportType).getOrElse(fallback)
 
   private def formActionFor(purchaseTypeSlug: String, mode: Mode): Call =
     routes.PurchaseSubTypeController.onSubmit(purchaseTypeSlug, mode)
@@ -246,7 +246,7 @@ class PurchaseSubTypeController @Inject() (
   private def noChildrenRedirect(value: String, resolvedSlug: String, mode: Mode): Result = {
     val lastSeg = value.split("\\.").lastOption.getOrElse(value)
     val isOtherPurchaseType =
-      PurchaseOrImportType.values.find(pt => PurchaseOrImportType.urlSlugForPurchaseType(pt) == resolvedSlug).contains(Other)
+      PurchaseOrImportType.values.find(pt => PurchaseOrImportType.urlSlugForPurchaseImportType(pt) == resolvedSlug).contains(Other)
 
     if (isOtherPurchaseType && lastSeg == "99") {
       Redirect(routes.DescribeItemsOnInvoiceController.onPageLoad(mode))

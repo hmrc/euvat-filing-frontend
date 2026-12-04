@@ -206,9 +206,7 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .execute[SadReferenceCountResponse]
   }
 
-  def getReferenceInfoCount(
-    request: ReferenceInfoCountRequest
-  )(implicit hc: HeaderCarrier): Future[ReferenceInfoCountResponse] =
+  def getReferenceInfoCount(request: ReferenceInfoCountRequest)(implicit hc: HeaderCarrier): Future[ReferenceInfoCountResponse] =
     http
       .post(url"$euVatRefundsBaseUrl/get-reference-information-count")
       .withBody(Json.toJson(request))
@@ -228,5 +226,51 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
     http
       .get(url"$euVatRefundsBaseUrl/get-application-counts/$applicationId")
       .execute[ApplicationCountsResponse]
+
+  def getAttachmentDetails(applicationId: Long, attachmentNumber: Int)(implicit hc: HeaderCarrier): Future[AttachmentDetailsResponse] =
+    http
+      .get(url"$euVatRefundsBaseUrl/get-attachment-details/$applicationId/$attachmentNumber")
+      .execute[AttachmentDetailsResponse]
+
+  def deleteAttachment(request: DeleteAttachmentRequest)(implicit hc: HeaderCarrier): Future[DeleteAttachmentResponse] =
+    http
+      .delete(url"$euVatRefundsBaseUrl/delete-attachment")
+      .withBody(Json.toJson(request))
+      .execute[DeleteAttachmentResponse]
+
+  def getUploadSummary(
+    applicationId: Long
+  )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
+    http
+      .get(
+        url"$euVatRefundsBaseUrl/$applicationId/get-upload-results"
+      )
+      .execute[UploadSummaryResponse]
+
+  def getUploadStatus(
+    uploadId: String
+  )(implicit hc: HeaderCarrier): Future[UploadStatusResponse] =
+    http
+      .get(
+        url"$euVatRefundsBaseUrl/$uploadId/upload-status"
+      )
+      .execute[UploadStatusResponse]
+
+  def addUploadedAttachment(
+    applicationId: Long,
+    uploadId: String,
+    request: CompleteUploadRequest
+  )(implicit hc: HeaderCarrier): Future[AddAttachmentResponse] =
+    http
+      .post(
+        url"$euVatRefundsBaseUrl/$applicationId/uploads/$uploadId/add-attachment"
+      )
+      .withBody(Json.toJson(request))
+      .execute[AddAttachmentResponse]
+
+  def getSubmissionDateTime(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmissionDateTimeResponse] =
+    http
+      .get(url"$euVatRefundsBaseUrl/get-submission-datetime/$applicationId")
+      .execute[SubmissionDateTimeResponse]
 
 }

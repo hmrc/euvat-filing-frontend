@@ -19,7 +19,7 @@ package services
 import base.SpecBase
 import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
-import models.{ApplicationDetails, Attachment}
+import models.{ApplicationDetails, Attachment, UserAnswers}
 import models.requests.*
 import models.responses.*
 import org.mockito.ArgumentMatchers.*
@@ -29,6 +29,8 @@ import org.scalatest.concurrent.ScalaFutures
 import org.scalatestplus.mockito.MockitoSugar
 import com.typesafe.config.ConfigFactory
 import play.api.Configuration
+import queries.UpdateSequenceNumberQuery
+import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.LocalDateTime
@@ -41,7 +43,7 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
   val mockConnector: EuVatRefundsConnector = mock[EuVatRefundsConnector]
   val mockConfig: FrontendAppConfig = mock[FrontendAppConfig]
-  val service = new EuVatRefundsService(mockConnector, mockConfig)
+  val service = new EuVatRefundsService(mockConnector, mockConfig, mockSessionRepository)
 
   "EuVatRefundsService.retrieveTraderKnownFacts" - {
     val expected = TraderKnownFactsResponse(
@@ -222,9 +224,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     val request = AddPurchaseRequest(
       applicationId              = 123456,
-      goodsDescriptionCode       = "1",
+      goodsDescriptionCategory       = "1",
       goodsDescriptionText       = Some("Fuel"),
-      goodsDescriptionSubCode    = None,
+      goodsDescriptionSubCategory    = None,
       simplifiedInvoiceIndicator = None,
       supplierName               = None,
       supplierAddress1           = None,
@@ -266,7 +268,7 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
     val request = AddImportRequest(
       applicationId        = 123456,
-      goodsDescriptionCode = "1",
+      goodsDescriptionCategory = "1",
       updateSequenceNumber = 1
     )
 
@@ -296,8 +298,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     val updateRequest = models.requests.UpdatePurchaseRequest(
       applicationId              = 123L,
       itemNumber                 = 1,
-      goodsDescriptionCode       = "1.2",
-      goodsDescriptionSubCode    = None,
+      goodsDescriptionCategory       = "1.2",
+      goodsDescriptionSubCategory    = None,
       goodsDescriptionText       = Some("Fuel"),
       simplifiedInvoiceIndicator = Some("true"),
       supplierName               = Some("Supplier"),
@@ -340,8 +342,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     val updateRequest = UpdateImportDetailsRequest(
       applicationId           = 123L,
       itemNumber              = 4,
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = Some("10.4.1"),
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.4.1"),
       goodsDescriptionText    = Some("Equipment"),
       hasSadReferenceNumber   = Some("true"),
       sadReferenceNumber      = Some("SAD123456789"),
@@ -379,8 +381,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.getPurchaseDetails" - {
 
     val expectedResponse = PurchaseDetailsResponse(
-      goodsDescriptionCode       = "1",
-      goodsDescriptionSubCode    = Some("1.2"),
+      goodsDescriptionCategory       = "1",
+      goodsDescriptionSubCategory    = Some("1.2"),
       goodsDescriptionText       = Some("Fuel"),
       simplifiedInvoiceIndicator = Some("false"),
       supplierName               = Some("Supplier"),
@@ -426,8 +428,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       supplierAddressLine2    = None,
       supplierAddressLine3    = None,
       supplierCountryCode     = Some("GB"),
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = None,
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = None,
       goodsDescriptionText    = Some("Equipment"),
       hasSadReferenceNumber   = Some("false"),
       sadReferenceNumber      = None,
@@ -673,6 +675,266 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
         .thenReturn(Future.failed(failure))
 
       service.getApplicationCounts(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
+  "EuVatRefundsService.addUploadedAttachment" - {
+
+    val applicationId =
+      133L
+
+    val uploadId =
+      "upload-123"
+
+    val fileDescription =
+      Some("Supporting invoice")
+
+    val updateSequenceNumber =
+      4
+
+    val expectedResponse =
+      AddAttachmentResponse(
+        attachmentNumber     = 2,
+        updateSequenceNumber = 5
+      )
+
+    "should build the CompleteUploadRequest and return the connector response" in {
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = fileDescription,
+          updateSequenceNumber = updateSequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .futureValue
+
+      result mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should pass None when the file description is absent" in {
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = None,
+          updateSequenceNumber = updateSequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      val result =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = None,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .futureValue
+
+      result mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should use the supplied update sequence number" in {
+      val sequenceNumber =
+        17
+
+      val expectedRequest =
+        CompleteUploadRequest(
+          fileDescription      = fileDescription,
+          updateSequenceNumber = sequenceNumber
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          mockitoEq(applicationId),
+          mockitoEq(uploadId),
+          mockitoEq(expectedRequest)
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.successful(expectedResponse)
+      )
+
+      service
+        .addUploadedAttachment(
+          applicationId        = applicationId,
+          uploadId             = uploadId,
+          fileDescription      = fileDescription,
+          updateSequenceNumber = sequenceNumber
+        )(hc)
+        .futureValue mustEqual expectedResponse
+
+      verify(mockConnector).addUploadedAttachment(
+        applicationId,
+        uploadId,
+        expectedRequest
+      )(hc)
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure =
+        new RuntimeException(
+          "Failed to add uploaded attachment"
+        )
+
+      when(
+        mockConnector.addUploadedAttachment(
+          any[Long](),
+          any[String](),
+          any[CompleteUploadRequest]()
+        )(
+          any[HeaderCarrier]()
+        )
+      ).thenReturn(
+        Future.failed(failure)
+      )
+
+      val thrown =
+        service
+          .addUploadedAttachment(
+            applicationId        = applicationId,
+            uploadId             = uploadId,
+            fileDescription      = fileDescription,
+            updateSequenceNumber = updateSequenceNumber
+          )(hc)
+          .failed
+          .futureValue
+
+      thrown mustEqual failure
+    }
+  }
+
+  "EuVatRefundsService.getAttachmentDetails" - {
+    val userAnswers = emptyUserAnswers
+
+    val expectedResponse = AttachmentDetailsResponse(
+      attachmentNumber     = 11,
+      fileName             = Some("test.pdf"),
+      fileType             = Some("pdf"),
+      fileDescription      = Some("pdf file attached"),
+      fileSize             = Some(42),
+      updateSequenceNumber = 10
+    )
+
+    "should return the attachment details from the connector and update updateSequenceNumber in session repo" in {
+      when(mockConnector.getAttachmentDetails(any(), any())(any())).thenReturn(Future.successful(expectedResponse))
+
+      when(mockSessionRepository.set(any[UserAnswers]))
+        .thenReturn(Future.successful(true))
+
+      service.getAttachmentDetails(123L, 11, userAnswers)(hc).futureValue mustEqual expectedResponse
+
+      verify(mockSessionRepository).set(
+        org.mockito.ArgumentMatchers.argThat { (saved: UserAnswers) =>
+          saved.get(UpdateSequenceNumberQuery).contains(expectedResponse.updateSequenceNumber)
+        }
+      )
+
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getAttachmentDetails(any(), any())(any())).thenReturn(Future.failed(failure))
+
+      whenReady(service.getAttachmentDetails(123L, 11, userAnswers).failed) { ex =>
+        ex mustEqual failure
+      }
+
+      verify(mockSessionRepository, never()).set(any[UserAnswers])
+    }
+  }
+
+  "EuVatRefundsService.deleteAttachment" - {
+    val userAnswers = emptyUserAnswers
+
+    val request = DeleteAttachmentRequest(applicationId = 123L, attachmentNumber = 5, updateSequenceNumber = 9)
+    val expectedResponse = DeleteAttachmentResponse(updateSequenceNumber = 10)
+
+    "should update session repo updateSequenceNumber returning from the connector and return ()" in {
+      when(mockConnector.deleteAttachment(any())(any())).thenReturn(Future.successful(expectedResponse))
+
+      when(mockSessionRepository.set(any[UserAnswers]))
+        .thenReturn(Future.successful(true))
+
+      service.deleteAttachment(request, userAnswers)(hc).futureValue mustEqual ()
+
+      verify(mockSessionRepository).set(
+        org.mockito.ArgumentMatchers.argThat { (saved: UserAnswers) =>
+          saved.get(UpdateSequenceNumberQuery).contains(expectedResponse.updateSequenceNumber)
+        }
+      )
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.deleteAttachment(any())(any())).thenReturn(Future.failed(failure))
+
+      whenReady(service.deleteAttachment(request, userAnswers).failed) { ex =>
+        ex mustEqual failure
+      }
+
+      verify(mockSessionRepository, never()).set(any[UserAnswers])
+    }
+  }
+
+  "EuVatRefundsService.getSubmissionDateTime" - {
+    val applicationId = 123L
+    val expectedResponse = SubmissionDateTimeResponse(LocalDateTime.of(2026, 4, 22, 0, 0))
+
+    "should return the submission date and time from the connector" in {
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getSubmissionDateTime(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getSubmissionDateTime(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getSubmissionDateTime(applicationId)(hc).failed.futureValue mustBe failure
     }
   }
 }
