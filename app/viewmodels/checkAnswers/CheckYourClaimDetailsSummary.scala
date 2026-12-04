@@ -33,8 +33,8 @@ object CheckYourClaimDetailsSummary {
 
       val countryName =
         if (messages.lang.code == "cy") {
-              config.countriesInEUWelsh.get(countryCode)
-            } else { config.countriesInEU.get(countryCode) }
+          config.countriesInEUWelsh.get(countryCode)
+        } else { config.countriesInEU.get(countryCode) }
 
       val changeUrl =
         if (answers.get(ClaimDetailsCompletedQuery).contains(true)) {
