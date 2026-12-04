@@ -29,17 +29,12 @@ object CheckYourClaimDetailsSummary {
   type Row = (String, Option[String], Seq[(String, String, String)])
 
   def rowCountry(answers: UserAnswers, config: FrontendAppConfig)(implicit messages: Messages): Option[Row] =
-    answers.get(RefundingCountryNamePage).map { countryName =>
+    answers.get(RefundingCountryPage).map { countryCode =>
 
-      val localisedCountryName =
+      val countryName =
         if (messages.lang.code == "cy") {
-          config.countriesInEU
-            .find(_._2 == countryName)
-            .flatMap { case (code, _) =>
-              config.countriesInEUWelsh.get(code)
-            }
-            .getOrElse(countryName)
-        } else { countryName }
+              config.countriesInEUWelsh.get(countryCode)
+            } else { config.countriesInEU.get(countryCode) }
 
       val changeUrl =
         if (answers.get(ClaimDetailsCompletedQuery).contains(true)) {
@@ -49,7 +44,7 @@ object CheckYourClaimDetailsSummary {
         }
       (
         messages("checkYourClaimDetails.refundingCountry.subLabel"),
-        Some(localisedCountryName),
+        countryName,
         Seq((changeUrl, "site.change", "checkYourClaimDetails.refundingCountry.change.hidden"))
       )
     }
