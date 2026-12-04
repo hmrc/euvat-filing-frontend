@@ -23,10 +23,12 @@ object AttachmentMimeType {
     "jpg"  -> "image/jpeg",
     "jpeg" -> "image/jpeg",
     "tif"  -> "image/tiff",
-    "tiff" -> "image/tiff",
-    "zip"  -> "application/zip"
+    "tiff" -> "image/tiff"
   )
 
   def forFileType(fileType: Option[String]): String =
-    fileType.map(_.trim.toLowerCase.stripPrefix(".")).flatMap(mimeTypes.get).getOrElse("application/octet-stream")
+    fileType
+      .map(_.trim.toLowerCase.stripPrefix("."))
+      .flatMap(mimeTypes.get)
+      .getOrElse(throw new RuntimeException("Only MIME types: application/pdf, image/jpeg, image/tiff are supported"))
 }

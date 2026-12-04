@@ -716,11 +716,11 @@ supportingDocuments.anyDocuments.error.required = Select yes if you have support
 
 supportingDocuments.uploadFile.title = Upload file
 supportingDocuments.uploadFile.heading = Upload file
-supportingDocuments.uploadFile.file.hint = Upload a scanned version or photo of the original document. We accept the following file types: JPEG, TIFF, PDF or ZIP.
+supportingDocuments.uploadFile.file.hint = Upload a scanned version or photo of the original document. We accept the following file types: JPEG, TIFF or PDF
 supportingDocuments.uploadFile.error.required = Select a file
 supportingDocuments.uploadFile.error.empty = The selected file is empty
 supportingDocuments.uploadFile.error.size = Total selected files must be smaller than 5MB
-supportingDocuments.uploadFile.error.type = The selected file must be a JPEG, TIFF, PDF or ZIP
+supportingDocuments.uploadFile.error.type = The selected file must be a JPEG, TIFF or PDF
 supportingDocuments.uploadFile.error.unknown = The selected file could not be uploaded
 supportingDocuments.uploadFile.error.quarantined = The selected file contains a virus
 supportingDocuments.uploadFile.error.validationFailed = The selected file could not be uploaded. Select the file again.
