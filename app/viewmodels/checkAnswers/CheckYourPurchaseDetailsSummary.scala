@@ -90,7 +90,7 @@ object CheckYourPurchaseDetailsSummary {
   }
 
   private def renderSubTypeRow(answers: UserAnswers, pt: models.PurchaseOrImportType)(implicit messages: Messages): Option[Row] = {
-    val parentSlug = PurchaseOrImportType.urlSlugForPurchaseType(pt)
+    val parentSlug = PurchaseOrImportType.urlSlugForPurchaseImportType(pt)
     val msgKey = s"purchase.subType.$parentSlug"
     val keyLabel = if (messages.isDefinedAt(msgKey)) messages(msgKey) else parentSlug.replace('-', ' ').capitalize
 
@@ -227,10 +227,7 @@ object CheckYourPurchaseDetailsSummary {
       val url = routes.TotalPurchaseAmountBeforeVatController.onPageLoad(CheckMode).url
       val formattedNumber = amountFormat(amt)
       val display = maybeSymbol.map(_ + formattedNumber).getOrElse(formattedNumber)
-      (messages("totalPurchaseAmountBeforeVat.checkYourAnswersLabel"),
-       Some(display),
-       Seq((url, "site.change", "totalPurchaseAmountBeforeVat.change.hidden"))
-      )
+      (messages("totalAmountWithoutVat.checkYourAnswersLabel"), Some(display), Seq((url, "site.change", "totalAmountWithoutVat.change.hidden")))
     }
 
   private def rowVatPaid(answers: UserAnswers, maybeSymbol: Option[String])(implicit messages: Messages): Option[Row] =

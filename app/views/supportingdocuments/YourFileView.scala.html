@@ -14,102 +14,209 @@
  * limitations under the License.
  *@
 
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.errormessage.ErrorMessage
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.label.Label
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.charactercount.CharacterCount
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{ActionItem, Actions, Key, SummaryList, SummaryListRow, Value}
- @import uk.gov.hmrc.govukfrontend.views.viewmodels.tag.Tag
- @import forms.supportingdocuments.YourFileFormProvider.{descriptionFieldName, descriptionMaxLength}
- @import play.twirl.api.{Html, HtmlFormat}
- @import views.html.components.*
- @import viewmodels.govuk.summarylist.*
+@import forms.supportingdocuments.YourFileFormProvider.{descriptionFieldName, descriptionMaxLength}
+@import models.FileStatus
+@import play.twirl.api.{Html, HtmlFormat}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.charactercount.CharacterCount
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.errormessage.ErrorMessage
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.label.Label
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{ActionItem, Actions, Key, SummaryList, SummaryListRow, Value}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.tag.Tag
+@import views.html.components.*
+@import views.html.helper.CSPNonce
 
- @this(
-     layout: templates.Layout,
-     formHelper: FormWithCSRF,
-     govukSummaryList: GovukSummaryList,
-     govukTag: GovukTag,
-     govukCharacterCount: GovukCharacterCount,
-     mainErrorSummary: MainErrorSummary
- )
+@this(
+    layout: templates.Layout,
+    formHelper: FormWithCSRF,
+    govukSummaryList: GovukSummaryList,
+    govukTag: GovukTag,
+    govukCharacterCount: GovukCharacterCount,
+    mainErrorSummary: MainErrorSummary
+)
 
- @(yourFile: models.YourFile, form: Form[Option[String]])(implicit request: RequestHeader, messages: Messages)
+@(
+    yourFile: models.YourFile,
+    form: Form[Option[String]],
+    statusUrl: String,
+    refreshIntervalSeconds: Int,
+    maxPollSeconds: Int,
+    timeoutUrl: Call
+)(implicit request: RequestHeader, messages: Messages)
 
- @layout(pageTitle = title(form, messages("supportingDocuments.uploadFile.title")).trim) {
-     @mainErrorSummary(form, Map(descriptionFieldName -> "fileupload-description"))
+@isReady = @{yourFile.fileStatus == FileStatus.Ready}
 
-    <span class="govuk-caption-l">@messages("supportingDocuments.caption")</span>
-    <h1 class="govuk-heading-l govuk-!-margin-bottom-3">
-        @messages("supportingDocuments.uploadFile.heading")
-    </h1>
+@displayFileName = @{ yourFile.filename.getOrElse(messages("supportingDocuments.uploadFile.defaultFileName")) }
 
-    <p id="file-upload-1-hint" class="govuk-hint">@messages("supportingDocuments.uploadFile.file.hint")</p>
+@statusTag = @{
+if (isReady) {
+Tag(
+content = Text(
+messages("supportingDocuments.uploadFile.status.uploadedTag")
+),
+classes = "govuk-tag--green",
+attributes = Map(
+"id" -> "upload-status-tag",
+"aria-live" -> "polite"
+)
+)
+} else {
+Tag(
+content = Text(
+messages("supportingDocuments.uploadFile.status.uploadingTag")
+),
+classes = "govuk-tag--yellow",
+attributes = Map(
+"id" -> "upload-status-tag",
+"aria-live" -> "polite"
+)
+)
+}
+}
 
-    <div class="govuk-visually-hidden" aria-live="polite" id="statusInformation">
+@layout(
+    pageTitle = title(
+        form,
+        messages("supportingDocuments.uploadFile.title")
+    ).trim
+) {
+
+@mainErrorSummary(
+    form,
+    Map(descriptionFieldName -> "fileupload-description")
+)
+
+<span class="govuk-caption-l">
+        @messages("supportingDocuments.caption")
+    </span>
+
+<h1 class="govuk-heading-l govuk-!-margin-bottom-3">
+    @messages("supportingDocuments.uploadFile.heading")
+</h1>
+
+<p id="file-upload-1-hint" class="govuk-hint">
+    @messages("supportingDocuments.uploadFile.file.hint")
+</p>
+
+@if(!isReady) {
+<p class="govuk-body" id="refreshLink">
+    <a href="@request.uri" class="govuk-link">
+        @messages("supportingDocuments.uploadFile.refreshPageLink")
+    </a>
+</p>
+}
+
+<div
+        class="govuk-visually-hidden"
+        aria-live="polite"
+        id="statusInformation"
+>
+    @if(isReady) {
         @messages("supportingDocuments.uploadFile.status.uploaded")
-    </div>
+    } else {
+        @messages("supportingDocuments.uploadFile.status.uploading")
+    }
+</div>
 
-    @govukSummaryList(
-        SummaryList(
-            rows = Seq(
-                SummaryListRow(
-                    key = Key(
-                        content = HtmlContent(
-                            Html(s"""<a class="govuk-link" href="#">${HtmlFormat.escape(yourFile.filename).body}</a>""")
+@govukSummaryList(
+    SummaryList(
+        rows = Seq(
+            SummaryListRow(
+                key = Key(
+                    content = HtmlContent(
+                        Html(
+                            s"""<span class="upload-file-name">${HtmlFormat.escape(displayFileName).body}</span>"""
                         )
-                    ),
-                    value = Value(
-                        content = HtmlContent(
-                            govukTag(
-                                Tag(
-                                    content = Text(messages("supportingDocuments.uploadFile.status.uploadedTag")),
-                                    classes = "govuk-tag--green"
-                                )
-                            )
-                        )
-                    ),
-                    actions = Some(
-                        Actions(
-                            items = Seq(
-                                ActionItem(
-                                    content = Text(messages("site.remove")),
-                                    href = controllers.supportingdocuments.routes.YourFileController.onRemove().url,
-                                    visuallyHiddenText = Some(yourFile.filename)
-                                )
+                    )
+                ),
+                value = Value(
+                    content = HtmlContent(
+                        govukTag(statusTag)
+                    )
+                ),
+                actions = Some(
+                    Actions(
+                        items = Seq(
+                            ActionItem(
+                                content = Text(messages("site.remove")),
+                                href = controllers.supportingdocuments.routes.YourFileController.onRemove().url,
+                                visuallyHiddenText = Some(displayFileName),
+                                attributes = Map("id" -> "upload-action-link")
                             )
                         )
                     )
-                )
-            ),
-            classes = "govuk-summary-list--long-key"
-        )
-    )
-
-    @formHelper(
-        action = controllers.supportingdocuments.routes.YourFileController.onSubmit(),
-        Symbol("autoComplete") -> "off",
-        Symbol("novalidate") -> "novalidate"
-    ) {
-        @govukCharacterCount(
-            CharacterCount(
-                id = "fileupload-description",
-                name = descriptionFieldName,
-                maxLength = Some(descriptionMaxLength),
-                label = Label(content = Text(messages("supportingDocuments.yourFile.description.label"))),
-                hint = Some(Hint(content = Text(messages("supportingDocuments.yourFile.description.hint")))),
-                value = form(descriptionFieldName).value,
-                errorMessage = form
-                    .error(descriptionFieldName)
-                    .map(error => ErrorMessage(content = Text(messages(error.message, error.args*)))),
-                textareaDescriptionText = Some(messages("supportingDocuments.yourFile.description.remaining"))
+                ),
+                classes = "govuk-summary-list--long-key"
             )
         )
+    )
+)
 
-        <button class="govuk-button" type="submit" data-module="govuk-button">
-            @messages("site.continue")
-        </button>
-    }
+@if(isReady) {
+@formHelper(
+    action = controllers.supportingdocuments.routes.YourFileController.onSubmit(),
+    Symbol("autoComplete") -> "off",
+    Symbol("novalidate") -> "novalidate"
+) {
+
+@govukCharacterCount(
+    CharacterCount(
+        id = "fileupload-description",
+        name = descriptionFieldName,
+        maxLength = Some(descriptionMaxLength),
+        label = Label(content = Text(messages("supportingDocuments.yourFile.description.label"))),
+        hint = Some(Hint(content = Text( messages("supportingDocuments.yourFile.description.hint")))),
+        value = form(descriptionFieldName).value,
+            errorMessage = form
+                .error(descriptionFieldName)
+                .map { error =>
+                    ErrorMessage(
+                        content = Text(
+                            messages(
+                                error.message,
+                                error.args*
+                            )
+                        )
+                    )
+                },
+            textareaDescriptionText = Some(messages("supportingDocuments.yourFile.description.remaining"))
+        )
+)
+
+    <button
+            id="continueButton"
+            class="govuk-button"
+            type="submit"
+            data-module="govuk-button"
+    >
+        @messages("site.continue")
+    </button>
+}
+} else {
+    <button
+            id="continueButton"
+            class="govuk-button"
+            type="button"
+            data-module="govuk-button"
+            disabled
+            aria-disabled="true"
+    >
+        @messages("site.continue")
+    </button>
+}
+
+<div
+        id="uploadStatusConfig"
+        data-status-url="@statusUrl"
+        data-refresh-interval-ms="@{refreshIntervalSeconds * 1000}"
+        data-max-poll-ms="@{maxPollSeconds * 1000}"
+        data-timeout-url="@timeoutUrl.url"
+        data-is-final="@isReady"
+></div>
+
+<script
+        @{CSPNonce.attr}
+        src="@{controllers.routes.Assets.versioned("javascripts/uploadStatus.js")}"
+></script>
 }

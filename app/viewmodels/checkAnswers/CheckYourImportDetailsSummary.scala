@@ -127,13 +127,6 @@ object CheckYourImportDetailsSummary {
       Seq(
         typeRow,
         row(
-          "otherImportType",
-          text(answers.get(ImportDetailsInfoPage)),
-          routes.ImportDetailsInfoController
-            .onPageLoad(CheckMode)
-            .url
-        ),
-        row(
           "importDescription",
           text(answers.get(DescribeItemsOnImportDocPage)),
           routes.DescribeItemsOnImportDocController
@@ -147,7 +140,7 @@ object CheckYourImportDetailsSummary {
           Seq.empty
         } else {
           val slug =
-            PurchaseOrImportType.urlSlugForPurchaseType(selectedType)
+            PurchaseOrImportType.urlSlugForPurchaseImportType(selectedType)
 
           val label =
             if (selectedType == Other) {

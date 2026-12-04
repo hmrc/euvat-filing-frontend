@@ -30,9 +30,9 @@ class AddPurchaseRequestSpec extends SpecBase {
 
   private val request = AddPurchaseRequest(
     applicationId              = 123456,
-    goodsDescriptionCode       = "1",
+    goodsDescriptionCategory       = "1",
     goodsDescriptionText       = Some("Fuel"),
-    goodsDescriptionSubCode    = Some("5678"),
+    goodsDescriptionSubCategory    = Some("5678"),
     simplifiedInvoiceIndicator = Some("false"),
     supplierName               = Some("ABC GmbH"),
     supplierAddress1           = Some("Line 1"),
@@ -58,7 +58,7 @@ class AddPurchaseRequestSpec extends SpecBase {
     "must deserialize when optional fields are absent" in {
       val json = Json.obj(
         "applicationId"        -> 123456,
-        "goodsDescriptionCode" -> "1",
+        "goodsDescriptionCategory" -> "1",
         "updateSequenceNumber" -> 1
       )
       val result = json.as[AddPurchaseRequest]
@@ -84,7 +84,7 @@ class AddPurchaseRequestSpec extends SpecBase {
 
       result mustEqual AddPurchaseRequest(
         applicationId        = applicationId,
-        goodsDescriptionCode = "10",
+        goodsDescriptionCategory = "10",
         updateSequenceNumber = updateSequenceNumber
       )
     }

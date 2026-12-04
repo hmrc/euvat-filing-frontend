@@ -248,6 +248,13 @@
     obs.observe(document.documentElement || document.body, { childList: true, subtree: true });
   }
 
+  document.querySelectorAll('[data-print-page]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      window.print();
+    });
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { scan(); observe(); });
   } else {
