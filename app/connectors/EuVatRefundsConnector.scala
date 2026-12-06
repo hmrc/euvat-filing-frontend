@@ -241,12 +241,10 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
 
   def getUploadSummary(
     applicationId: Long
-  )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
+  )(implicit hc: HeaderCarrier): Future[Option[UploadSummaryResponse]] =
     http
-      .get(
-        url"$euVatRefundsBaseUrl/$applicationId/get-upload-results"
-      )
-      .execute[UploadSummaryResponse]
+      .get(url"$euVatRefundsBaseUrl/$applicationId/get-upload-results")
+      .execute[Option[UploadSummaryResponse]]
 
   def getUploadStatus(
     uploadId: String

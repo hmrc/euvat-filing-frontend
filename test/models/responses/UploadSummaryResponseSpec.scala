@@ -14,13 +14,15 @@
  * limitations under the License.
  */
 
-package models
+package models.responses
 
+import models.FileStatus
+import models.responses.UploadSummary
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.{JsError, JsObject, JsSuccess, Json}
 
-class UploadSummarySpec extends AnyWordSpec with Matchers {
+class UploadSummaryResponseSpec extends AnyWordSpec with Matchers {
 
   private val uploadId =
     "upload-123"

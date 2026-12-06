@@ -45,6 +45,7 @@
     timeoutUrl: Call
 )(implicit request: RequestHeader, messages: Messages)
 
+@refreshHeader = { <meta http-equiv="refresh" content="2"/> }
 @isReady = @{yourFile.fileStatus == FileStatus.Ready}
 
 @displayFileName = @{ yourFile.filename.getOrElse(messages("supportingDocuments.uploadFile.defaultFileName")) }
@@ -76,10 +77,13 @@ attributes = Map(
 }
 
 @layout(
-    pageTitle = title(
-        form,
-        messages("supportingDocuments.uploadFile.title")
-    ).trim
+    pageTitle = title(form, messages("supportingDocuments.uploadFile.title")).trim,
+    additionalHeadBlock = {
+        yourFile.fileStatus match {
+            case FileStatus.AwaitingUpload  => Some(refreshHeader)
+            case _  => None
+        }
+    }
 ) {
 
 @mainErrorSummary(
@@ -100,11 +104,11 @@ attributes = Map(
 </p>
 
 @if(!isReady) {
-<p class="govuk-body" id="refreshLink">
-    <a href="@request.uri" class="govuk-link">
-        @messages("supportingDocuments.uploadFile.refreshPageLink")
-    </a>
-</p>
+    <p class="govuk-body" id="refreshLink">
+        <a href="@request.uri" class="govuk-link">
+            @messages("supportingDocuments.uploadFile.refreshPageLink")
+        </a>
+    </p>
 }
 
 <div
@@ -206,17 +210,6 @@ attributes = Map(
     </button>
 }
 
-<div
-        id="uploadStatusConfig"
-        data-status-url="@statusUrl"
-        data-refresh-interval-ms="@{refreshIntervalSeconds * 1000}"
-        data-max-poll-ms="@{maxPollSeconds * 1000}"
-        data-timeout-url="@timeoutUrl.url"
-        data-is-final="@isReady"
-></div>
 
-<script
-        @{CSPNonce.attr}
-        src="@{controllers.routes.Assets.versioned("javascripts/uploadStatus.js")}"
-></script>
+
 }
