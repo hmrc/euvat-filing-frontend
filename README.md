@@ -28,6 +28,16 @@ the ability to complete amendments to claims submitted.
 
 or refer to TO-BE login details: https://confluence.tools.tax.service.gov.uk/spaces/RBD/pages/1274447541/EUVAT+-+Testing#EUVATTesting-TO-BElogindetails%3A
 
+### Client Exchange Proxy
+
+`ClientExchangeProxyConnector.initiateClientListDownload` requests an EUVAT client-list refresh using an agent's credential ID
+and agent ID. It returns browser and business-service intervals in milliseconds, using the default intervals when absent.
+The proxy address is configured under `microservice.services.client-exchange-proxy`.
+
+The client-list status check and polling flow are not yet present in this service. They must call the connector only when
+the status is `Initiate download`, persist the returned intervals for the agent, and reuse them (or the defaults if unavailable)
+when the status is `In progress`.
+
 
 ### License
 
