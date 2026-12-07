@@ -630,23 +630,23 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = None,
-        goodsDescriptionText       = None,
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 11
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = None,
+        goodsDescriptionText        = None,
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 11
       )
       when(mockEuVatRefundsService.getPurchaseDetails(org.mockito.ArgumentMatchers.eq(123L), org.mockito.ArgumentMatchers.eq(7))(any()))
         .thenReturn(Future.successful(purchaseDetail))
@@ -692,23 +692,23 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "3",
-        goodsDescriptionSubCategory    = None,
-        goodsDescriptionText       = None,
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 11
+        goodsDescriptionCategory    = "3",
+        goodsDescriptionSubCategory = None,
+        goodsDescriptionText        = None,
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 11
       )
       when(mockEuVatRefundsService.getPurchaseDetails(org.mockito.ArgumentMatchers.eq(123L), org.mockito.ArgumentMatchers.eq(7))(any()))
         .thenReturn(Future.successful(purchaseDetail))
@@ -783,23 +783,23 @@ class PurchaseTypeControllerSpec extends SpecBase with MockitoSugar with TableDr
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "111",
-        goodsDescriptionSubCategory    = None,
-        goodsDescriptionText       = None,
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 5
+        goodsDescriptionCategory    = "111",
+        goodsDescriptionSubCategory = None,
+        goodsDescriptionText        = None,
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 5
       )
       when(mockEuVatRefundsService.getPurchaseDetails(org.mockito.ArgumentMatchers.eq(123L), org.mockito.ArgumentMatchers.eq(7))(any()))
         .thenReturn(Future.successful(purchaseDetail))

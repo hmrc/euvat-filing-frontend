@@ -186,46 +186,21 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       val app = application(answers)
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .onPageLoad()
-                .url
-            )
-          ).value
+        val result = route(app, FakeRequest(GET, routes.YourFileController.onPageLoad().url)).value
 
         status(result) mustBe SEE_OTHER
-
-        redirectLocation(result).value mustBe
-          routes.UploadFileController
-            .onPageLoad()
-            .url
-
+        redirectLocation(result).value mustBe routes.UploadFileController.onPageLoad().url
         verifyNoInteractions(mockConnector)
       }
     }
 
     "redirect to the upload page when no reference is available" in {
-      val app =
-        application(baseAnswers)
+      val app = application(baseAnswers)
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .onPageLoad()
-                .url
-            )
-          ).value
+        val result = route(app, FakeRequest(GET, routes.YourFileController.onPageLoad().url)).value
 
         status(result) mustBe SEE_OTHER
-
         redirectLocation(result).value mustBe
           routes.UploadFileController
             .onPageLoad()

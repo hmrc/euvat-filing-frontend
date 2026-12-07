@@ -28,26 +28,26 @@ class PurchaseDetailsResponseSpec extends AnyWordSpec with Matchers {
       Json
         .obj(
           "goodsDescriptionCategory" -> "1",
-          "updateSequenceNumber" -> 7
+          "updateSequenceNumber"     -> 7
         )
         .as[PurchaseDetailsResponse] shouldBe PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = None,
-        goodsDescriptionText       = None,
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 7
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = None,
+        goodsDescriptionText        = None,
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 7
       )
     }
   }

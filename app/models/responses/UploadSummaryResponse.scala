@@ -16,7 +16,7 @@
 
 package models.responses
 
-import models.FileStatus
+import models.{FailureDetails, FileStatus}
 import play.api.libs.json.{Json, OFormat, OWrites, Writes}
 
 final case class UploadSummaryResponse(applicationId: Long, uploads: Seq[UploadSummary])
@@ -31,7 +31,8 @@ final case class UploadSummary(
   fileStatus: FileStatus,
   fileName: Option[String],
   uploadUrl: String,
-  fields: Option[Map[String, String]] = None
+  fields: Option[Map[String, String]] = None,
+  failureDetails: Option[FailureDetails] = None
 )
 
 object UploadSummary {
@@ -46,8 +47,7 @@ object UploadSummary {
     (uploadSummary.uploadUrl, uploadSummary.fields) match {
       case (url, Some(fields)) =>
         mandatoryFields + ("uploadUrl" -> Json.toJson(url)) + ("fields" -> Json.toJson(fields))
-      case _ =>
-        mandatoryFields
+      case _ => mandatoryFields
     }
   }
 

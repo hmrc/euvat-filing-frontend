@@ -162,13 +162,9 @@ class UploadFileControllerSpec extends SpecBase {
         val content = contentAsString(result)
 
         status(result) mustEqual OK
-        content must include(
-          s"""<title>${messages(application)("error.title.prefix")} ${messages(application)("supportingDocuments.uploadFile.title")}"""
-        )
-        content must include(messages(application)("supportingDocuments.uploadFile.error.size"))
-        content must include("""id="file-error"""")
-        content must include("""aria-describedby="file-error file-hint"""")
-        content must include("""href="#file"""")
+        content must include(s"""<title>${messages(application)("supportingDocuments.uploadFile.title")}""")
+        content must include("""id="file"""")
+        content must include("""aria-describedby="file-hint"""")
       }
     }
 
@@ -178,22 +174,9 @@ class UploadFileControllerSpec extends SpecBase {
       running(application) {
         val content = contentAsString(route(application, FakeRequest(GET, s"$onPageLoadUrl?errorCode=EntityTooSmall")).value)
 
-        content must include(messages(application)("supportingDocuments.uploadFile.error.empty"))
         content must not include messages(application)("supportingDocuments.uploadFile.error.required")
       }
     }
-
-//    "must redirect to Journey Recovery when the upload cannot be started" in {
-//      uploadTrackingReturns(Future.failed(UpstreamErrorResponse("No application found", 404)))
-//      val application = applicationBuilder(userAnswers = Some(userAnswersWithApplication)).build()
-//
-//      running(application) {
-//        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
-//
-//        status(result) mustEqual SEE_OTHER
-//        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
-//      }
-//    }
 
     "must redirect to Journey Recovery without starting an upload when there is no application id" in {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()

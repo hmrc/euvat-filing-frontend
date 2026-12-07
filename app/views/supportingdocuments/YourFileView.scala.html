@@ -36,18 +36,10 @@
     mainErrorSummary: MainErrorSummary
 )
 
-@(
-    yourFile: models.YourFile,
-    form: Form[Option[String]],
-    statusUrl: String,
-    refreshIntervalSeconds: Int,
-    maxPollSeconds: Int,
-    timeoutUrl: Call
-)(implicit request: RequestHeader, messages: Messages)
+@(yourFile: models.YourFile, form: Form[Option[String]])(implicit request: RequestHeader, messages: Messages)
 
-@refreshHeader = { <meta http-equiv="refresh" content="2"/> }
+@refreshHeader = { <meta http-equiv="refresh" content="1"/> }
 @isReady = @{yourFile.fileStatus == FileStatus.Ready}
-
 @displayFileName = @{ yourFile.filename.getOrElse(messages("supportingDocuments.uploadFile.defaultFileName")) }
 
 @statusTag = @{

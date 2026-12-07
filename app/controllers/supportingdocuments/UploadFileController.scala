@@ -63,7 +63,7 @@ class UploadFileController @Inject() (
 
       case Some(applicationId) =>
         val preparedForm = request
-          .getQueryString("errorCode")
+          .getQueryString("errorDetails")
           .map(UploadFileError.fromUpscanErrorCode)
           .fold(form)(error => form.withError(fileErrorKey, error.messageKey))
 

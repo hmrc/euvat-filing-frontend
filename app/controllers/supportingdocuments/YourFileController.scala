@@ -48,7 +48,6 @@ class YourFileController @Inject() (
   sessionRepository: SessionRepository,
   euVatRefundsConnector: EuVatRefundsConnector,
   euVatRefundsService: EuVatRefundsService,
-  appConfig: FrontendAppConfig,
   formProvider: YourFileFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: YourFileView
@@ -59,31 +58,22 @@ class YourFileController @Inject() (
 
   def onPageLoad(): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
-
       val applicationId = request.userAnswers.get(ClaimApplicationResponseQuery).map(_.applicationId)
       val reference = request.getQueryString("key").orElse(request.userAnswers.get(YourFilePage).map(_.reference))
 
       (applicationId, reference) match {
         case (Some(id), Some(uploadReference)) =>
-          loadUpload(
-            applicationId = id,
-            reference     = uploadReference,
-            userAnswers   = request.userAnswers
-          )
-
+          loadUpload(applicationId = id, reference = uploadReference, userAnswers = request.userAnswers)
         case (None, _) =>
           logger.warn("Application ID was not available when loading the Your File page")
           Future.successful(Redirect(routes.UploadFileController.onPageLoad()))
-
         case (_, None) =>
           logger.warn("Upscan reference was not available when loading the Your File page")
           Future.successful(Redirect(routes.UploadFileController.onPageLoad()))
       }
     }
 
-  def uploadStatus(
-    uploadId: String
-  ): Action[AnyContent] =
+  def uploadStatus(uploadId: String): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
 
       euVatRefundsConnector
@@ -97,52 +87,26 @@ class YourFileController @Inject() (
         }
     }
 
-  def onRemove(): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async { implicit request =>
+  def onRemove(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    val applicationId = request.userAnswers.get(ClaimApplicationResponseQuery).map(_.applicationId)
+    val reference = request.userAnswers.get(YourFilePage).map(_.reference)
 
-      val applicationId =
-        request.userAnswers
-          .get(ClaimApplicationResponseQuery)
-          .map(_.applicationId)
-
-      val reference =
-        request.userAnswers
-          .get(YourFilePage)
-          .map(_.reference)
-
-      (applicationId, reference) match {
-        case (Some(id), Some(uploadReference)) =>
-          euVatRefundsService
-            .deleteUpload(id, uploadReference)
-            .flatMap(_ => clearUpload(request.userAnswers))
-            .map { _ =>
-              Redirect(
-                routes.UploadFileController.onPageLoad()
-              )
-            }
-            .recover { case ex =>
-              logger.error(
-                s"Could not delete upload $uploadReference for application $id",
-                ex
-              )
-
-              Redirect(
-                controllers.routes.JourneyRecoveryController.onPageLoad()
-              )
-            }
-
-        case _ =>
-          logger.warn(
-            s"Nothing to delete when removing upload: applicationId=$applicationId, reference=$reference"
-          )
-
-          clearUpload(request.userAnswers).map { _ =>
-            Redirect(
-              routes.UploadFileController.onPageLoad()
-            )
+    (applicationId, reference) match {
+      case (Some(id), Some(uploadReference)) =>
+        euVatRefundsService
+          .deleteUpload(id, uploadReference)
+          .flatMap(_ => clearUpload(request.userAnswers))
+          .map(_ => Redirect(routes.UploadFileController.onPageLoad()))
+          .recover { case ex =>
+            logger.error(s"Could not delete upload $uploadReference for application $id", ex)
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
-      }
+
+      case _ =>
+        logger.warn(s"Nothing to delete when removing upload: applicationId=$applicationId, reference=$reference")
+        clearUpload(request.userAnswers).map(_ => Redirect(routes.UploadFileController.onPageLoad()))
     }
+  }
 
   def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
@@ -160,7 +124,7 @@ class YourFileController @Inject() (
         formProvider()
           .bindFromRequest()
           .fold(
-            formWithErrors => Future.successful(BadRequest(renderView(yourFile = yourFile, form = formWithErrors))),
+            formWithErrors => Future.successful(BadRequest(view(yourFile = yourFile, form = formWithErrors))),
             description =>
               euVatRefundsService
                 .addUploadedAttachment(applicationId        = application.applicationId,
@@ -183,7 +147,6 @@ class YourFileController @Inject() (
                                               userAnswers: UserAnswers
                                              ): Future[Result] = {
     val updatedApplication = application.copy(updateSeqNumber = updatedSequenceNumber)
-
     for {
       answersWithUpdatedApplication <- Future.fromTry(userAnswers.set(ClaimApplicationResponseQuery, updatedApplication))
       updatedAnswers                <- Future.fromTry(answersWithUpdatedApplication.remove(YourFilePage))
@@ -207,7 +170,7 @@ class YourFileController @Inject() (
     upload.fileStatus match {
       case FileStatus.Failed =>
         logger.warn(s"Upload ${upload.uploadId} failed for application $applicationId")
-        clearUpload(userAnswers).map(_ => Redirect(routes.UploadFileController.onPageLoad().url + "?errorCode=UploadFailed"))
+        clearUpload(userAnswers).map(_ => Redirect(uploadFailedUrl(upload.failureDetails)))
 
       case FileStatus.AwaitingUpload | FileStatus.Ready =>
         val existingDescription = userAnswers.get(YourFilePage).filter(_.uploadId == upload.uploadId).flatMap(_.description)
@@ -225,23 +188,13 @@ class YourFileController @Inject() (
       updatedAnswers <- Future.fromTry(userAnswers.set(YourFilePage, yourFile))
       _              <- sessionRepository.set(updatedAnswers)
     } yield {
-      Ok(renderView(yourFile = yourFile, form = formProvider().fill(yourFile.description)))
+      Ok(view(yourFile = yourFile, form = formProvider().fill(yourFile.description)))
     }
-
-  private def renderView(yourFile: YourFile, form: play.api.data.Form[Option[String]])(implicit request: RequestHeader) =
-    view(
-      yourFile               = yourFile,
-      form                   = form,
-      statusUrl              = routes.YourFileController.uploadStatus(yourFile.uploadId).url,
-      refreshIntervalSeconds = appConfig.uploadStatusRefreshIntervalSeconds,
-      maxPollSeconds         = appConfig.uploadStatusMaxPollSeconds,
-      timeoutUrl             = routes.UploadFileController.onPageLoad()
-    )
 
   private def clearUpload(userAnswers: UserAnswers): Future[Unit] =
     Future.fromTry(userAnswers.remove(YourFilePage)).flatMap(sessionRepository.set).map(_ => ())
 
-  private def uploadFailureErrorCode(failureDetails: Option[FailureDetails]): String =
+  private def uploadFailureDetails(failureDetails: Option[FailureDetails]): String =
     failureDetails match {
       case Some(FailureDetails(FailureReason.Quarantine, _)) => "Quarantined"
       case Some(FailureDetails(FailureReason.Rejected, _))   => "UploadFailed"
@@ -250,8 +203,8 @@ class YourFileController @Inject() (
     }
 
   private def uploadFailedUrl(failureDetails: Option[FailureDetails]): String = {
-    val errorCode = uploadFailureErrorCode(failureDetails)
-    routes.UploadFileController.onPageLoad().url + s"?errorCode=$errorCode"
+    val errorDetails = uploadFailureDetails(failureDetails)
+    routes.UploadFileController.onPageLoad().url + s"?errorCode=$errorDetails"
   }
 
 }
