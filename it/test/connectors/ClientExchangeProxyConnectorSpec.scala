@@ -55,7 +55,7 @@ class ClientExchangeProxyConnectorSpec extends AnyWordSpec with Matchers with Mo
       verify(http).get(url"https://proxy.example/client-exchange-proxy/EUVAT/credential/agent/clientlist")
     }
 
-    "propagate an unsuccessful proxy response" in {
+    "propagate an unsuccessful proxy response with 503 status" in {
       val config = mock[ServicesConfig]
       val http = mock[HttpClientV2]
       val builder = mock[RequestBuilder]
