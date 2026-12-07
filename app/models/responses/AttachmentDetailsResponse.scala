@@ -18,15 +18,15 @@ package models.responses
 
 import play.api.libs.json.{Json, OFormat}
 
-case class AttachmentDetailsResponse (
+case class AttachmentDetailsResponse(
   attachmentNumber: Int,
   fileName: Option[String],
   fileType: Option[String],
   fileDescription: Option[String],
   fileSize: Option[Int],
   updateSequenceNumber: Int
-                                     )
+)
 
-object AttachmentDetailsResponse{
-  implicit val format: OFormat[AttachmentDetailsResponse ] = Json.format[AttachmentDetailsResponse]
+object AttachmentDetailsResponse {
+  implicit val format: OFormat[AttachmentDetailsResponse] = Json.format[AttachmentDetailsResponse]
 }

@@ -40,20 +40,20 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class YourFileController @Inject() (
-  override val messagesApi: MessagesApi,
-  identify: IdentifierAction,
-  getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
-  navigator: SupportingDocumentsNavigator,
-  sessionRepository: SessionRepository,
-  euVatRefundsConnector: EuVatRefundsConnector,
-  euVatRefundsService: EuVatRefundsService,
-  appConfig: FrontendAppConfig,
-  formProvider: YourFileFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: YourFileView
-)(implicit ec: ExecutionContext)
-    extends FrontendBaseController
+                                     override val messagesApi: MessagesApi,
+                                     identify: IdentifierAction,
+                                     getData: DataRetrievalAction,
+                                     requireData: DataRequiredAction,
+                                     navigator: SupportingDocumentsNavigator,
+                                     sessionRepository: SessionRepository,
+                                     euVatRefundsConnector: EuVatRefundsConnector,
+                                     euVatRefundsService: EuVatRefundsService,
+                                     appConfig: FrontendAppConfig,
+                                     formProvider: YourFileFormProvider,
+                                     val controllerComponents: MessagesControllerComponents,
+                                     view: YourFileView
+                                   )(implicit ec: ExecutionContext)
+  extends FrontendBaseController
     with I18nSupport
     with Logging {
 
@@ -107,8 +107,8 @@ class YourFileController @Inject() (
     }
 
   def uploadStatus(
-    uploadId: String
-  ): Action[AnyContent] =
+                    uploadId: String
+                  ): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
 
       euVatRefundsConnector
@@ -148,17 +148,48 @@ class YourFileController @Inject() (
 
   def onRemove(): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
-      // TODO:
-      // Add a backend call to remove the upload tracking record using:
-      //
-      // request.userAnswers
-      //   .get(YourFilePage)
-      //   .map(_.uploadId)
 
-      clearUpload(request.userAnswers).map { _ =>
-        Redirect(
-          routes.UploadFileController.onPageLoad()
-        )
+      val applicationId =
+        request.userAnswers
+          .get(ClaimApplicationResponseQuery)
+          .map(_.applicationId)
+
+      val reference =
+        request.userAnswers
+          .get(YourFilePage)
+          .map(_.reference)
+
+      (applicationId, reference) match {
+        case (Some(id), Some(uploadReference)) =>
+          euVatRefundsService
+            .deleteUpload(id, uploadReference)
+            .flatMap(_ => clearUpload(request.userAnswers))
+            .map { _ =>
+              Redirect(
+                routes.UploadFileController.onPageLoad()
+              )
+            }
+            .recover { case ex =>
+              logger.error(
+                s"Could not delete upload $uploadReference for application $id",
+                ex
+              )
+
+              Redirect(
+                controllers.routes.JourneyRecoveryController.onPageLoad()
+              )
+            }
+
+        case _ =>
+          logger.warn(
+            s"Nothing to delete when removing upload: applicationId=$applicationId, reference=$reference"
+          )
+
+          clearUpload(request.userAnswers).map { _ =>
+            Redirect(
+              routes.UploadFileController.onPageLoad()
+            )
+          }
       }
     }
 
@@ -237,10 +268,10 @@ class YourFileController @Inject() (
     }
 
   private def saveAttachmentResultAndNavigate(
-    updatedSequenceNumber: Int,
-    application: ApplicationResponse,
-    userAnswers: UserAnswers
-  ): Future[Result] = {
+                                               updatedSequenceNumber: Int,
+                                               application: ApplicationResponse,
+                                               userAnswers: UserAnswers
+                                             ): Future[Result] = {
 
     val updatedApplication =
       application.copy(
@@ -272,10 +303,10 @@ class YourFileController @Inject() (
   }
 
   private def loadUpload(
-    applicationId: Long,
-    reference: String,
-    userAnswers: UserAnswers
-  )(implicit request: RequestHeader): Future[Result] =
+                          applicationId: Long,
+                          reference: String,
+                          userAnswers: UserAnswers
+                        )(implicit request: RequestHeader): Future[Result] =
     euVatRefundsConnector
       .getUploadSummary(applicationId)
       .flatMap { response =>
@@ -302,10 +333,10 @@ class YourFileController @Inject() (
       }
 
   private def handleUpload(
-    applicationId: Long,
-    upload: UploadSummary,
-    userAnswers: UserAnswers
-  )(implicit request: RequestHeader): Future[Result] =
+                            applicationId: Long,
+                            upload: UploadSummary,
+                            userAnswers: UserAnswers
+                          )(implicit request: RequestHeader): Future[Result] =
     upload.fileStatus match {
       case FileStatus.Failed =>
         logger.warn(
@@ -344,9 +375,9 @@ class YourFileController @Inject() (
     }
 
   private def saveAndRender(
-    yourFile: YourFile,
-    userAnswers: UserAnswers
-  )(implicit request: RequestHeader): Future[Result] =
+                             yourFile: YourFile,
+                             userAnswers: UserAnswers
+                           )(implicit request: RequestHeader): Future[Result] =
     for {
       updatedAnswers <-
         Future.fromTry(
@@ -369,9 +400,9 @@ class YourFileController @Inject() (
     }
 
   private def renderView(
-    yourFile: YourFile,
-    form: play.api.data.Form[Option[String]]
-  )(implicit request: RequestHeader) =
+                          yourFile: YourFile,
+                          form: play.api.data.Form[Option[String]]
+                        )(implicit request: RequestHeader) =
     view(
       yourFile = yourFile,
       form     = form,
@@ -384,8 +415,8 @@ class YourFileController @Inject() (
     )
 
   private def clearUpload(
-    userAnswers: UserAnswers
-  ): Future[Unit] =
+                           userAnswers: UserAnswers
+                         ): Future[Unit] =
     Future
       .fromTry(
         userAnswers.remove(YourFilePage)
@@ -394,31 +425,31 @@ class YourFileController @Inject() (
       .map(_ => ())
 
   private def uploadFailureErrorCode(
-    failureDetails: Option[FailureDetails]
-  ): String =
+                                      failureDetails: Option[FailureDetails]
+                                    ): String =
     failureDetails match {
       case Some(
-            FailureDetails(
-              FailureReason.Quarantine,
-              _
-            )
-          ) =>
+      FailureDetails(
+      FailureReason.Quarantine,
+      _
+      )
+      ) =>
         "Quarantined"
 
       case Some(
-            FailureDetails(
-              FailureReason.Rejected,
-              _
-            )
-          ) =>
+      FailureDetails(
+      FailureReason.Rejected,
+      _
+      )
+      ) =>
         "UploadFailed"
 
       case Some(
-            FailureDetails(
-              FailureReason.Unknown,
-              _
-            )
-          ) =>
+      FailureDetails(
+      FailureReason.Unknown,
+      _
+      )
+      ) =>
         "UploadFailed"
 
       case None =>
@@ -426,8 +457,8 @@ class YourFileController @Inject() (
     }
 
   private def uploadFailedUrl(
-    failureDetails: Option[FailureDetails]
-  ): String = {
+                               failureDetails: Option[FailureDetails]
+                             ): String = {
 
     val errorCode =
       uploadFailureErrorCode(failureDetails)

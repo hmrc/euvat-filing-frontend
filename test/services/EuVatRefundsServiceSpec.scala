@@ -937,4 +937,20 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       service.getSubmissionDateTime(applicationId)(hc).failed.futureValue mustBe failure
     }
   }
+
+  "EuVatRefundsService.deleteUpload" - {
+
+    "should delete the upload through the connector" in {
+      when(mockConnector.deleteUpload(mockitoEq(133L), mockitoEq("ref-123"))(any())).thenReturn(Future.unit)
+
+      service.deleteUpload(133L, "ref-123")(hc).futureValue mustEqual (())
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.deleteUpload(any[Long](), any())(any())).thenReturn(Future.failed(failure))
+
+      service.deleteUpload(133L, "ref-123").failed.futureValue mustEqual failure
+    }
+  }
 }
