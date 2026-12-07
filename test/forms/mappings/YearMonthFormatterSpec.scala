@@ -17,7 +17,7 @@
 package forms.mappings
 
 import base.SpecBase
-import play.api.i18n.Messages
+import play.api.i18n.{Lang, Messages, MessagesApi}
 import play.api.test.Helpers.*
 import java.time.YearMonth
 
@@ -56,6 +56,92 @@ class YearMonthFormatterSpec extends SpecBase {
           val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
           val data = Map("m.month" -> "March", "m.year" -> "2010")
           formatter.bind("m", data).toOption.get mustEqual YearMonth.of(2010, 3)
+        }
+      }
+    }
+
+    "Month names by page language" - {
+
+      "must not bind a Welsh month name on the English page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = messages(application)
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("x.month" -> "Mehefin", "x.year" -> "2010")
+          val res = formatter.bind("x", data)
+          res.isLeft `mustBe` true
+          res.swap.toOption.get.head.message mustEqual "invalid.month"
+          res.swap.toOption.get.head.key mustEqual "x.month"
+        }
+      }
+
+      "must bind month by Welsh full name on the Welsh page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = application.injector.instanceOf[MessagesApi].preferred(Seq(Lang("cy")))
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("m.month" -> "Mehefin", "m.year" -> "2010")
+          formatter.bind("m", data).toOption.get mustEqual YearMonth.of(2010, 6)
+        }
+      }
+
+
+      "must bind month by Welsh short name on the Welsh page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = application.injector.instanceOf[MessagesApi].preferred(Seq(Lang("cy")))
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("m.month" -> "Meh", "m.year" -> "2010")
+          formatter.bind("m", data).toOption.get mustEqual YearMonth.of(2010, 6)
+        }
+      }
+
+      "must bind numeric month on the Welsh page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = application.injector.instanceOf[MessagesApi].preferred(Seq(Lang("cy")))
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("m.month" -> "Meh", "m.year" -> "2010")
+          formatter.bind("m", data).toOption.get mustEqual YearMonth.of(2010, 6)
+        }
+      }
+
+      "must not bind an English month name on the Welsh page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = application.injector.instanceOf[MessagesApi].preferred(Seq(Lang("cy")))
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("x.month" -> "June", "x.year" -> "2010")
+          val res = formatter.bind("x", data)
+          res.isLeft `mustBe` true
+          res.swap.toOption.get.head.message mustEqual "invalid.month"
+          res.swap.toOption.get.head.key mustEqual "x.month"
+        }
+      }
+
+      "must not bind an English short month name on the Welsh page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = application.injector.instanceOf[MessagesApi].preferred(Seq(Lang("cy")))
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("x.month" -> "Jun", "x.year" -> "2010")
+          val res = formatter.bind("x", data)
+          res.isLeft `mustBe` true
+          res.swap.toOption.get.head.message mustEqual "invalid.month"
+          res.swap.toOption.get.head.key mustEqual "x.month"
+        }
+      }
+
+      "must not bind a Welsh short month name on the English page" in {
+        val application = applicationBuilder().build()
+        running(application) {
+          implicit val msgs: Messages = messages(application)
+          val formatter = new YearMonthFormatter("invalid", "all", "two", "req")
+          val data = Map("x.month" -> "Meh", "x.year" -> "2010")
+          val res = formatter.bind("x", data)
+          res.isLeft `mustBe` true
+          res.swap.toOption.get.head.message mustEqual "invalid.month"
+          res.swap.toOption.get.head.key mustEqual "x.month"
         }
       }
     }
