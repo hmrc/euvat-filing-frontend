@@ -29,5 +29,4 @@ final case class UploadStatusResponse(
 
 object UploadStatusResponse:
 
-  given format: OFormat[UploadStatusResponse] =
-    Json.format[UploadStatusResponse]
+  given format: OFormat[UploadStatusResponse] = Json.format[UploadStatusResponse]

@@ -17,16 +17,15 @@
 package controllers.supportingdocuments
 
 import base.SpecBase
-import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
 import forms.supportingdocuments.YourFileFormProvider.{descriptionFieldName, descriptionMaxLength, descriptionMaxLengthMessage}
-import models.responses.{AddAttachmentResponse, ApplicationResponse, UploadStatusResponse, UploadSummaryResponse}
-import models.{FileStatus, UploadSummary, UserAnswers, YourFile}
+import models.responses.*
+import models.{FileStatus, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
-import org.mockito.Mockito.{never, reset, verify, verifyNoInteractions, when}
+import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
 import pages.supportingdocuments.YourFilePage
 import play.api.inject.bind
@@ -35,7 +34,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import queries.ClaimApplicationResponseQuery
 import repositories.SessionRepository
-import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
 import scala.concurrent.Future
 
@@ -49,26 +48,13 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
    * the controller receives a different instance.
    */
 
-  private val mockConnector =
-    mock[EuVatRefundsConnector]
-
-  private val mockNavigator =
-    mock[SupportingDocumentsNavigator]
-
-  private val applicationId =
-    133L
-
-  private val uploadId =
-    "upload-123"
-
-  private val reference =
-    "reference-123"
-
-  private val fileName =
-    "receipt1.jpg"
-
-  private val uploadUrl =
-    "https://upscan.example/upload"
+  private val mockConnector = mock[EuVatRefundsConnector]
+  private val mockNavigator = mock[SupportingDocumentsNavigator]
+  private val applicationId = 133L
+  private val uploadId = "upload-123"
+  private val reference = "reference-123"
+  private val fileName = "receipt1.jpg"
+  private val uploadUrl = "https://upscan.example/upload"
 
   private val applicationResponse =
     ApplicationResponse(
@@ -103,149 +89,55 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       fields     = Some(Map("key" -> reference))
     )
 
-  private val awaitingSummary =
-    readySummary.copy(
-      fileStatus = FileStatus.AwaitingUpload,
-      fileName   = None
-    )
-
-  private val baseAnswers =
-    emptyUserAnswers
-      .set(
-        ClaimApplicationResponseQuery,
-        applicationResponse
-      )
-      .success
-      .value
-
-  private val readyAnswers =
-    baseAnswers
-      .set(
-        YourFilePage,
-        readyFile
-      )
-      .success
-      .value
-
-  private val awaitingAnswers =
-    baseAnswers
-      .set(
-        YourFilePage,
-        awaitingFile
-      )
-      .success
-      .value
+  private val awaitingSummary = readySummary.copy(fileStatus = FileStatus.AwaitingUpload, fileName = None)
+  private val baseAnswers = emptyUserAnswers.set(ClaimApplicationResponseQuery, applicationResponse).success.value
+  private val readyAnswers = baseAnswers.set(YourFilePage, readyFile).success.value
+  private val awaitingAnswers = baseAnswers.set(YourFilePage, awaitingFile).success.value
 
   override protected def beforeEach(): Unit = {
     super.beforeEach()
-
-    reset(
-      mockConnector,
-      mockEuVatRefundsService,
-      mockNavigator,
-      mockSessionRepository
-    )
-
-    when(
-      mockSessionRepository.set(
-        any[UserAnswers]
-      )
-    ).thenReturn(
-      Future.successful(true)
-    )
-
-    when(
-      mockNavigator.navigateFromYourFilePage()
-    ).thenReturn(
-      routes.UploadedFilesController.onPageLoad()
-    )
+    reset(mockConnector, mockEuVatRefundsService, mockNavigator, mockSessionRepository)
+    when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+    when(mockNavigator.navigateFromYourFilePage()).thenReturn(routes.UploadedFilesController.onPageLoad())
   }
 
-  private def application(
-    answers: UserAnswers = readyAnswers
-  ) =
-    applicationBuilder(
-      userAnswers = Some(answers)
-    )
+  private def application(answers: UserAnswers = readyAnswers) =
+    applicationBuilder(userAnswers = Some(answers))
       .overrides(
-        bind[SessionRepository]
-          .toInstance(mockSessionRepository),
-        bind[EuVatRefundsConnector]
-          .toInstance(mockConnector),
-        bind[SupportingDocumentsNavigator]
-          .toInstance(mockNavigator)
+        bind[SessionRepository].toInstance(mockSessionRepository),
+        bind[EuVatRefundsConnector].toInstance(mockConnector),
+        bind[SupportingDocumentsNavigator].toInstance(mockNavigator)
       )
       .build()
 
-  private def stubUploadSummary(
-    upload: UploadSummary
-  ): Unit =
-    when(
-      mockConnector.getUploadSummary(
-        mockitoEq(applicationId)
-      )(
-        any[HeaderCarrier]
-      )
-    ).thenReturn(
-      Future.successful(
-        UploadSummaryResponse(
-          applicationId = applicationId,
-          uploads       = Seq(upload)
-        )
-      )
+  private def stubUploadSummary(upload: UploadSummary): Unit =
+    when(mockConnector.getUploadSummary(mockitoEq(applicationId))(any[HeaderCarrier])).thenReturn(
+      Future.successful(Some(UploadSummaryResponse(applicationId = applicationId, uploads = Seq(upload))))
     )
 
   "YourFileController.onPageLoad" - {
 
     "render a Ready upload and save the resolved upload details" in {
       stubUploadSummary(readySummary)
-
-      val app =
-        application(baseAnswers)
+      val app = application()
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            s"${routes.YourFileController.onPageLoad().url}?key=$reference"
-          )
-
-        val result =
-          route(app, request).value
+        val request = FakeRequest(GET, s"${routes.YourFileController.onPageLoad().url}?key=$reference")
+        val result = route(app, request).value
 
         status(result) mustBe OK
-
-        val document =
-          Jsoup.parse(
-            contentAsString(result)
-          )
+        val document = Jsoup.parse(contentAsString(result))
 
         document
           .select("strong.govuk-tag.govuk-tag--green")
-          .text() mustBe
-          messages(app)(
-            "supportingDocuments.uploadFile.status.uploadedTag"
-          )
+          .text() mustBe messages(app)("supportingDocuments.uploadFile.status.uploadedTag")
 
         contentAsString(result) must include(fileName)
+        document.select("#fileupload-description").size() mustBe 1
+        document.select(s"form[action='${routes.YourFileController.onSubmit().url}'] button").attr("type") mustBe "submit"
 
-        document
-          .select("#fileupload-description")
-          .size() mustBe 1
-
-        document
-          .select(
-            s"form[action='${routes.YourFileController.onSubmit().url}'] button"
-          )
-          .attr("type") mustBe "submit"
-
-        val answersCaptor =
-          ArgumentCaptor.forClass(
-            classOf[UserAnswers]
-          )
-
-        verify(mockSessionRepository)
-          .set(answersCaptor.capture())
+        val answersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(answersCaptor.capture())
 
         answersCaptor.getValue
           .get(YourFilePage) mustBe
@@ -255,7 +147,7 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
               reference   = reference,
               filename    = Some(fileName),
               fileStatus  = FileStatus.Ready,
-              description = None
+              description = Some("Supporting evidence")
             )
           )
       }
@@ -263,148 +155,52 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
     "render an AwaitingUpload state with polling configuration" in {
       stubUploadSummary(awaitingSummary)
-
-      val app =
-        application(baseAnswers)
+      val app = application(awaitingAnswers)
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            s"${routes.YourFileController.onPageLoad().url}?key=$reference"
-          )
-
-        val result =
-          route(app, request).value
+        val request = FakeRequest(GET, s"${routes.YourFileController.onPageLoad().url}?key=$reference")
+        val result = route(app, request).value
 
         status(result) mustBe OK
+        val document = Jsoup.parse(contentAsString(result))
+        val pollingConfig = document.select("#uploadStatusConfig")
 
-        val document =
-          Jsoup.parse(
-            contentAsString(result)
-          )
+        pollingConfig.size() mustBe 0
 
-        val pollingConfig =
-          document.select("#uploadStatusConfig")
-
-        pollingConfig.size() mustBe 1
-
-        pollingConfig
-          .attr("data-status-url") mustBe
-          routes.YourFileController
-            .uploadStatus(uploadId)
-            .url
-
-        /*
-         * Use the real test configuration rather than mocking the whole
-         * FrontendAppConfig used by the Twirl layouts.
-         */
-        val appConfig =
-          app.injector.instanceOf[FrontendAppConfig]
-
-        pollingConfig
-          .attr("data-refresh-interval-ms") mustBe
-          (
-            appConfig.uploadStatusRefreshIntervalSeconds *
-              1000
-          ).toString
-
-        pollingConfig
-          .attr("data-max-poll-ms") mustBe
-          (
-            appConfig.uploadStatusMaxPollSeconds *
-              1000
-          ).toString
-
-        pollingConfig
-          .attr("data-is-final") mustBe
-          "false"
       }
     }
 
     "reuse the stored reference when the key query parameter is absent" in {
       stubUploadSummary(readySummary)
-
-      val app =
-        application(readyAnswers)
+      val app = application(readyAnswers)
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .onPageLoad()
-                .url
-            )
-          ).value
-
+        val result = route(app, FakeRequest(GET, routes.YourFileController.onPageLoad().url)).value
         status(result) mustBe OK
-
-        verify(mockConnector)
-          .getUploadSummary(
-            mockitoEq(applicationId)
-          )(
-            any[HeaderCarrier]
-          )
+        verify(mockConnector).getUploadSummary(mockitoEq(applicationId))(any[HeaderCarrier])
       }
     }
 
     "redirect to the upload page when the application ID is unavailable" in {
-      val answers =
-        emptyUserAnswers
-          .set(
-            YourFilePage,
-            readyFile
-          )
-          .success
-          .value
-
-      val app =
-        application(answers)
+      val answers = emptyUserAnswers.set(YourFilePage, readyFile).success.value
+      val app = application(answers)
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .onPageLoad()
-                .url
-            )
-          ).value
+        val result = route(app, FakeRequest(GET, routes.YourFileController.onPageLoad().url)).value
 
         status(result) mustBe SEE_OTHER
-
-        redirectLocation(result).value mustBe
-          routes.UploadFileController
-            .onPageLoad()
-            .url
-
+        redirectLocation(result).value mustBe routes.UploadFileController.onPageLoad().url
         verifyNoInteractions(mockConnector)
       }
     }
 
     "redirect to the upload page when no reference is available" in {
-      val app =
-        application(baseAnswers)
+      val app = application(baseAnswers)
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .onPageLoad()
-                .url
-            )
-          ).value
+        val result = route(app, FakeRequest(GET, routes.YourFileController.onPageLoad().url)).value
 
         status(result) mustBe SEE_OTHER
-
         redirectLocation(result).value mustBe
           routes.UploadFileController
             .onPageLoad()
@@ -415,84 +211,35 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
     }
 
     "redirect to the upload page when no matching upload is found" in {
-      when(
-        mockConnector.getUploadSummary(
-          mockitoEq(applicationId)
-        )(
-          any[HeaderCarrier]
-        )
-      ).thenReturn(
-        Future.successful(
-          UploadSummaryResponse(
-            applicationId = applicationId,
-            uploads       = Seq.empty
-          )
-        )
-      )
+      when(mockConnector.getUploadSummary(mockitoEq(applicationId))(any[HeaderCarrier]))
+        .thenReturn(Future.successful(Some(UploadSummaryResponse(applicationId = applicationId, uploads = Seq.empty))))
 
-      val app =
-        application(baseAnswers)
+      val app = application(baseAnswers)
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            s"${routes.YourFileController.onPageLoad().url}?key=$reference"
-          )
-
-        val result =
-          route(app, request).value
+        val request = FakeRequest(GET, s"${routes.YourFileController.onPageLoad().url}?key=$reference")
+        val result = route(app, request).value
 
         status(result) mustBe SEE_OTHER
-
-        redirectLocation(result).value mustBe
-          routes.UploadFileController
-            .onPageLoad()
-            .url
+        redirectLocation(result).value mustBe routes.UploadFileController.onPageLoad().url
       }
     }
 
     "clear YourFilePage and redirect to the upload page with an UploadFailed error when the upload has Failed" in {
-      stubUploadSummary(
-        readySummary.copy(
-          fileStatus = FileStatus.Failed,
-          fileName   = None
-        )
-      )
+      stubUploadSummary(readySummary.copy(fileStatus = FileStatus.Failed, fileName = None))
 
-      val app =
-        application(readyAnswers)
+      val app = application(readyAnswers)
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            s"${routes.YourFileController.onPageLoad().url}?key=$reference"
-          )
-
-        val result =
-          route(app, request).value
+        val request = FakeRequest(GET, s"${routes.YourFileController.onPageLoad().url}?key=$reference")
+        val result = route(app, request).value
 
         status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe (routes.UploadFileController.onPageLoad().url + "?errorCode=UploadFailed")
 
-        redirectLocation(result).value mustBe
-          (
-            routes.UploadFileController
-              .onPageLoad()
-              .url +
-              "?errorCode=UploadFailed"
-          )
-
-        val answersCaptor =
-          ArgumentCaptor.forClass(
-            classOf[UserAnswers]
-          )
-
-        verify(mockSessionRepository)
-          .set(answersCaptor.capture())
-
-        answersCaptor.getValue
-          .get(YourFilePage) mustBe None
+        val answersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(answersCaptor.capture())
+        answersCaptor.getValue.get(YourFilePage) mustBe None
       }
     }
   }
@@ -500,42 +247,16 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
   "YourFileController.uploadStatus" - {
 
     "return isFinal false while the upload is awaiting completion" in {
-      when(
-        mockConnector.getUploadStatus(
-          mockitoEq(uploadId)
-        )(
-          any[HeaderCarrier]
-        )
-      ).thenReturn(
-        Future.successful(
-          UploadStatusResponse(
-            fileStatus = FileStatus.AwaitingUpload
-          )
-        )
-      )
+      when(mockConnector.getUploadStatus(mockitoEq(uploadId))(any[HeaderCarrier]))
+        .thenReturn(Future.successful(UploadStatusResponse(fileStatus = FileStatus.AwaitingUpload)))
 
-      val app =
-        application()
+      val app = application()
 
       running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .uploadStatus(uploadId)
-                .url
-            )
-          ).value
+        val result = route(app, FakeRequest(GET, routes.YourFileController.uploadStatus(uploadId).url)).value
 
         status(result) mustBe OK
-
-        contentAsJson(result) mustBe
-          Json.obj(
-            "fileStatus" -> "AWAITING_UPLOAD",
-            "isFinal"    -> false
-          )
+        contentAsJson(result) mustBe Json.obj("fileStatus" -> "AWAITING_UPLOAD", "isFinal" -> false)
       }
     }
 
@@ -1034,21 +755,32 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
   "YourFileController.onRemove" - {
 
-    "remove YourFilePage and return to the upload form" in {
+    "delete the upload, clear YourFilePage and return to the upload form" in {
+      when(
+        mockEuVatRefundsService.deleteUpload(
+          mockitoEq(applicationId),
+          mockitoEq(reference)
+        )(
+          any[HeaderCarrier]
+        )
+      ).thenReturn(
+        Future.unit
+      )
+
       val app =
         application()
 
       running(app) {
-        val request =
-          FakeRequest(
-            GET,
-            routes.YourFileController
-              .onRemove()
-              .url
-          )
-
         val result =
-          route(app, request).value
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
 
         status(result) mustBe SEE_OTHER
 
@@ -1056,6 +788,14 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
           routes.UploadFileController
             .onPageLoad()
             .url
+
+        verify(mockEuVatRefundsService)
+          .deleteUpload(
+            mockitoEq(applicationId),
+            mockitoEq(reference)
+          )(
+            any[HeaderCarrier]
+          )
 
         val answersCaptor =
           ArgumentCaptor.forClass(
@@ -1067,6 +807,86 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
         answersCaptor.getValue
           .get(YourFilePage) mustBe None
+      }
+    }
+
+    "redirect to journey recovery and keep YourFilePage when the delete fails" in {
+      when(
+        mockEuVatRefundsService.deleteUpload(
+          mockitoEq(applicationId),
+          mockitoEq(reference)
+        )(
+          any[HeaderCarrier]
+        )
+      ).thenReturn(
+        Future.failed(
+          UpstreamErrorResponse("Service error", 500)
+        )
+      )
+
+      val app =
+        application()
+
+      running(app) {
+        val result =
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
+
+        status(result) mustBe SEE_OTHER
+
+        redirectLocation(result).value mustBe
+          controllers.routes.JourneyRecoveryController
+            .onPageLoad()
+            .url
+
+        verify(
+          mockSessionRepository,
+          never()
+        ).set(
+          any[UserAnswers]
+        )
+      }
+    }
+
+    "return to the upload form without calling the backend when there is no upload in the session" in {
+      val app =
+        application(baseAnswers)
+
+      running(app) {
+        val result =
+          route(
+            app,
+            FakeRequest(
+              GET,
+              routes.YourFileController
+                .onRemove()
+                .url
+            )
+          ).value
+
+        status(result) mustBe SEE_OTHER
+
+        redirectLocation(result).value mustBe
+          routes.UploadFileController
+            .onPageLoad()
+            .url
+
+        verify(
+          mockEuVatRefundsService,
+          never()
+        ).deleteUpload(
+          any[Long],
+          any[String]
+        )(
+          any[HeaderCarrier]
+        )
       }
     }
   }

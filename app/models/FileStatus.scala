@@ -32,12 +32,9 @@ object FileStatus:
         .map(JsSuccess(_))
         .getOrElse(JsError(s"Unknown file status: $value"))
 
-    case _ =>
-      JsError("File status must be a string")
+    case _ => JsError("File status must be a string")
   }
 
-  private val writes: Writes[FileStatus] =
-    Writes(status => JsString(status.jsonValue))
+  private val writes: Writes[FileStatus] = Writes(status => JsString(status.jsonValue))
 
-  given Format[FileStatus] =
-    Format(reads, writes)
+  given Format[FileStatus] = Format(reads, writes)

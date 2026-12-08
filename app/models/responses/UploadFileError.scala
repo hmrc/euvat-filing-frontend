@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models
+package models.responses
 
 enum UploadFileError(val messageKey: String) {
   case NoFileSelected extends UploadFileError("supportingDocuments.uploadFile.error.required")
@@ -22,6 +22,7 @@ enum UploadFileError(val messageKey: String) {
   case FileTooLarge   extends UploadFileError("supportingDocuments.uploadFile.error.size")
   case UploadFailed   extends UploadFileError("supportingDocuments.uploadFile.error.unknown")
   case Quarantined    extends UploadFileError("supportingDocuments.uploadFile.error.quarantined")
+  case Rejected       extends UploadFileError("supportingDocuments.uploadFile.error.type")
 }
 
 object UploadFileError {
@@ -31,6 +32,7 @@ object UploadFileError {
     case "EntityTooSmall"  => EmptyFile
     case "EntityTooLarge"  => FileTooLarge
     case "Quarantined"     => Quarantined
+    case "Rejected"        => Rejected
     case _                 => UploadFailed
   }
 }

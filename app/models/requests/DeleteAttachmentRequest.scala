@@ -21,5 +21,5 @@ import play.api.libs.json.{Json, OFormat}
 case class DeleteAttachmentRequest(applicationId: Long, attachmentNumber: Int, updateSequenceNumber: Int)
 
 object DeleteAttachmentRequest {
-  implicit val format: OFormat[DeleteAttachmentRequest ] = Json.format[DeleteAttachmentRequest ]
+  implicit val format: OFormat[DeleteAttachmentRequest] = Json.format[DeleteAttachmentRequest]
 }
