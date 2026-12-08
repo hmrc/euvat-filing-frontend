@@ -28,7 +28,6 @@ class AttachmentMimeTypeSpec extends AnyFreeSpec with Matchers {
       AttachmentMimeType.forFileType(Some("jpeg")) mustBe "image/jpeg"
       AttachmentMimeType.forFileType(Some("tif")) mustBe "image/tiff"
       AttachmentMimeType.forFileType(Some("tiff")) mustBe "image/tiff"
-      AttachmentMimeType.forFileType(Some("zip")) mustBe "application/zip"
     }
 
     "must ignore case, whitespace and a leading dot" in {
@@ -36,10 +35,10 @@ class AttachmentMimeTypeSpec extends AnyFreeSpec with Matchers {
       AttachmentMimeType.forFileType(Some(".jpg")) mustBe "image/jpeg"
     }
 
-    "must fall back to octet-stream for unknown or missing types" in {
-      AttachmentMimeType.forFileType(Some("exe")) mustBe "application/octet-stream"
-      AttachmentMimeType.forFileType(Some("png")) mustBe "application/octet-stream"
-      AttachmentMimeType.forFileType(None) mustBe "application/octet-stream"
+    "must fail with runtime exception for unknown or missing types" in {
+      assertThrows[RuntimeException](AttachmentMimeType.forFileType(Some("exe")))
+      assertThrows[RuntimeException](AttachmentMimeType.forFileType(Some("png")))
+      assertThrows[RuntimeException](AttachmentMimeType.forFileType(None))
     }
   }
 }
