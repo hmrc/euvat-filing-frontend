@@ -33,7 +33,7 @@ import queries.{ClaimDetailsAmendedQuery, ClaimDetailsCompletedQuery, TraderKnow
 import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.{ConfigLanguageMapping, CountryCode}
+import utils.{ConfigLanguageMapping, CountryCode, DateTimeFormats}
 import java.time.temporal.ChronoUnit
 import views.html.claim.RefundPeriodView
 
@@ -266,7 +266,7 @@ class RefundPeriodController @Inject() (
   private def earliestDateValidation(value: RefundPeriodData,
                                      earliest: Option[YearMonth],
                                      form: Form[RefundPeriodData]
-                                    ): Option[Form[RefundPeriodData]] = {
+                                    )(implicit messages: Messages): Option[Form[RefundPeriodData]] = {
     earliest.flatMap { min =>
       val startBefore = value.start.isBefore(min)
       val endBefore = value.end.isBefore(min)
@@ -274,7 +274,7 @@ class RefundPeriodController @Inject() (
       if (!startBefore && !endBefore) {
         None
       } else {
-        val human = min.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy"))
+        val human = min.atDay(1).format(DateTimeFormats.shortMonthYearFormat()(messages.lang))
         Some {
           (startBefore, endBefore) match {
             case (true, true) =>
@@ -293,14 +293,14 @@ class RefundPeriodController @Inject() (
   private def latestDateValidation(value: RefundPeriodData,
                                    latest: Option[YearMonth],
                                    form: Form[RefundPeriodData]
-                                  ): Option[Form[RefundPeriodData]] = {
+                                  )(implicit messages: Messages): Option[Form[RefundPeriodData]] = {
     latest.flatMap { max =>
       val startAfter = value.start.isAfter(max)
       val endAfter = value.end.isAfter(max)
       if (!startAfter && !endAfter) {
         None
       } else {
-        val human = max.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy"))
+        val human = max.atDay(1).format(DateTimeFormats.shortMonthYearFormat()(messages.lang))
         val filledForm = form.fill(value)
         Some {
           (startAfter, endAfter) match {

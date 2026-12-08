@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-package models
+package models.responses
 
+import models.responses.UploadFileError
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 

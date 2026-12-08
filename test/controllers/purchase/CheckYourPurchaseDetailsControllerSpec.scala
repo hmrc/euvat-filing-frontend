@@ -141,9 +141,9 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         status(result) mustEqual SEE_OTHER
 
         val sent = captor.getValue
-        sent.goodsDescriptionCategory       must include("1")
-        sent.goodsDescriptionSubCategory    must contain("1.2")
-        sent.simplifiedInvoiceIndicator must contain("true")
+        sent.goodsDescriptionCategory    must include("1")
+        sent.goodsDescriptionSubCategory must contain("1.2")
+        sent.simplifiedInvoiceIndicator  must contain("true")
       }
     }
 
@@ -338,23 +338,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCategory       = "1",
-            goodsDescriptionSubCategory    = Some("1.2"),
-            goodsDescriptionText       = Some("Fuel"),
-            simplifiedInvoiceIndicator = Some("false"),
-            supplierName               = Some("Supplier"),
-            supplierAddressLine1       = None,
-            supplierAddressLine2       = None,
-            supplierAddressLine3       = None,
-            supplierVatNumber          = None,
-            supplierTaxIdentifier      = None,
-            invoiceDate                = None,
-            invoiceNumber              = Some("INV-1"),
-            currencyCode               = Some("EUR"),
-            taxableAmount              = Some(BigDecimal(100)),
-            vatAmount                  = Some(BigDecimal(20)),
-            deductibleVatAmount        = Some(BigDecimal(10)),
-            updateSequenceNumber       = 1
+            goodsDescriptionCategory    = "1",
+            goodsDescriptionSubCategory = Some("1.2"),
+            goodsDescriptionText        = Some("Fuel"),
+            simplifiedInvoiceIndicator  = Some("false"),
+            supplierName                = Some("Supplier"),
+            supplierAddressLine1        = None,
+            supplierAddressLine2        = None,
+            supplierAddressLine3        = None,
+            supplierVatNumber           = None,
+            supplierTaxIdentifier       = None,
+            invoiceDate                 = None,
+            invoiceNumber               = Some("INV-1"),
+            currencyCode                = Some("EUR"),
+            taxableAmount               = Some(BigDecimal(100)),
+            vatAmount                   = Some(BigDecimal(20)),
+            deductibleVatAmount         = Some(BigDecimal(10)),
+            updateSequenceNumber        = 1
           )
         )
         .success
@@ -373,23 +373,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
 
     "changeYourAnswers should show Continue when cached purchase detail matches current answers" in {
       val cachedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = Some("1.2"),
-        goodsDescriptionText       = Some("Fuel"),
-        simplifiedInvoiceIndicator = Some("true"),
-        supplierName               = Some("Supplier"),
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = Some("INV-1"),
-        currencyCode               = Some("EUR"),
-        taxableAmount              = Some(BigDecimal(100)),
-        vatAmount                  = Some(BigDecimal(20)),
-        deductibleVatAmount        = Some(BigDecimal(10)),
-        updateSequenceNumber       = 1
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2"),
+        goodsDescriptionText        = Some("Fuel"),
+        simplifiedInvoiceIndicator  = Some("true"),
+        supplierName                = Some("Supplier"),
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = Some("INV-1"),
+        currencyCode                = Some("EUR"),
+        taxableAmount               = Some(BigDecimal(100)),
+        vatAmount                   = Some(BigDecimal(20)),
+        deductibleVatAmount         = Some(BigDecimal(10)),
+        updateSequenceNumber        = 1
       )
 
       val ua = emptyUserAnswers
@@ -498,23 +498,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCategory       = "1",
-            goodsDescriptionSubCategory    = Some("1.2"),
-            goodsDescriptionText       = Some("Fuel"),
-            simplifiedInvoiceIndicator = Some("false"),
-            supplierName               = None,
-            supplierAddressLine1       = None,
-            supplierAddressLine2       = None,
-            supplierAddressLine3       = None,
-            supplierVatNumber          = None,
-            supplierTaxIdentifier      = None,
-            invoiceDate                = None,
-            invoiceNumber              = Some("INV-1"),
-            currencyCode               = Some("EUR"),
-            taxableAmount              = Some(BigDecimal(100)),
-            vatAmount                  = Some(BigDecimal(20)),
-            deductibleVatAmount        = Some(BigDecimal(10)),
-            updateSequenceNumber       = 1
+            goodsDescriptionCategory    = "1",
+            goodsDescriptionSubCategory = Some("1.2"),
+            goodsDescriptionText        = Some("Fuel"),
+            simplifiedInvoiceIndicator  = Some("false"),
+            supplierName                = None,
+            supplierAddressLine1        = None,
+            supplierAddressLine2        = None,
+            supplierAddressLine3        = None,
+            supplierVatNumber           = None,
+            supplierTaxIdentifier       = None,
+            invoiceDate                 = None,
+            invoiceNumber               = Some("INV-1"),
+            currencyCode                = Some("EUR"),
+            taxableAmount               = Some(BigDecimal(100)),
+            vatAmount                   = Some(BigDecimal(20)),
+            deductibleVatAmount         = Some(BigDecimal(10)),
+            updateSequenceNumber        = 1
           )
         )
         .success
@@ -536,23 +536,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val savedCaptor: ArgumentCaptor[models.UserAnswers] = ArgumentCaptor.forClass(classOf[models.UserAnswers])
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
       val selectedItem = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "3",
-        goodsDescriptionSubCategory    = None,
-        goodsDescriptionText       = None,
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 2
+        goodsDescriptionCategory    = "3",
+        goodsDescriptionSubCategory = None,
+        goodsDescriptionText        = None,
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 2
       )
       when(mockEuVatRefundsService.getPurchaseDetails(org.mockito.ArgumentMatchers.eq(123L), org.mockito.ArgumentMatchers.eq(3))(any()))
         .thenReturn(Future.successful(selectedItem))
@@ -600,23 +600,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCategory       = "1",
-            goodsDescriptionSubCategory    = Some("1.2"),
-            goodsDescriptionText       = Some("Fuel"),
-            simplifiedInvoiceIndicator = Some("false"),
-            supplierName               = None,
-            supplierAddressLine1       = None,
-            supplierAddressLine2       = None,
-            supplierAddressLine3       = None,
-            supplierVatNumber          = None,
-            supplierTaxIdentifier      = None,
-            invoiceDate                = None,
-            invoiceNumber              = Some("INV-1"),
-            currencyCode               = Some("EUR"),
-            taxableAmount              = Some(BigDecimal(100)),
-            vatAmount                  = Some(BigDecimal(20)),
-            deductibleVatAmount        = Some(BigDecimal(10)),
-            updateSequenceNumber       = 1
+            goodsDescriptionCategory    = "1",
+            goodsDescriptionSubCategory = Some("1.2"),
+            goodsDescriptionText        = Some("Fuel"),
+            simplifiedInvoiceIndicator  = Some("false"),
+            supplierName                = None,
+            supplierAddressLine1        = None,
+            supplierAddressLine2        = None,
+            supplierAddressLine3        = None,
+            supplierVatNumber           = None,
+            supplierTaxIdentifier       = None,
+            invoiceDate                 = None,
+            invoiceNumber               = Some("INV-1"),
+            currencyCode                = Some("EUR"),
+            taxableAmount               = Some(BigDecimal(100)),
+            vatAmount                   = Some(BigDecimal(20)),
+            deductibleVatAmount         = Some(BigDecimal(10)),
+            updateSequenceNumber        = 1
           )
         )
         .success
@@ -645,23 +645,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       when(mockSessionRepository.set(savedCaptor.capture())) thenReturn Future.successful(true)
 
       val purchaseDetail = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = Some("1.2.6"),
-        goodsDescriptionText       = Some("Fuel purchase"),
-        simplifiedInvoiceIndicator = Some("true"),
-        supplierName               = Some("Supplier Ltd"),
-        supplierAddressLine1       = Some("Line 1"),
-        supplierAddressLine2       = Some("Line 2"),
-        supplierAddressLine3       = Some("Line 3"),
-        supplierVatNumber          = Some("FR123456789"),
-        supplierTaxIdentifier      = Some("TAX123"),
-        invoiceDate                = Some(java.time.LocalDateTime.of(2026, 1, 2, 0, 0)),
-        invoiceNumber              = Some("INV-123"),
-        currencyCode               = Some("EUR"),
-        taxableAmount              = Some(BigDecimal(100)),
-        vatAmount                  = Some(BigDecimal(20)),
-        deductibleVatAmount        = Some(BigDecimal(10)),
-        updateSequenceNumber       = 11
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2.6"),
+        goodsDescriptionText        = Some("Fuel purchase"),
+        simplifiedInvoiceIndicator  = Some("true"),
+        supplierName                = Some("Supplier Ltd"),
+        supplierAddressLine1        = Some("Line 1"),
+        supplierAddressLine2        = Some("Line 2"),
+        supplierAddressLine3        = Some("Line 3"),
+        supplierVatNumber           = Some("FR123456789"),
+        supplierTaxIdentifier       = Some("TAX123"),
+        invoiceDate                 = Some(java.time.LocalDateTime.of(2026, 1, 2, 0, 0)),
+        invoiceNumber               = Some("INV-123"),
+        currencyCode                = Some("EUR"),
+        taxableAmount               = Some(BigDecimal(100)),
+        vatAmount                   = Some(BigDecimal(20)),
+        deductibleVatAmount         = Some(BigDecimal(10)),
+        updateSequenceNumber        = 11
       )
       when(mockEuVatRefundsService.getPurchaseDetails(org.mockito.ArgumentMatchers.eq(123L), org.mockito.ArgumentMatchers.eq(7))(any()))
         .thenReturn(Future.successful(purchaseDetail))
@@ -772,23 +772,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       )
 
       val selectedPurchase = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = Some("1.2"),
-        goodsDescriptionText       = Some("Fuel"),
-        simplifiedInvoiceIndicator = None,
-        supplierName               = None,
-        supplierAddressLine1       = None,
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = None,
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = None,
-        currencyCode               = None,
-        taxableAmount              = None,
-        vatAmount                  = None,
-        deductibleVatAmount        = None,
-        updateSequenceNumber       = 1
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2"),
+        goodsDescriptionText        = Some("Fuel"),
+        simplifiedInvoiceIndicator  = None,
+        supplierName                = None,
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = None,
+        currencyCode                = None,
+        taxableAmount               = None,
+        vatAmount                   = None,
+        deductibleVatAmount         = None,
+        updateSequenceNumber        = 1
       )
 
       val userAnswers = emptyUserAnswers
@@ -883,23 +883,23 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .set(
           queries.PurchaseDetailResponseQuery,
           PurchaseDetailsResponse(
-            goodsDescriptionCategory       = "",
-            goodsDescriptionSubCategory    = None,
-            goodsDescriptionText       = None,
-            simplifiedInvoiceIndicator = None,
-            supplierName               = None,
-            supplierAddressLine1       = None,
-            supplierAddressLine2       = None,
-            supplierAddressLine3       = None,
-            supplierVatNumber          = Some("FR123456789"),
-            supplierTaxIdentifier      = None,
-            invoiceDate                = None,
-            invoiceNumber              = None,
-            currencyCode               = None,
-            taxableAmount              = None,
-            vatAmount                  = None,
-            deductibleVatAmount        = None,
-            updateSequenceNumber       = 1
+            goodsDescriptionCategory    = "",
+            goodsDescriptionSubCategory = None,
+            goodsDescriptionText        = None,
+            simplifiedInvoiceIndicator  = None,
+            supplierName                = None,
+            supplierAddressLine1        = None,
+            supplierAddressLine2        = None,
+            supplierAddressLine3        = None,
+            supplierVatNumber           = Some("FR123456789"),
+            supplierTaxIdentifier       = None,
+            invoiceDate                 = None,
+            invoiceNumber               = None,
+            currencyCode                = None,
+            taxableAmount               = None,
+            vatAmount                   = None,
+            deductibleVatAmount         = None,
+            updateSequenceNumber        = 1
           )
         )
         .success
@@ -964,12 +964,12 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
 
         val sent = captor.getValue
         sent.goodsDescriptionSubCategory must contain("7.1")
-        sent.invoiceDate             must contain(invoiceDate.atStartOfDay())
-        sent.supplierAddress1        must contain("L1")
-        sent.supplierAddress2        must contain("L2")
-        sent.supplierAddress3        must contain("L3")
-        sent.supplierVatRegNumber    must contain("VAT123")
-        sent.supplierTaxIdentifier   must contain("TAX456")
+        sent.invoiceDate                 must contain(invoiceDate.atStartOfDay())
+        sent.supplierAddress1            must contain("L1")
+        sent.supplierAddress2            must contain("L2")
+        sent.supplierAddress3            must contain("L3")
+        sent.supplierVatRegNumber        must contain("VAT123")
+        sent.supplierTaxIdentifier       must contain("TAX456")
       }
     }
 

@@ -37,32 +37,8 @@ class YearMonthFormatter(
 
   private def parseMonthName(input: String): Option[String] = {
     val normalised = input.trim.toLowerCase
-    val months = Map(
-      "january"   -> 1,
-      "jan"       -> 1,
-      "february"  -> 2,
-      "feb"       -> 2,
-      "march"     -> 3,
-      "mar"       -> 3,
-      "april"     -> 4,
-      "apr"       -> 4,
-      "may"       -> 5,
-      "june"      -> 6,
-      "jun"       -> 6,
-      "july"      -> 7,
-      "jul"       -> 7,
-      "august"    -> 8,
-      "aug"       -> 8,
-      "september" -> 9,
-      "sep"       -> 9,
-      "october"   -> 10,
-      "oct"       -> 10,
-      "november"  -> 11,
-      "nov"       -> 11,
-      "december"  -> 12,
-      "dec"       -> 12
-    )
-    months.get(normalised).map(_.toString)
+    val monthsForLanguage = if (messages.lang.code == "cy") YearMonthFormatter.welshMonths else YearMonthFormatter.months
+    monthsForLanguage.get(normalised).map(_.toString)
   }
 
   private def normaliseData(key: String, data: Map[String, String]): Map[String, String] =
@@ -138,4 +114,56 @@ class YearMonthFormatter(
       s"$key.month" -> value.getMonthValue.toString,
       s"$key.year"  -> value.getYear.toString
     )
+
+  object YearMonthFormatter {
+    val months = Map(
+      "january" -> 1,
+      "jan" -> 1,
+      "february" -> 2,
+      "feb" -> 2,
+      "march" -> 3,
+      "mar" -> 3,
+      "april" -> 4,
+      "apr" -> 4,
+      "may" -> 5,
+      "june" -> 6,
+      "jun" -> 6,
+      "july" -> 7,
+      "jul" -> 7,
+      "august" -> 8,
+      "aug" -> 8,
+      "september" -> 9,
+      "sep" -> 9,
+      "october" -> 10,
+      "oct" -> 10,
+      "november" -> 11,
+      "nov" -> 11,
+      "december" -> 12,
+      "dec" -> 12
+    )
+
+    val welshMonths = Map(
+      "ionawr" -> 1,
+      "ion" -> 1,
+      "chwefror" -> 2,
+      "chwef" -> 2,
+      "mawrth" -> 3,
+      "maw" -> 3,
+      "ebrill" -> 4,
+      "ebr" -> 4,
+      "mai" -> 5,
+      "mehefin" -> 6,
+      "meh" -> 6,
+      "gorffennaf" -> 7,
+      "gorff" -> 7,
+      "awst" -> 8,
+      "medi" -> 9,
+      "hydref" -> 10,
+      "hyd" -> 10,
+      "tachwedd" -> 11,
+      "tach" -> 11,
+      "rhagfyr" -> 12,
+      "rhag" -> 12
+    )
+  }
 }

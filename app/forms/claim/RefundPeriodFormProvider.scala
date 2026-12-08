@@ -22,6 +22,7 @@ import play.api.data.Forms.{mapping, of}
 import play.api.data.validation.{Constraint, Invalid, Valid}
 import play.api.i18n.Messages
 import java.time.{LocalDate, YearMonth}
+import utils.DateTimeFormats
 import javax.inject.Inject
 
 class RefundPeriodFormProvider @Inject() extends Mappings {
@@ -172,7 +173,7 @@ class RefundPeriodFormProvider @Inject() extends Mappings {
     }
   }
 
-  private def earliestConstraint(earliestOpt: Option[YearMonth]): Constraint[RefundPeriodData] =
+  private def earliestConstraint(earliestOpt: Option[YearMonth])(implicit messages: Messages): Constraint[RefundPeriodData] =
     Constraint { data =>
       earliestOpt match {
         case None => Valid
@@ -181,7 +182,7 @@ class RefundPeriodFormProvider @Inject() extends Mappings {
           val endBefore = data.end.isBefore(min)
           if (!startBefore && !endBefore) Valid
           else {
-            val human = min.atDay(1).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy"))
+            val human = min.atDay(1).format(DateTimeFormats.shortMonthYearFormat()(messages.lang))
             (startBefore, endBefore) match {
               case (true, true)  => Invalid("refundPeriod.error.beforeEarliest.both", human)
               case (true, false) => Invalid("refundPeriod.error.beforeEarliest.start", human)
@@ -192,7 +193,7 @@ class RefundPeriodFormProvider @Inject() extends Mappings {
       }
     }
 
-  private def latestConstraint(latestOpt: Option[YearMonth]): Constraint[RefundPeriodData] =
+  private def latestConstraint(latestOpt: Option[YearMonth])(implicit messages: Messages): Constraint[RefundPeriodData] =
     Constraint { data =>
       latestOpt match {
         case None => Valid
@@ -201,7 +202,7 @@ class RefundPeriodFormProvider @Inject() extends Mappings {
           val endAfter = data.end.isAfter(max)
           if (!startAfter && !endAfter) Valid
           else {
-            val human = max.atDay(1).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy"))
+            val human = max.atDay(1).format(DateTimeFormats.shortMonthYearFormat()(messages.lang))
             (startAfter, endAfter) match {
               case (true, true)  => Invalid("refundPeriod.error.afterLatest.both", human)
               case (true, false) => Invalid("refundPeriod.error.afterLatest.start", human)

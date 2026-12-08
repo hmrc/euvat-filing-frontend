@@ -223,24 +223,24 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.addPurchase" - {
 
     val request = AddPurchaseRequest(
-      applicationId              = 123456,
-      goodsDescriptionCategory       = "1",
-      goodsDescriptionText       = Some("Fuel"),
-      goodsDescriptionSubCategory    = None,
-      simplifiedInvoiceIndicator = None,
-      supplierName               = None,
-      supplierAddress1           = None,
-      supplierAddress2           = None,
-      supplierAddress3           = None,
-      supplierVatRegNumber       = None,
-      supplierTaxIdentifier      = None,
-      invoiceDate                = None,
-      invoiceNumber              = None,
-      currencyCode               = None,
-      taxableAmount              = None,
-      vatAmount                  = None,
-      deductibleVatAmount        = None,
-      updateSequenceNumber       = 1
+      applicationId               = 123456,
+      goodsDescriptionCategory    = "1",
+      goodsDescriptionText        = Some("Fuel"),
+      goodsDescriptionSubCategory = None,
+      simplifiedInvoiceIndicator  = None,
+      supplierName                = None,
+      supplierAddress1            = None,
+      supplierAddress2            = None,
+      supplierAddress3            = None,
+      supplierVatRegNumber        = None,
+      supplierTaxIdentifier       = None,
+      invoiceDate                 = None,
+      invoiceNumber               = None,
+      currencyCode                = None,
+      taxableAmount               = None,
+      vatAmount                   = None,
+      deductibleVatAmount         = None,
+      updateSequenceNumber        = 1
     )
 
     val expectedResponse = AddPurchaseResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -267,9 +267,9 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.addImport" - {
 
     val request = AddImportRequest(
-      applicationId        = 123456,
+      applicationId            = 123456,
       goodsDescriptionCategory = "1",
-      updateSequenceNumber = 1
+      updateSequenceNumber     = 1
     )
 
     val expectedResponse = AddImportResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -296,25 +296,25 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.updatePurchase" - {
 
     val updateRequest = models.requests.UpdatePurchaseRequest(
-      applicationId              = 123L,
-      itemNumber                 = 1,
-      goodsDescriptionCategory       = "1.2",
-      goodsDescriptionSubCategory    = None,
-      goodsDescriptionText       = Some("Fuel"),
-      simplifiedInvoiceIndicator = Some("true"),
-      supplierName               = Some("Supplier"),
-      supplierAddress1           = None,
-      supplierAddress2           = None,
-      supplierAddress3           = None,
-      supplierVatRegNumber       = None,
-      supplierTaxIdentifier      = None,
-      invoiceDate                = None,
-      invoiceNumber              = None,
-      currencyCode               = None,
-      taxableAmount              = None,
-      vatAmount                  = None,
-      deductibleVatAmount        = None,
-      updateSequenceNumber       = 1
+      applicationId               = 123L,
+      itemNumber                  = 1,
+      goodsDescriptionCategory    = "1.2",
+      goodsDescriptionSubCategory = None,
+      goodsDescriptionText        = Some("Fuel"),
+      simplifiedInvoiceIndicator  = Some("true"),
+      supplierName                = Some("Supplier"),
+      supplierAddress1            = None,
+      supplierAddress2            = None,
+      supplierAddress3            = None,
+      supplierVatRegNumber        = None,
+      supplierTaxIdentifier       = None,
+      invoiceDate                 = None,
+      invoiceNumber               = None,
+      currencyCode                = None,
+      taxableAmount               = None,
+      vatAmount                   = None,
+      deductibleVatAmount         = None,
+      updateSequenceNumber        = 1
     )
 
     val expectedResponse = models.responses.UpdatePurchaseResponse(updateSequenceNumber = 42)
@@ -340,25 +340,25 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
   "EuVatRefundsService.updateImport" - {
     val updateRequest = UpdateImportDetailsRequest(
-      applicationId           = 123L,
-      itemNumber              = 4,
+      applicationId               = 123L,
+      itemNumber                  = 4,
       goodsDescriptionCategory    = "10",
       goodsDescriptionSubCategory = Some("10.4.1"),
-      goodsDescriptionText    = Some("Equipment"),
-      hasSadReferenceNumber   = Some("true"),
-      sadReferenceNumber      = Some("SAD123456789"),
-      referenceInformation    = None,
-      supplierName            = Some("Supplier"),
-      supplierAddressLine1    = Some("1 High Street"),
-      supplierAddressLine2    = None,
-      supplierAddressLine3    = None,
-      supplierCountryCode     = Some("GB"),
-      issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-      currencyCode            = Some("EUR"),
-      taxableAmount           = Some(BigDecimal(1000)),
-      vatAmount               = Some(BigDecimal(99)),
-      deductibleVatAmount     = Some(BigDecimal(40)),
-      updateSequenceNumber    = 2
+      goodsDescriptionText        = Some("Equipment"),
+      hasSadReferenceNumber       = Some("true"),
+      sadReferenceNumber          = Some("SAD123456789"),
+      referenceInformation        = None,
+      supplierName                = Some("Supplier"),
+      supplierAddressLine1        = Some("1 High Street"),
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierCountryCode         = Some("GB"),
+      issuingDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(1000)),
+      vatAmount                   = Some(BigDecimal(99)),
+      deductibleVatAmount         = Some(BigDecimal(40)),
+      updateSequenceNumber        = 2
     )
     val expectedResponse = UpdateImportDetailsResponse(updateSequenceNumber = 3)
 
@@ -381,23 +381,23 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   "EuVatRefundsService.getPurchaseDetails" - {
 
     val expectedResponse = PurchaseDetailsResponse(
-      goodsDescriptionCategory       = "1",
-      goodsDescriptionSubCategory    = Some("1.2"),
-      goodsDescriptionText       = Some("Fuel"),
-      simplifiedInvoiceIndicator = Some("false"),
-      supplierName               = Some("Supplier"),
-      supplierAddressLine1       = Some("Line 1"),
-      supplierAddressLine2       = None,
-      supplierAddressLine3       = None,
-      supplierVatNumber          = Some("FR123"),
-      supplierTaxIdentifier      = None,
-      invoiceDate                = None,
-      invoiceNumber              = Some("INV-1"),
-      currencyCode               = Some("EUR"),
-      taxableAmount              = Some(BigDecimal(100)),
-      vatAmount                  = Some(BigDecimal(20)),
-      deductibleVatAmount        = Some(BigDecimal(10)),
-      updateSequenceNumber       = 1
+      goodsDescriptionCategory    = "1",
+      goodsDescriptionSubCategory = Some("1.2"),
+      goodsDescriptionText        = Some("Fuel"),
+      simplifiedInvoiceIndicator  = Some("false"),
+      supplierName                = Some("Supplier"),
+      supplierAddressLine1        = Some("Line 1"),
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierVatNumber           = Some("FR123"),
+      supplierTaxIdentifier       = None,
+      invoiceDate                 = None,
+      invoiceNumber               = Some("INV-1"),
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(100)),
+      vatAmount                   = Some(BigDecimal(20)),
+      deductibleVatAmount         = Some(BigDecimal(10)),
+      updateSequenceNumber        = 1
     )
 
     "should return purchase details from the connector" in {
@@ -420,25 +420,25 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
 
   "EuVatRefundsService.getImportDetails" - {
     val expectedResponse = ImportDetailsResponse(
-      applicationId           = 123L,
-      itemNumber              = 4,
-      issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-      supplierName            = Some("Supplier"),
-      supplierAddressLine1    = Some("1 High Street"),
-      supplierAddressLine2    = None,
-      supplierAddressLine3    = None,
-      supplierCountryCode     = Some("GB"),
+      applicationId               = 123L,
+      itemNumber                  = 4,
+      issuingDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+      supplierName                = Some("Supplier"),
+      supplierAddressLine1        = Some("1 High Street"),
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierCountryCode         = Some("GB"),
       goodsDescriptionCategory    = "10",
       goodsDescriptionSubCategory = None,
-      goodsDescriptionText    = Some("Equipment"),
-      hasSadReferenceNumber   = Some("false"),
-      sadReferenceNumber      = None,
-      referenceInformation    = Some("Document"),
-      currencyCode            = Some("EUR"),
-      taxableAmount           = Some(BigDecimal(1000)),
-      vatAmount               = Some(BigDecimal(99)),
-      deductibleVatAmount     = Some(BigDecimal(40)),
-      updateSequenceNumber    = 2
+      goodsDescriptionText        = Some("Equipment"),
+      hasSadReferenceNumber       = Some("false"),
+      sadReferenceNumber          = None,
+      referenceInformation        = Some("Document"),
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(1000)),
+      vatAmount                   = Some(BigDecimal(99)),
+      deductibleVatAmount         = Some(BigDecimal(40)),
+      updateSequenceNumber        = 2
     )
 
     "should return the saved import from the connector" in {
@@ -935,6 +935,22 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
         .thenReturn(Future.failed(failure))
 
       service.getSubmissionDateTime(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
+  "EuVatRefundsService.deleteUpload" - {
+
+    "should delete the upload through the connector" in {
+      when(mockConnector.deleteUpload(mockitoEq(133L), mockitoEq("ref-123"))(any())).thenReturn(Future.unit)
+
+      service.deleteUpload(133L, "ref-123")(hc).futureValue mustEqual (())
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.deleteUpload(any[Long](), any())(any())).thenReturn(Future.failed(failure))
+
+      service.deleteUpload(133L, "ref-123").failed.futureValue mustEqual failure
     }
   }
 }

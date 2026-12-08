@@ -18,7 +18,7 @@ package connectors
 
 import models.requests.*
 import models.responses.*
-import models.{ApplicationDetails, Attachment, EncryptionStatus, FileStatus, PurchaseImport, UploadSummary}
+import models.{ApplicationDetails, Attachment, EncryptionStatus, FileStatus, PurchaseImport}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as mockitoEq}
 import org.mockito.Mockito.*
@@ -412,23 +412,23 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
 
     "EuVatRefundsConnector.getPurchaseDetails" should {
       val expectedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = Some("1.2"),
-        goodsDescriptionText       = Some("Fuel"),
-        simplifiedInvoiceIndicator = Some("false"),
-        supplierName               = Some("Supplier"),
-        supplierAddressLine1       = Some("Line 1"),
-        supplierAddressLine2       = None,
-        supplierAddressLine3       = None,
-        supplierVatNumber          = Some("FR123"),
-        supplierTaxIdentifier      = None,
-        invoiceDate                = None,
-        invoiceNumber              = Some("INV-1"),
-        currencyCode               = Some("EUR"),
-        taxableAmount              = Some(BigDecimal(100)),
-        vatAmount                  = Some(BigDecimal(20)),
-        deductibleVatAmount        = Some(BigDecimal(10)),
-        updateSequenceNumber       = 1
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2"),
+        goodsDescriptionText        = Some("Fuel"),
+        simplifiedInvoiceIndicator  = Some("false"),
+        supplierName                = Some("Supplier"),
+        supplierAddressLine1        = Some("Line 1"),
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = Some("FR123"),
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = Some("INV-1"),
+        currencyCode                = Some("EUR"),
+        taxableAmount               = Some(BigDecimal(100)),
+        vatAmount                   = Some(BigDecimal(20)),
+        deductibleVatAmount         = Some(BigDecimal(10)),
+        updateSequenceNumber        = 1
       )
 
       "call the correct URL and return the expected response" in {
@@ -556,23 +556,23 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
     "call the item details URL and return the purchase details response" in {
       reset(mockHttp, mockRequestBuilder)
       val expectedResponse = PurchaseDetailsResponse(
-        goodsDescriptionCategory       = "1",
-        goodsDescriptionSubCategory    = Some("1.2.3"),
-        goodsDescriptionText       = Some("Purchase details"),
-        simplifiedInvoiceIndicator = Some("false"),
-        supplierName               = Some("Supplier"),
-        supplierAddressLine1       = Some("Address line 1"),
-        supplierAddressLine2       = Some("Address line 2"),
-        supplierAddressLine3       = Some("Address line 3"),
-        supplierVatNumber          = Some("VAT123"),
-        supplierTaxIdentifier      = Some("TAX123"),
-        invoiceDate                = Some(java.time.LocalDateTime.of(2026, 10, 21, 0, 0)),
-        invoiceNumber              = Some("INV123"),
-        currencyCode               = Some("EUR"),
-        taxableAmount              = Some(BigDecimal(300)),
-        vatAmount                  = Some(BigDecimal(200)),
-        deductibleVatAmount        = Some(BigDecimal(100)),
-        updateSequenceNumber       = 7
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2.3"),
+        goodsDescriptionText        = Some("Purchase details"),
+        simplifiedInvoiceIndicator  = Some("false"),
+        supplierName                = Some("Supplier"),
+        supplierAddressLine1        = Some("Address line 1"),
+        supplierAddressLine2        = Some("Address line 2"),
+        supplierAddressLine3        = Some("Address line 3"),
+        supplierVatNumber           = Some("VAT123"),
+        supplierTaxIdentifier       = Some("TAX123"),
+        invoiceDate                 = Some(java.time.LocalDateTime.of(2026, 10, 21, 0, 0)),
+        invoiceNumber               = Some("INV123"),
+        currencyCode                = Some("EUR"),
+        taxableAmount               = Some(BigDecimal(300)),
+        vatAmount                   = Some(BigDecimal(200)),
+        deductibleVatAmount         = Some(BigDecimal(100)),
+        updateSequenceNumber        = 7
       )
 
       when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
@@ -837,7 +837,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
     val expectedResponse = CreateUploadTrackingResponse(
       reference = "ref-123",
       uploadUrl = "https://upscan.example/upload",
-      fields = Map("key" -> "ref-123")
+      fields    = Map("key" -> "ref-123")
     )
 
     "call the correct URL and return the expected response" in {
@@ -870,13 +870,13 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
   "EuVatRefundsConnector.getAllAttachments" should {
     val requestPayload = GetAllAttachmentsRequest(
       applicationId = 111,
-      orderBy = Some(0),
-      sortOrder = Some("ASC"),
-      startAt = Some(0),
-      maxNumber = Some(10)
+      orderBy       = Some(0),
+      sortOrder     = Some("ASC"),
+      startAt       = Some(0),
+      maxNumber     = Some(10)
     )
     val expectedResponse = GetAllAttachmentsResponse(
-      attachments = List(Attachment(1, Some("hotel-invoice.pdf"), Some("pdf"), Some("Hotel invoice"), Some(1825))),
+      attachments      = List(Attachment(1, Some("hotel-invoice.pdf"), Some("pdf"), Some("Hotel invoice"), Some(1825))),
       totalAttachments = 1
     )
 
@@ -905,7 +905,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         ex shouldBe a[RuntimeException]
       }
     }
-  } 
+  }
 
   "EuVatRefundsConnector.getAttachmentDetails" should {
 
@@ -951,12 +951,12 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
 
   "EuVatRefundsConnector.getFullAttachmentDetails" should {
     val expectedResponse = GetFullAttachmentDetailsResponse(
-      attachmentNumber = 4,
-      fileName = Some("test.pdf"),
-      fileType = Some("pdf"),
-      fileDescription = Some("pdf file attached"),
-      fileSize = Some(596),
-      fileContent = Some("dGVzdCBmaWxlIGNvbnRlbnQ="),
+      attachmentNumber     = 4,
+      fileName             = Some("test.pdf"),
+      fileType             = Some("pdf"),
+      fileDescription      = Some("pdf file attached"),
+      fileSize             = Some(596),
+      fileContent          = Some("dGVzdCBmaWxlIGNvbnRlbnQ="),
       updateSequenceNumber = 10
     )
 
@@ -1051,193 +1051,99 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
   }
 
   "EuVatRefundsConnector.getUploadSummary" should {
-
-    val applicationId =
-      133L
-
-    val expectedResponse =
-      UploadSummaryResponse(
-        applicationId = applicationId,
-        uploads = Seq(
-          UploadSummary(
-            uploadId = "upload-123",
-            reference = "ref-123",
-            fileStatus = FileStatus.Ready,
-            fileName = Some("invoice.pdf"),
-            uploadUrl = "https://upscan.example/upload",
-            fields = Some(
-              Map(
-                "key" -> "ref-123"
-              )
-            )
-          )
-        )
+    val expectedResponse = UploadSummaryResponse(
+      applicationId = 133L,
+      uploads = Seq(
+        UploadSummary("upload-1",
+                      "ref-123",
+                      FileStatus.AwaitingUpload,
+                      Some("test.jpg"),
+                      "https://upscan.example/upload",
+                      Some(Map("key" -> "ref-123"))
+                     )
       )
+    )
 
-    "call the correct URL and return the expected response" in {
-      when(
-        mockHttp.get(any())(any())
-      ).thenReturn(
-        mockRequestBuilder
-      )
+    "call the correct URL and return the upload summary" in {
+      reset(mockHttp, mockRequestBuilder)
 
-      when(
-        mockRequestBuilder
-          .execute[UploadSummaryResponse](any(), any())
-      ).thenReturn(
-        Future.successful(expectedResponse)
-      )
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[Option[UploadSummaryResponse]](any(), any()))
+        .thenReturn(Future.successful(Some(expectedResponse)))
 
-      val result =
-        connector
-          .getUploadSummary(applicationId)
-          .futureValue
+      connector.getUploadSummary(133L).futureValue shouldBe Some(expectedResponse)
 
-      result shouldBe expectedResponse
-
-      verify(mockHttp)
-        .get(
-          url"$baseUrl/$applicationId/get-upload-results"
-        )
-
-      verify(mockRequestBuilder)
-        .execute[UploadSummaryResponse](
-          any(),
-          any()
-        )
+      verify(mockHttp).get(url"$baseUrl/133/get-upload-results")
+      verify(mockRequestBuilder).execute[Option[UploadSummaryResponse]](any(), any())
     }
 
     "propagate failures from the HTTP client" in {
-      val failure =
-        new RuntimeException(
-          "Failed to retrieve upload summary"
-        )
+      reset(mockHttp, mockRequestBuilder)
+      val failure = UpstreamErrorResponse("Service error", 500)
 
-      when(
-        mockHttp.get(any())(any())
-      ).thenReturn(
-        mockRequestBuilder
-      )
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[Option[UploadSummaryResponse]](any(), any()))
+        .thenReturn(Future.failed(failure))
 
-      when(
-        mockRequestBuilder
-          .execute[UploadSummaryResponse](any(), any())
-      ).thenReturn(
-        Future.failed(failure)
-      )
-
-      val thrown =
-        connector
-          .getUploadSummary(applicationId)
-          .failed
-          .futureValue
-
-      thrown shouldBe failure
+      whenReady(connector.getUploadSummary(133L).failed) { ex =>
+        ex shouldBe failure
+      }
     }
   }
 
   "EuVatRefundsConnector.getUploadStatus" should {
-
-    val uploadId =
-      "upload-123"
+    val uploadId = "upload-123"
 
     "call the correct URL and return an AwaitingUpload response" in {
       val expectedResponse =
         UploadStatusResponse(
-          fileStatus = FileStatus.AwaitingUpload,
-          fileName = None,
-          fileMimeType = None,
-          fileSize = None,
+          fileStatus     = FileStatus.AwaitingUpload,
+          fileName       = None,
+          fileMimeType   = None,
+          fileSize       = None,
           failureDetails = None
         )
 
-      when(
-        mockHttp.get(any())(any())
-      ).thenReturn(
-        mockRequestBuilder
-      )
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
 
-      when(
-        mockRequestBuilder
-          .execute[UploadStatusResponse](any(), any())
-      ).thenReturn(
-        Future.successful(expectedResponse)
-      )
+      when(mockRequestBuilder.execute[UploadStatusResponse](any(), any())).thenReturn(Future.successful(expectedResponse))
 
-      val result =
-        connector
-          .getUploadStatus(uploadId)
-          .futureValue
+      val result = connector.getUploadStatus(uploadId).futureValue
 
       result shouldBe expectedResponse
 
-      verify(mockHttp)
-        .get(
-          url"$baseUrl/$uploadId/upload-status"
-        )
+      verify(mockHttp).get(url"$baseUrl/$uploadId/upload-status")
 
-      verify(mockRequestBuilder)
-        .execute[UploadStatusResponse](
-          any(),
-          any()
-        )
+      verify(mockRequestBuilder).execute[UploadStatusResponse](any(), any())
     }
 
     "return file metadata when the upload is Ready" in {
       val expectedResponse =
         UploadStatusResponse(
-          fileStatus = FileStatus.Ready,
-          fileName = Some("invoice.pdf"),
-          fileMimeType = Some("application/pdf"),
-          fileSize = Some(139886L),
+          fileStatus     = FileStatus.Ready,
+          fileName       = Some("invoice.pdf"),
+          fileMimeType   = Some("application/pdf"),
+          fileSize       = Some(139886L),
           failureDetails = None
         )
 
-      when(
-        mockHttp.get(any())(any())
-      ).thenReturn(
-        mockRequestBuilder
-      )
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
 
-      when(
-        mockRequestBuilder
-          .execute[UploadStatusResponse](any(), any())
-      ).thenReturn(
-        Future.successful(expectedResponse)
-      )
+      when(mockRequestBuilder.execute[UploadStatusResponse](any(), any())).thenReturn(Future.successful(expectedResponse))
 
-      val result =
-        connector
-          .getUploadStatus(uploadId)
-          .futureValue
+      val result = connector.getUploadStatus(uploadId).futureValue
 
       result shouldBe expectedResponse
     }
 
     "propagate failures from the HTTP client" in {
-      val failure =
-        new RuntimeException(
-          "Failed to retrieve upload status"
-        )
+      val failure = new RuntimeException("Failed to retrieve upload status")
 
-      when(
-        mockHttp.get(any())(any())
-      ).thenReturn(
-        mockRequestBuilder
-      )
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
 
-      when(
-        mockRequestBuilder
-          .execute[UploadStatusResponse](any(), any())
-      ).thenReturn(
-        Future.failed(failure)
-      )
+      when(mockRequestBuilder.execute[UploadStatusResponse](any(), any())).thenReturn(Future.failed(failure))
 
-      val thrown =
-        connector
-          .getUploadStatus(uploadId)
-          .failed
-          .futureValue
+      val thrown = connector.getUploadStatus(uploadId).failed.futureValue
 
       thrown shouldBe failure
     }
@@ -1252,13 +1158,13 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
 
     val request =
       CompleteUploadRequest(
-        fileDescription = Some("Supporting invoice"),
+        fileDescription      = Some("Supporting invoice"),
         updateSequenceNumber = 4
       )
 
     val expectedResponse =
       AddAttachmentResponse(
-        attachmentNumber = 2,
+        attachmentNumber     = 2,
         updateSequenceNumber = 5
       )
 
@@ -1294,8 +1200,8 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
         connector
           .addUploadedAttachment(
             applicationId = applicationId,
-            uploadId = uploadId,
-            request = request
+            uploadId      = uploadId,
+            request       = request
           )
           .futureValue
 
@@ -1433,6 +1339,34 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
           .futureValue
 
       thrown shouldBe failure
+    }
+  }
+  "EuVatRefundsConnector.deleteUpload" should {
+
+    "call the correct URL and succeed when the upload is deleted" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(204, "")))
+
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+
+      verify(mockHttp).delete(url"$baseUrl/133/delete-upload/ref-123")
+    }
+
+    "succeed when the upload is already gone" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(404, "")))
+
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+    }
+
+    "fail when the backend returns an error" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(500, "")))
+
+      connector.deleteUpload(133L, "ref-123").failed.futureValue shouldBe an[UpstreamErrorResponse]
     }
   }
 }

@@ -37,7 +37,7 @@
     autocompleteJavascript: uk.gov.hmrc.hmrcfrontend.views.html.helpers.HmrcAccessibleAutocompleteJavascript
 )
 
-@(pageTitle: String, showBackLink: Boolean = true, backLinkUrl: Option[String] = None, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, useFullGrid: Boolean = false, useThreeQuartersGrid: Boolean = false)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
+@(pageTitle: String, showBackLink: Boolean = true, backLinkUrl: Option[String] = None, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, useFullGrid: Boolean = false, useThreeQuartersGrid: Boolean = false, additionalHeadBlock: Option[Html] = None)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
 
 @head = {
     @if(timeout) {
@@ -57,6 +57,12 @@
     }
 }
 
+@combinedHead = {
+    @head
+    @autocompleteCss()
+    @additionalHeadBlock.getOrElse(Html(""))
+}
+
 @content = {
     @contentBlock
     <div class="govuk-!-margin-top-3">
@@ -65,10 +71,10 @@
     <script @{CSPNonce.attr} src='@controllers.routes.Assets.versioned("javascripts/autocomplete-sync.js")'></script>
 }
 
-    @hmrcStandardPage(HmrcStandardPageParams(
+@hmrcStandardPage(HmrcStandardPageParams(
     pageTitle = Some(pageTitle),
     templateOverrides = TemplateOverrides(
-        additionalHeadBlock = Some(play.twirl.api.Html(head.toString + autocompleteCss().toString)),
+    additionalHeadBlock = Some(combinedHead),
         additionalScriptsBlock = Some(autocompleteJavascript()),
         mainContentLayout = Some(if(useThreeQuartersGrid) threeQuartersMainContent(_)
             else if(useFullGrid) fullGridMainContent(_)
