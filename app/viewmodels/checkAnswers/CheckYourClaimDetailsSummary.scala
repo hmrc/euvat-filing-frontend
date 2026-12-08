@@ -16,6 +16,7 @@
 
 package viewmodels.checkAnswers
 
+import config.FrontendAppConfig
 import controllers.claim.routes
 import models.{CheckMode, UserAnswers}
 import pages.claim.*
@@ -27,8 +28,14 @@ object CheckYourClaimDetailsSummary {
 
   type Row = (String, Option[String], Seq[(String, String, String)])
 
-  def rowCountry(answers: UserAnswers)(implicit messages: Messages): Option[Row] =
-    answers.get(RefundingCountryNamePage).map { countryName =>
+  def rowCountry(answers: UserAnswers, config: FrontendAppConfig)(implicit messages: Messages): Option[Row] =
+    answers.get(RefundingCountryPage).map { countryCode =>
+
+      val countryName =
+        if (messages.lang.code == "cy") {
+          config.countriesInEUWelsh.get(countryCode)
+        } else { config.countriesInEU.get(countryCode) }
+
       val changeUrl =
         if (answers.get(ClaimDetailsCompletedQuery).contains(true)) {
           routes.CheckYourStateDetailsController.onPageLoad(CheckMode).url
@@ -37,7 +44,7 @@ object CheckYourClaimDetailsSummary {
         }
       (
         messages("checkYourClaimDetails.refundingCountry.subLabel"),
-        Some(countryName),
+        countryName,
         Seq((changeUrl, "site.change", "checkYourClaimDetails.refundingCountry.change.hidden"))
       )
     }
@@ -94,7 +101,7 @@ object CheckYourClaimDetailsSummary {
     answers.get(ContactDetailsPage).map { answer =>
       (
         messages("checkYourClaimDetails.contactPhone.subLabel"),
-        Some(answer.telephone.getOrElse("Not provided")),
+        Some(answer.telephone.getOrElse(messages("site.notProvided"))),
         Seq(
           (routes.ContactDetailsController.onPageLoad(CheckMode).url + "#contactTelephone",
            "site.change",
