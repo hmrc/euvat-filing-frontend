@@ -87,22 +87,22 @@ class CheckYourPurchaseDetailsController @Inject() (
     val supplierAddress = userAnswers.get(SupplierAddressPage)
 
     PurchaseDetailsResponse(
-      goodsDescriptionCategory       = goodsDescriptionCode,
-      goodsDescriptionSubCategory    = goodsDescriptionSubCode,
-      goodsDescriptionText       = goodsDescriptionText,
-      simplifiedInvoiceIndicator = simplifiedInvoiceIndicator,
-      supplierName               = userAnswers.get(SuppliersNamePage),
-      supplierAddressLine1       = supplierAddress.map(_.line1),
-      supplierAddressLine2       = supplierAddress.flatMap(_.line2),
-      supplierAddressLine3       = supplierAddress.flatMap(_.line3),
-      supplierVatNumber          = userAnswers.get(SupplierVatRegistrationNumberPage),
-      supplierTaxIdentifier      = userAnswers.get(SupplierTaxIdentifierNumberPage),
-      invoiceDate                = userAnswers.get(InvoiceDatePage).map(_.atStartOfDay()),
-      invoiceNumber              = userAnswers.get(InvoiceNumberPage),
-      currencyCode               = userAnswers.get(RefundingCurrencyPage),
-      taxableAmount              = userAnswers.get(TotalPurchaseAmountBeforeVatPage),
-      vatAmount                  = userAnswers.get(TotalVatPaidPage),
-      deductibleVatAmount        = userAnswers.get(TotalVatClaimPage),
+      goodsDescriptionCategory    = goodsDescriptionCode,
+      goodsDescriptionSubCategory = goodsDescriptionSubCode,
+      goodsDescriptionText        = goodsDescriptionText,
+      simplifiedInvoiceIndicator  = simplifiedInvoiceIndicator,
+      supplierName                = userAnswers.get(SuppliersNamePage),
+      supplierAddressLine1        = supplierAddress.map(_.line1),
+      supplierAddressLine2        = supplierAddress.flatMap(_.line2),
+      supplierAddressLine3        = supplierAddress.flatMap(_.line3),
+      supplierVatNumber           = userAnswers.get(SupplierVatRegistrationNumberPage),
+      supplierTaxIdentifier       = userAnswers.get(SupplierTaxIdentifierNumberPage),
+      invoiceDate                 = userAnswers.get(InvoiceDatePage).map(_.atStartOfDay()),
+      invoiceNumber               = userAnswers.get(InvoiceNumberPage),
+      currencyCode                = userAnswers.get(RefundingCurrencyPage),
+      taxableAmount               = userAnswers.get(TotalPurchaseAmountBeforeVatPage),
+      vatAmount                   = userAnswers.get(TotalVatPaidPage),
+      deductibleVatAmount         = userAnswers.get(TotalVatClaimPage),
       updateSequenceNumber = userAnswers
         .get(PurchaseDetailResponseQuery)
         .map(_.updateSequenceNumber)
@@ -240,25 +240,25 @@ class CheckYourPurchaseDetailsController @Inject() (
       case (Some(appId), Some(itemNumber), Some(updateSequenceNumber)) =>
         val currentDetails = currentPurchaseDetails(request.userAnswers)
         val updateReq = UpdatePurchaseRequest(
-          applicationId              = appId,
-          itemNumber                 = itemNumber,
-          goodsDescriptionCategory       = currentDetails.goodsDescriptionCategory,
-          goodsDescriptionSubCategory    = currentDetails.goodsDescriptionSubCategory,
-          goodsDescriptionText       = currentDetails.goodsDescriptionText,
-          simplifiedInvoiceIndicator = currentDetails.simplifiedInvoiceIndicator,
-          supplierName               = currentDetails.supplierName,
-          supplierAddress1           = currentDetails.supplierAddressLine1,
-          supplierAddress2           = currentDetails.supplierAddressLine2,
-          supplierAddress3           = currentDetails.supplierAddressLine3,
-          supplierVatRegNumber       = currentDetails.supplierVatNumber,
-          supplierTaxIdentifier      = currentDetails.supplierTaxIdentifier,
-          invoiceDate                = currentDetails.invoiceDate,
-          invoiceNumber              = currentDetails.invoiceNumber,
-          currencyCode               = currentDetails.currencyCode,
-          taxableAmount              = currentDetails.taxableAmount,
-          vatAmount                  = currentDetails.vatAmount,
-          deductibleVatAmount        = currentDetails.deductibleVatAmount,
-          updateSequenceNumber       = updateSequenceNumber
+          applicationId               = appId,
+          itemNumber                  = itemNumber,
+          goodsDescriptionCategory    = currentDetails.goodsDescriptionCategory,
+          goodsDescriptionSubCategory = currentDetails.goodsDescriptionSubCategory,
+          goodsDescriptionText        = currentDetails.goodsDescriptionText,
+          simplifiedInvoiceIndicator  = currentDetails.simplifiedInvoiceIndicator,
+          supplierName                = currentDetails.supplierName,
+          supplierAddress1            = currentDetails.supplierAddressLine1,
+          supplierAddress2            = currentDetails.supplierAddressLine2,
+          supplierAddress3            = currentDetails.supplierAddressLine3,
+          supplierVatRegNumber        = currentDetails.supplierVatNumber,
+          supplierTaxIdentifier       = currentDetails.supplierTaxIdentifier,
+          invoiceDate                 = currentDetails.invoiceDate,
+          invoiceNumber               = currentDetails.invoiceNumber,
+          currencyCode                = currentDetails.currencyCode,
+          taxableAmount               = currentDetails.taxableAmount,
+          vatAmount                   = currentDetails.vatAmount,
+          deductibleVatAmount         = currentDetails.deductibleVatAmount,
+          updateSequenceNumber        = updateSequenceNumber
         )
 
         euVatRefundsService

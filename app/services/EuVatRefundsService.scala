@@ -154,4 +154,6 @@ class EuVatRefundsService @Inject() (euVatRefundsConnector: EuVatRefundsConnecto
   def deleteUpload(applicationId: Long, reference: String)(implicit hc: HeaderCarrier): Future[Unit] =
     euVatRefundsConnector.deleteUpload(applicationId, reference)
 
+  def getUploadSummary(applicationId: Long)(implicit hc: HeaderCarrier): Future[Option[UploadSummaryResponse]] =
+    euVatRefundsConnector.getUploadSummary(applicationId)
 }

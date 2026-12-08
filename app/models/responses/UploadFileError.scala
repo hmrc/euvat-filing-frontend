@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models
+package models.responses
 
 enum UploadFileError(val messageKey: String) {
   case NoFileSelected extends UploadFileError("supportingDocuments.uploadFile.error.required")

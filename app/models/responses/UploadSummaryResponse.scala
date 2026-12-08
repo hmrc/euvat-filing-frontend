@@ -16,11 +16,40 @@
 
 package models.responses
 
-import models.UploadSummary
+import models.{FailureDetails, FileStatus}
 import play.api.libs.json.{Json, OFormat, OWrites, Writes}
 
-case class UploadSummaryResponse(applicationId: Long, uploads: Seq[UploadSummary])
+final case class UploadSummaryResponse(applicationId: Long, uploads: Seq[UploadSummary])
 
 object UploadSummaryResponse {
   implicit val format: OFormat[UploadSummaryResponse] = Json.format[UploadSummaryResponse]
+}
+
+final case class UploadSummary(
+  uploadId: String,
+  reference: String,
+  fileStatus: FileStatus,
+  fileName: Option[String],
+  uploadUrl: String,
+  fields: Option[Map[String, String]] = None,
+  failureDetails: Option[FailureDetails] = None
+)
+
+object UploadSummary {
+
+  implicit val writes: OWrites[UploadSummary] = (uploadSummary: UploadSummary) => {
+    val mandatoryFields = Json.obj(
+      "uploadId"   -> uploadSummary.uploadId,
+      "reference"  -> uploadSummary.reference,
+      "fileStatus" -> uploadSummary.fileStatus
+    )
+
+    (uploadSummary.uploadUrl, uploadSummary.fields) match {
+      case (url, Some(fields)) =>
+        mandatoryFields + ("uploadUrl" -> Json.toJson(url)) + ("fields" -> Json.toJson(fields))
+      case _ => mandatoryFields
+    }
+  }
+
+  implicit val format: OFormat[UploadSummary] = Json.format[UploadSummary]
 }

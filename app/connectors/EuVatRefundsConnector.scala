@@ -239,33 +239,21 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .withBody(Json.toJson(request))
       .execute[DeleteAttachmentResponse]
 
-  def getUploadSummary(
-    applicationId: Long
-  )(implicit hc: HeaderCarrier): Future[UploadSummaryResponse] =
+  def getUploadSummary(applicationId: Long)(implicit hc: HeaderCarrier): Future[Option[UploadSummaryResponse]] =
     http
-      .get(
-        url"$euVatRefundsBaseUrl/$applicationId/get-upload-results"
-      )
-      .execute[UploadSummaryResponse]
+      .get(url"$euVatRefundsBaseUrl/$applicationId/get-upload-results")
+      .execute[Option[UploadSummaryResponse]]
 
-  def getUploadStatus(
-    uploadId: String
-  )(implicit hc: HeaderCarrier): Future[UploadStatusResponse] =
+  def getUploadStatus(uploadId: String)(implicit hc: HeaderCarrier): Future[UploadStatusResponse] =
     http
-      .get(
-        url"$euVatRefundsBaseUrl/$uploadId/upload-status"
-      )
+      .get(url"$euVatRefundsBaseUrl/$uploadId/upload-status")
       .execute[UploadStatusResponse]
 
-  def addUploadedAttachment(
-    applicationId: Long,
-    uploadId: String,
-    request: CompleteUploadRequest
-  )(implicit hc: HeaderCarrier): Future[AddAttachmentResponse] =
+  def addUploadedAttachment(applicationId: Long, uploadId: String, request: CompleteUploadRequest)(implicit
+    hc: HeaderCarrier
+  ): Future[AddAttachmentResponse] =
     http
-      .post(
-        url"$euVatRefundsBaseUrl/$applicationId/uploads/$uploadId/add-attachment"
-      )
+      .post(url"$euVatRefundsBaseUrl/$applicationId/uploads/$uploadId/add-attachment")
       .withBody(Json.toJson(request))
       .execute[AddAttachmentResponse]
 
@@ -273,7 +261,6 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
     http
       .get(url"$euVatRefundsBaseUrl/get-submission-datetime/$applicationId")
       .execute[SubmissionDateTimeResponse]
-
 
   def deleteUpload(applicationId: Long, reference: String)(implicit hc: HeaderCarrier): Future[Unit] =
     http
