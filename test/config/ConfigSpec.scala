@@ -90,6 +90,9 @@ class ConfigSpec extends SpecBase {
 
       appConfig.uploadStatusRefreshIntervalSeconds mustBe 2
       appConfig.uploadStatusMaxPollSeconds mustBe 60
+
+      val welshCountries = appConfig.countriesInEUWelsh
+      welshCountries mustBe Map("UK" -> "Y Deyrnas Unedig", "DE" -> "Yr Almaen")
     }
   }
 }

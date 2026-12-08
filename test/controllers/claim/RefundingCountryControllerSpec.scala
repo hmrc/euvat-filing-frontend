@@ -68,6 +68,48 @@ class RefundingCountryControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "must show the welsh country names when the page is in Welsh" in {
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.RefundingCountryController.onPageLoad(NormalMode).url)
+          .withHeaders("Accept-Language" -> "cy")
+
+        val result = route(application, request).value
+
+        val config = application.injector.instanceOf[FrontendAppConfig]
+
+        status(result) mustEqual OK
+        val body = contentAsString(result)
+        body must include(config.countriesInEUWelsh("ES"))
+        body must not include config.countriesInEU("ES")
+      }
+    }
+
+    "must still store the English country name internally when a Welsh user selects a country" in {
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(
+          bind[repositories.SessionRepository].toInstance(mockSessionRepository)
+        )
+        .build()
+
+      running(application) {
+        val request = FakeRequest(POST, routes.RefundingCountryController.onSubmit(NormalMode).url)
+          .withHeaders("Accept-Language" -> "cy")
+          .withFormUrlEncodedBody(("value", "DE"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        import org.mockito.ArgumentCaptor
+        val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository, times(1)).set(captor.capture())
+        val saved = captor.getValue
+        saved.get(RefundingCountryNamePage) mustBe Some(application.injector.instanceOf[FrontendAppConfig].countriesInEU("DE"))
+      }
+    }
+
     "must redirect to JourneyRecovery when no existing data is found" in {
       val application = applicationBuilder(userAnswers = None).build()
 

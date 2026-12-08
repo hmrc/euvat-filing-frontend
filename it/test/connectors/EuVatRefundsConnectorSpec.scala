@@ -1435,4 +1435,32 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       thrown shouldBe failure
     }
   }
+  "EuVatRefundsConnector.deleteUpload" should {
+
+    "call the correct URL and succeed when the upload is deleted" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(204, "")))
+
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+
+      verify(mockHttp).delete(url"$baseUrl/133/delete-upload/ref-123")
+    }
+
+    "succeed when the upload is already gone" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(404, "")))
+
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+    }
+
+    "fail when the backend returns an error" in {
+      reset(mockHttp, mockRequestBuilder)
+      when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(500, "")))
+
+      connector.deleteUpload(133L, "ref-123").failed.futureValue shouldBe an[UpstreamErrorResponse]
+    }
+  }
 }

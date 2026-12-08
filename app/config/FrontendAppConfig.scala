@@ -56,6 +56,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
 
   val countriesInEU: Map[String, String] = configuration.get[Map[String, String]]("eu.member-states")
   val countriesInEUWelsh: Map[String, String] = configuration.get[Map[String, String]]("eu.member-states-cy")
+
   val supplierCountries: Map[String, String] = configuration.get[Map[String, String]]("supplier-countryCode")
 
   val refundAllowlistCreate: Set[String] = configuration.get[Seq[String]]("allowlist.refund.create.vrns").toSet

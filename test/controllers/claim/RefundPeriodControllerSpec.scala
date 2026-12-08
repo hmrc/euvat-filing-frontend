@@ -655,6 +655,38 @@ class RefundPeriodControllerSpec extends SpecBase with MockitoSugar {
         }
       }
 
+      "must show before-earliest error month in Welsh when the page is in Welsh" in {
+        val nonExemptTrader = TraderKnownFactsResponse(12345, tradeClass = Some(baCode1))
+        when(mockEuVatRefundsService.retrieveTraderKnownFacts()(any())).thenReturn(Future.successful(nonExemptTrader))
+
+        val userAnswersWithTrader = emptyUserAnswers.set(TraderKnownFactsQuery, nonExemptTrader).success.value
+
+        val application = applicationBuilder(userAnswers = Some(userAnswersWithTrader))
+          .configure(
+            "refund.create.vrns" -> Seq.empty,
+            "refund.start.earliest.month" -> 1,
+            "refund.start.earliest.year" -> 2021
+          )
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST, routes.RefundPeriodController.onSubmit(NormalMode).url)
+            .withHeaders("Accept-Language" -> "cy")
+            .withFormUrlEncodedBody(
+              "start.month" -> "12",
+              "start.year" -> "2020",
+              "end.month" -> "02",
+              "end.year" -> "2021"
+            )
+
+          val result = route(application, request).value
+
+          status(result) mustEqual BAD_REQUEST
+          contentAsString(result) must include("Ionawr 2021")
+          contentAsString(result) must not include "January 2021"
+        }
+      }
+
       "must show before-earliest error on end field when non-exempt VRN and end before earliest" in {
         val nonExemptTrader = TraderKnownFactsResponse(54321, tradeClass = Some(baCode1))
         when(mockEuVatRefundsService.retrieveTraderKnownFacts()(any())).thenReturn(Future.successful(nonExemptTrader))
