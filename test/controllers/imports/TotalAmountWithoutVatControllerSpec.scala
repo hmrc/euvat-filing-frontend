@@ -28,6 +28,7 @@ import pages.imports.{ImportTotalVatClaimPage, TotalAmountWithoutVatPage, TotalV
 import pages.purchase.RefundingCurrencyPage
 import play.api.Application
 import play.api.data.Form
+import play.api.i18n.MessagesApi
 import play.api.inject.bind
 import play.api.mvc.Request
 import play.api.test.FakeRequest
@@ -109,6 +110,28 @@ class TotalAmountWithoutVatControllerSpec extends SpecBase with MockitoSugar {
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(
           expectedView(application, request, form, currencySymbol = "лв", currencyName = "Bulgarian Lev (лв)")
         )
+      }
+    }
+
+    "must show the Welsh currency name when the page is in Welsh" in {
+      val userAnswers = UserAnswers(userAnswersId)
+        .set(RefundingCountryPage, "BG")
+        .success
+        .value
+        .set(RefundingCurrencyPage, "BGN")
+        .success
+        .value
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, totalAmountWithoutVatRoute)
+          .withHeaders("Accept-language" -> "cy")
+        val result = route(application, request).value
+        val messagesApi = application.injector.instanceOf[MessagesApi]
+        val welshName = messagesApi.preferred(request)("refundingCurrency.bulgarianLev", "лв")
+
+        status(result) mustEqual OK
+        contentAsString(result) must include(welshName.toLowerCase)
       }
     }
 
