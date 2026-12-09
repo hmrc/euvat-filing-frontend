@@ -766,7 +766,7 @@ supportingDocuments.uploadedFiles.table.fileName = File name
 supportingDocuments.uploadedFiles.table.description = Description
 supportingDocuments.uploadedFiles.table.fileSize = File size
 supportingDocuments.uploadedFiles.table.action = Action
-supportingDocuments.uploadedFiles.error.maxFiles = Total number of uploaded files must be less than 30
+supportingDocuments.uploadedFiles.error.maxFiles = You cannot upload any more files because you’ve reached the 30 file limit.
 
 supportingDocuments.yourFile.description.label = Additional information (optional)
 supportingDocuments.yourFile.description.hint = You can give the details in your preferred language

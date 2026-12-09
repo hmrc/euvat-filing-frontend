@@ -75,7 +75,9 @@ class ConfigSpec extends SpecBase {
         "refund.start.latest.month"                        -> 1,
         "refund.start.latest.year"                         -> 1,
         "upscan.status.refreshIntervalSeconds"             -> 2,
-        "upscan.status.maxPollSeconds"                     -> 60
+        "upscan.status.maxPollSeconds"                     -> 60,
+        "supportingDocuments.maxFiles"                     -> 30,
+        "supportingDocuments.maxTotalFileSize"             -> 5242880L
       )
 
       val config = Configuration(base.toSeq*)

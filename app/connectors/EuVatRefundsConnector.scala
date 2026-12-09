@@ -213,9 +213,9 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .withBody(Json.toJson(request))
       .execute[ReferenceInfoCountResponse]
 
-  def createUploadTracking(applicationId: Long)(implicit hc: HeaderCarrier): Future[CreateUploadTrackingResponse] =
+  def createUploadTracking(applicationId: Long, maximumFileSize: Long)(implicit hc: HeaderCarrier): Future[CreateUploadTrackingResponse] =
     http
-      .post(url"$euVatRefundsBaseUrl/$applicationId/create-upload-tracking")
+      .post(url"$euVatRefundsBaseUrl/$applicationId/create-upload-tracking?maximumFileSize=$maximumFileSize")
       .execute[CreateUploadTrackingResponse]
 
   def getFullAttachmentDetails(applicationId: Long, attachmentNumber: Int)(implicit hc: HeaderCarrier): Future[GetFullAttachmentDetailsResponse] =
