@@ -107,7 +107,7 @@ class TotalAmountWithoutVatControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual OK
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(
-          expectedView(application, request, form, currencySymbol = "лв", currencyName = "Bulgarian Lev")
+          expectedView(application, request, form, currencySymbol = "лв", currencyName = "Bulgarian Lev (лв)")
         )
       }
     }

@@ -261,6 +261,27 @@ class ImportSupplierAddressControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "must show the Welsh supplier country names when the form has errors and the page is in Welsh" in {
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val request = FakeRequest(POST, submitRoute)
+          .withFormUrlEncodedBody(
+          "addressLine1" -> "1 High Street",
+          "country" -> ""
+        )
+          .withHeaders("Accept-language" -> "cy")
+
+        val result = route(application, request).value
+        val config = application.injector.instanceOf[FrontendAppConfig]
+
+        status(result) mustEqual BAD_REQUEST
+        val body = contentAsString(result)
+        body must include(config.supplierCountriesWelsh("AF"))
+        body must not include config.supplierCountries("AF")
+      }
+    }
+
     "must return Bad Request when country is not in the supplier country list" in {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 

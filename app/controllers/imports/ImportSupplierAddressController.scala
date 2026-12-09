@@ -48,6 +48,10 @@ class ImportSupplierAddressController @Inject() (
 
   private val form = formProvider()
 
+  private def welshOrEnglishSupplierCountries(using request: RequestHeader): Map[String, String] =
+    if (messagesApi.preferred(request).lang.code == "cy") config.supplierCountriesWelsh
+    else config.supplierCountries
+
   def onPageLoad(mode: Mode): Action[AnyContent] =
     (identify andThen getData andThen requireData) { implicit request =>
       val preparedForm =
@@ -59,7 +63,7 @@ class ImportSupplierAddressController @Inject() (
       Ok(
         view(
           preparedForm,
-          config.supplierCountries,
+          welshOrEnglishSupplierCountries,
           mode
         )
       )
@@ -106,7 +110,7 @@ class ImportSupplierAddressController @Inject() (
               BadRequest(
                 view(
                   adjustedForm,
-                  config.supplierCountries,
+                  welshOrEnglishSupplierCountries,
                   mode
                 )
               )
