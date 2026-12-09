@@ -155,15 +155,12 @@ class UploadFileControllerSpec extends SpecBase {
       }
     }
 
-    "must return to the uploaded files page without starting an upload when there is no space left" in {
+    "must still open the upload page with a 1 byte limit when there is no space left" in {
       val application = buildApplication(None, sizesInKb = Seq(5120), totalAttachments = 1)
 
       running(application) {
-        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.UploadedFilesController.onPageLoad().url
-        verify(mockEuVatRefundsService, never()).createUploadTracking(any[Long](), any[Long]())(any())
+        status(route(application, FakeRequest(GET, onPageLoadUrl)).value) mustEqual OK
+        verify(mockEuVatRefundsService).createUploadTracking(mockitoEq(applicationId), mockitoEq(1L))(any())
       }
     }
 

@@ -76,8 +76,8 @@ class UploadFileController @Inject() (
                          )
           remaining = remainingSpace(attachments.attachments)
           result <-
-            if (attachments.totalAttachments >= appConfig.supportingDocumentsMaxFiles || remaining <= 0) {
-              logger.info(s"Application $applicationId has no room for another file, returning to the uploaded files page")
+            if (attachments.totalAttachments >= appConfig.supportingDocumentsMaxFiles) {
+              logger.info(s"Application $applicationId already has the maximum number of files, returning to the uploaded files page")
               Future.successful(Redirect(routes.UploadedFilesController.onPageLoad()))
             } else {
               prepareUpload(applicationId, remaining, request.userAnswers).map { case (uploadUrl, fields) =>
@@ -93,7 +93,7 @@ class UploadFileController @Inject() (
   }
 
   private def remainingSpace(attachments: Seq[Attachment]): Long =
-    appConfig.supportingDocumentsMaxTotalFileSize - attachments.flatMap(_.fileSize).map(_.toLong * 1024).sum
+    (appConfig.supportingDocumentsMaxTotalFileSize - attachments.flatMap(_.fileSize).map(_.toLong * 1024).sum).max(1L)
 
   private def prepareUpload(applicationId: Long, remaining: Long, userAnswers: UserAnswers)(implicit
     hc: HeaderCarrier
