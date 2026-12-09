@@ -244,171 +244,35 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
     }
   }
 
-  "YourFileController.uploadStatus" - {
-
-    "return isFinal false while the upload is awaiting completion" in {
-      when(mockConnector.getUploadStatus(mockitoEq(uploadId))(any[HeaderCarrier]))
-        .thenReturn(Future.successful(UploadStatusResponse(fileStatus = FileStatus.AwaitingUpload)))
-
-      val app = application()
-
-      running(app) {
-        val result = route(app, FakeRequest(GET, routes.YourFileController.uploadStatus(uploadId).url)).value
-
-        status(result) mustBe OK
-        contentAsJson(result) mustBe Json.obj("fileStatus" -> "AWAITING_UPLOAD", "isFinal" -> false)
-      }
-    }
-
-    "return isFinal true and the filename when the upload is Ready" in {
-      when(
-        mockConnector.getUploadStatus(
-          mockitoEq(uploadId)
-        )(
-          any[HeaderCarrier]
-        )
-      ).thenReturn(
-        Future.successful(
-          UploadStatusResponse(
-            fileStatus   = FileStatus.Ready,
-            fileName     = Some(fileName),
-            fileMimeType = Some("image/jpeg"),
-            fileSize     = Some(1024L)
-          )
-        )
-      )
-
-      val app =
-        application()
-
-      running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .uploadStatus(uploadId)
-                .url
-            )
-          ).value
-
-        status(result) mustBe OK
-
-        contentAsJson(result) mustBe
-          Json.obj(
-            "fileStatus" -> "READY",
-            "fileName"   -> fileName,
-            "isFinal"    -> true
-          )
-      }
-    }
-
-    "return the upload error redirect when the upload has Failed" in {
-      when(
-        mockConnector.getUploadStatus(
-          mockitoEq(uploadId)
-        )(
-          any[HeaderCarrier]
-        )
-      ).thenReturn(
-        Future.successful(
-          UploadStatusResponse(
-            fileStatus = FileStatus.Failed
-          )
-        )
-      )
-
-      val app =
-        application()
-
-      running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .uploadStatus(uploadId)
-                .url
-            )
-          ).value
-
-        status(result) mustBe OK
-
-        contentAsJson(result) mustBe
-          Json.obj(
-            "isFinal" -> true,
-            "redirectUrl" ->
-              (
-                routes.UploadFileController
-                  .onPageLoad()
-                  .url +
-                  "?errorCode=UploadFailed"
-              )
-          )
-      }
-    }
-
-    "propagate a connector failure" in {
-      val exception =
-        new RuntimeException(
-          "Status lookup failed"
-        )
-
-      when(
-        mockConnector.getUploadStatus(
-          mockitoEq(uploadId)
-        )(
-          any[HeaderCarrier]
-        )
-      ).thenReturn(
-        Future.failed(exception)
-      )
-
-      val app =
-        application()
-
-      running(app) {
-        val result =
-          route(
-            app,
-            FakeRequest(
-              GET,
-              routes.YourFileController
-                .uploadStatus(uploadId)
-                .url
-            )
-          ).value
-
-        result.failed.futureValue mustBe exception
-      }
-    }
-  }
-
   "YourFileController.onSubmit" - {
-
     "add the attachment using the stored sequence number, save the new one, clear YourFilePage and navigate" in {
       val storedSequenceNumber = 5
-      val newSequenceNumber    = 6
-      val description          = Some("A receipt for travel")
-      val answers              = readyAnswers.set(UpdateSequenceNumberQuery, storedSequenceNumber).success.value
+      val newSequenceNumber = 6
+      val description = Some("A receipt for travel")
+      val answers = readyAnswers.set(UpdateSequenceNumberQuery, storedSequenceNumber).success.value
 
       when(
-        mockEuVatRefundsService.addUploadedAttachment(mockitoEq(applicationId), mockitoEq(uploadId), mockitoEq(description), mockitoEq(storedSequenceNumber))(any[HeaderCarrier])
+        mockEuVatRefundsService.addUploadedAttachment(mockitoEq(applicationId),
+                                                      mockitoEq(uploadId),
+                                                      mockitoEq(description),
+                                                      mockitoEq(storedSequenceNumber)
+                                                     )(any[HeaderCarrier])
       ).thenReturn(Future.successful(AddAttachmentResponse(attachmentNumber = 4, updateSequenceNumber = newSequenceNumber)))
 
       val app = application(answers)
 
       running(app) {
-        val request = FakeRequest(POST, routes.YourFileController.onSubmit().url).withFormUrlEncodedBody(descriptionFieldName -> "A receipt for travel")
-        val result  = route(app, request).value
+        val request =
+          FakeRequest(POST, routes.YourFileController.onSubmit().url).withFormUrlEncodedBody(descriptionFieldName -> "A receipt for travel")
+        val result = route(app, request).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe routes.UploadedFilesController.onPageLoad().url
 
         verify(mockEuVatRefundsService)
-          .addUploadedAttachment(mockitoEq(applicationId), mockitoEq(uploadId), mockitoEq(description), mockitoEq(storedSequenceNumber))(any[HeaderCarrier])
+          .addUploadedAttachment(mockitoEq(applicationId), mockitoEq(uploadId), mockitoEq(description), mockitoEq(storedSequenceNumber))(
+            any[HeaderCarrier]
+          )
 
         val answersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSessionRepository).set(answersCaptor.capture())

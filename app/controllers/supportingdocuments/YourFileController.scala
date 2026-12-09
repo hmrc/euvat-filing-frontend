@@ -25,7 +25,6 @@ import navigation.SupportingDocumentsNavigator
 import pages.supportingdocuments.YourFilePage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.libs.json.Json
 import play.api.mvc.*
 import queries.{ClaimApplicationResponseQuery, UpdateSequenceNumberQuery}
 import repositories.SessionRepository
@@ -70,20 +69,6 @@ class YourFileController @Inject() (
           logger.warn("Upscan reference was not available when loading the Your File page")
           Future.successful(Redirect(routes.UploadFileController.onPageLoad()))
       }
-    }
-
-  def uploadStatus(uploadId: String): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async { implicit request =>
-
-      euVatRefundsConnector
-        .getUploadStatus(uploadId)
-        .map { response =>
-          response.fileStatus match {
-            case FileStatus.AwaitingUpload => Ok(Json.obj("fileStatus" -> response.fileStatus, "isFinal" -> false))
-            case FileStatus.Ready          => Ok(Json.obj("fileStatus" -> response.fileStatus, "fileName" -> response.fileName, "isFinal" -> true))
-            case FileStatus.Failed         => Ok(Json.obj("isFinal" -> true, "redirectUrl" -> uploadFailedUrl(response.failureDetails)))
-          }
-        }
     }
 
   def onRemove(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
@@ -187,8 +172,8 @@ class YourFileController @Inject() (
 
   private def uploadFailureDetails(failureDetails: Option[FailureDetails]): String =
     failureDetails match {
-      case Some(FailureDetails(FailureReason.Quarantine, _)) => "Quarantined"
-      case Some(FailureDetails(FailureReason.Rejected, _))   => "UploadFailed"
+      case Some(FailureDetails(FailureReason.Quarantine, _)) => "Quarantine"
+      case Some(FailureDetails(FailureReason.Rejected, _))   => "Rejected"
       case Some(FailureDetails(FailureReason.Unknown, _))    => "UploadFailed"
       case None                                              => "UploadFailed"
     }
