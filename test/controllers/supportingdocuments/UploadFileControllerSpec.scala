@@ -162,9 +162,13 @@ class UploadFileControllerSpec extends SpecBase {
         val content = contentAsString(result)
 
         status(result) mustEqual OK
-        content must include(s"""<title>${messages(application)("supportingDocuments.uploadFile.title")}""")
-        content must include("""id="file"""")
-        content must include("""aria-describedby="file-hint"""")
+        content must include(
+          s"""<title>${messages(application)("error.title.prefix")} ${messages(application)("supportingDocuments.uploadFile.title")}"""
+        )
+        content must include(messages(application)("supportingDocuments.uploadFile.error.size"))
+        content must include("""id="file-error"""")
+        content must include("""aria-describedby="file-error file-hint"""")
+        content must include("""href="#file"""")
       }
     }
 

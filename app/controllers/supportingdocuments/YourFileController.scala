@@ -39,19 +39,19 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class YourFileController @Inject() (
-                                     override val messagesApi: MessagesApi,
-                                     identify: IdentifierAction,
-                                     getData: DataRetrievalAction,
-                                     requireData: DataRequiredAction,
-                                     navigator: SupportingDocumentsNavigator,
-                                     sessionRepository: SessionRepository,
-                                     euVatRefundsConnector: EuVatRefundsConnector,
-                                     euVatRefundsService: EuVatRefundsService,
-                                     formProvider: YourFileFormProvider,
-                                     val controllerComponents: MessagesControllerComponents,
-                                     view: YourFileView
-                                   )(implicit ec: ExecutionContext)
-  extends FrontendBaseController
+  override val messagesApi: MessagesApi,
+  identify: IdentifierAction,
+  getData: DataRetrievalAction,
+  requireData: DataRequiredAction,
+  navigator: SupportingDocumentsNavigator,
+  sessionRepository: SessionRepository,
+  euVatRefundsConnector: EuVatRefundsConnector,
+  euVatRefundsService: EuVatRefundsService,
+  formProvider: YourFileFormProvider,
+  val controllerComponents: MessagesControllerComponents,
+  view: YourFileView
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
     with I18nSupport
     with Logging {
 
