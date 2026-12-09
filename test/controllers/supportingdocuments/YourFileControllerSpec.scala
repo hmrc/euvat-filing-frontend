@@ -32,7 +32,7 @@ import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import queries.ClaimApplicationResponseQuery
+import queries.{ClaimApplicationResponseQuery, UpdateSequenceNumberQuery}
 import repositories.SessionRepository
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
 
@@ -388,94 +388,34 @@ class YourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
   "YourFileController.onSubmit" - {
 
-    "add the attachment, update the sequence number, clear YourFilePage and navigate" in {
-      val newSequenceNumber =
-        2
+    "add the attachment using the stored sequence number, save the new one, clear YourFilePage and navigate" in {
+      val storedSequenceNumber = 5
+      val newSequenceNumber    = 6
+      val description          = Some("A receipt for travel")
+      val answers              = readyAnswers.set(UpdateSequenceNumberQuery, storedSequenceNumber).success.value
 
       when(
-        mockEuVatRefundsService
-          .addUploadedAttachment(
-            mockitoEq(applicationId),
-            mockitoEq(uploadId),
-            mockitoEq(
-              Some("A receipt for travel")
-            ),
-            mockitoEq(
-              applicationResponse.updateSeqNumber
-            )
-          )(
-            any[HeaderCarrier]
-          )
-      ).thenReturn(
-        Future.successful(
-          AddAttachmentResponse(
-            attachmentNumber     = 4,
-            updateSequenceNumber = newSequenceNumber
-          )
-        )
-      )
+        mockEuVatRefundsService.addUploadedAttachment(mockitoEq(applicationId), mockitoEq(uploadId), mockitoEq(description), mockitoEq(storedSequenceNumber))(any[HeaderCarrier])
+      ).thenReturn(Future.successful(AddAttachmentResponse(attachmentNumber = 4, updateSequenceNumber = newSequenceNumber)))
 
-      val app =
-        application()
+      val app = application(answers)
 
       running(app) {
-        val request =
-          FakeRequest(
-            POST,
-            routes.YourFileController
-              .onSubmit()
-              .url
-          ).withFormUrlEncodedBody(
-            descriptionFieldName ->
-              "A receipt for travel"
-          )
-
-        val result =
-          route(app, request).value
+        val request = FakeRequest(POST, routes.YourFileController.onSubmit().url).withFormUrlEncodedBody(descriptionFieldName -> "A receipt for travel")
+        val result  = route(app, request).value
 
         status(result) mustBe SEE_OTHER
-
-        redirectLocation(result).value mustBe
-          routes.UploadedFilesController
-            .onPageLoad()
-            .url
+        redirectLocation(result).value mustBe routes.UploadedFilesController.onPageLoad().url
 
         verify(mockEuVatRefundsService)
-          .addUploadedAttachment(
-            mockitoEq(applicationId),
-            mockitoEq(uploadId),
-            mockitoEq(
-              Some("A receipt for travel")
-            ),
-            mockitoEq(
-              applicationResponse.updateSeqNumber
-            )
-          )(
-            any[HeaderCarrier]
-          )
+          .addUploadedAttachment(mockitoEq(applicationId), mockitoEq(uploadId), mockitoEq(description), mockitoEq(storedSequenceNumber))(any[HeaderCarrier])
 
-        val answersCaptor =
-          ArgumentCaptor.forClass(
-            classOf[UserAnswers]
-          )
+        val answersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(answersCaptor.capture())
 
-        verify(mockSessionRepository)
-          .set(answersCaptor.capture())
-
-        val savedAnswers =
-          answersCaptor.getValue
-
-        savedAnswers
-          .get(ClaimApplicationResponseQuery)
-          .value
-          .updateSeqNumber mustBe
-          newSequenceNumber
-
-        savedAnswers
-          .get(YourFilePage) mustBe None
-
-        verify(mockNavigator)
-          .navigateFromYourFilePage()
+        answersCaptor.getValue.get(UpdateSequenceNumberQuery).value mustBe newSequenceNumber
+        answersCaptor.getValue.get(YourFilePage) mustBe None
+        verify(mockNavigator).navigateFromYourFilePage()
       }
     }
 

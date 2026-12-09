@@ -182,15 +182,13 @@ class CheckYourClaimDetailsController @Inject() (
     val contactDetails = userAnswers.get(ContactDetailsPage).getOrElse(throw new RuntimeException("Contact details missing"))
 
     UpdateApplicationDetailsRequest(
-      applicationId         = claimResponse.applicationId,
-      applicationLanguage   = languageCode,
-      refundingCountry      = countryCode,
-      periodStartDate       = refundPeriod.startDate,
-      periodEndDate         = refundPeriod.endDate,
-      applicantEmailAddress = contactDetails.email,
-      applicantPhoneNumber  = contactDetails.telephone,
-      // TODO: bank/representative/encryption fields not captured yet (bank details sub-journey not built).
-      // Must be mapped from the cache once available, otherwise this update will wipe them in cande proxy.
+      applicationId              = claimResponse.applicationId,
+      applicationLanguage        = languageCode,
+      refundingCountry           = countryCode,
+      periodStartDate            = refundPeriod.startDate,
+      periodEndDate              = refundPeriod.endDate,
+      applicantEmailAddress      = contactDetails.email,
+      applicantPhoneNumber       = contactDetails.telephone,
       representativeCountry      = None,
       representativeEmailAddress = None,
       representativePhoneNumber  = None,

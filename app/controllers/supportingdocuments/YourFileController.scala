@@ -16,11 +16,10 @@
 
 package controllers.supportingdocuments
 
-import config.FrontendAppConfig
 import connectors.EuVatRefundsConnector
 import controllers.actions.*
 import forms.supportingdocuments.YourFileFormProvider
-import models.responses.{ApplicationResponse, UploadSummary}
+import models.responses.UploadSummary
 import models.{FailureDetails, FailureReason, FileStatus, UserAnswers, YourFile}
 import navigation.SupportingDocumentsNavigator
 import pages.supportingdocuments.YourFilePage
@@ -28,7 +27,7 @@ import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.libs.json.Json
 import play.api.mvc.*
-import queries.ClaimApplicationResponseQuery
+import queries.{ClaimApplicationResponseQuery, UpdateSequenceNumberQuery}
 import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.http.HeaderCarrier
@@ -40,19 +39,19 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class YourFileController @Inject() (
-  override val messagesApi: MessagesApi,
-  identify: IdentifierAction,
-  getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
-  navigator: SupportingDocumentsNavigator,
-  sessionRepository: SessionRepository,
-  euVatRefundsConnector: EuVatRefundsConnector,
-  euVatRefundsService: EuVatRefundsService,
-  formProvider: YourFileFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: YourFileView
-)(implicit ec: ExecutionContext)
-    extends FrontendBaseController
+                                     override val messagesApi: MessagesApi,
+                                     identify: IdentifierAction,
+                                     getData: DataRetrievalAction,
+                                     requireData: DataRequiredAction,
+                                     navigator: SupportingDocumentsNavigator,
+                                     sessionRepository: SessionRepository,
+                                     euVatRefundsConnector: EuVatRefundsConnector,
+                                     euVatRefundsService: EuVatRefundsService,
+                                     formProvider: YourFileFormProvider,
+                                     val controllerComponents: MessagesControllerComponents,
+                                     view: YourFileView
+                                   )(implicit ec: ExecutionContext)
+  extends FrontendBaseController
     with I18nSupport
     with Logging {
 
@@ -121,38 +120,31 @@ class YourFileController @Inject() (
         Future.successful(Redirect(routes.YourFileController.onPageLoad()))
 
       case (Some(yourFile), Some(application)) =>
+        val updateSequenceNumber = request.userAnswers.get(UpdateSequenceNumberQuery).getOrElse(application.updateSeqNumber)
+
         formProvider()
           .bindFromRequest()
           .fold(
             formWithErrors => Future.successful(BadRequest(view(yourFile = yourFile, form = formWithErrors))),
             description =>
               euVatRefundsService
-                .addUploadedAttachment(applicationId        = application.applicationId,
-                                       uploadId             = yourFile.uploadId,
-                                       fileDescription      = description,
-                                       updateSequenceNumber = application.updateSeqNumber
-                                      )
-                .flatMap { response =>
-                  saveAttachmentResultAndNavigate(updatedSequenceNumber = response.updateSequenceNumber,
-                                                  application           = application,
-                                                  userAnswers           = request.userAnswers
-                                                 )
-                }
+                .addUploadedAttachment(
+                  applicationId        = application.applicationId,
+                  uploadId             = yourFile.uploadId,
+                  fileDescription      = description,
+                  updateSequenceNumber = updateSequenceNumber
+                )
+                .flatMap(response => saveAttachmentResultAndNavigate(response.updateSequenceNumber, request.userAnswers))
           )
     }
   }
 
-  private def saveAttachmentResultAndNavigate(updatedSequenceNumber: Int,
-                                              application: ApplicationResponse,
-                                              userAnswers: UserAnswers
-                                             ): Future[Result] = {
-    val updatedApplication = application.copy(updateSeqNumber = updatedSequenceNumber)
+  private def saveAttachmentResultAndNavigate(updatedSequenceNumber: Int, userAnswers: UserAnswers): Future[Result] =
     for {
-      answersWithUpdatedApplication <- Future.fromTry(userAnswers.set(ClaimApplicationResponseQuery, updatedApplication))
-      updatedAnswers                <- Future.fromTry(answersWithUpdatedApplication.remove(YourFilePage))
-      _                             <- sessionRepository.set(updatedAnswers)
+      answersWithSequenceNumber <- Future.fromTry(userAnswers.set(UpdateSequenceNumberQuery, updatedSequenceNumber))
+      updatedAnswers            <- Future.fromTry(answersWithSequenceNumber.remove(YourFilePage))
+      _                         <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.navigateFromYourFilePage())
-  }
 
   private def loadUpload(applicationId: Long, reference: String, userAnswers: UserAnswers)(implicit request: RequestHeader): Future[Result] =
     euVatRefundsConnector
@@ -174,12 +166,13 @@ class YourFileController @Inject() (
 
       case FileStatus.AwaitingUpload | FileStatus.Ready =>
         val existingDescription = userAnswers.get(YourFilePage).filter(_.uploadId == upload.uploadId).flatMap(_.description)
-        val yourFile = YourFile(uploadId    = upload.uploadId,
-                                reference   = upload.reference,
-                                filename    = upload.fileName,
-                                fileStatus  = upload.fileStatus,
-                                description = existingDescription
-                               )
+        val yourFile = YourFile(
+          uploadId    = upload.uploadId,
+          reference   = upload.reference,
+          filename    = upload.fileName,
+          fileStatus  = upload.fileStatus,
+          description = existingDescription
+        )
         saveAndRender(yourFile = yourFile, userAnswers = userAnswers)
     }
 
@@ -187,9 +180,7 @@ class YourFileController @Inject() (
     for {
       updatedAnswers <- Future.fromTry(userAnswers.set(YourFilePage, yourFile))
       _              <- sessionRepository.set(updatedAnswers)
-    } yield {
-      Ok(view(yourFile = yourFile, form = formProvider().fill(yourFile.description)))
-    }
+    } yield Ok(view(yourFile = yourFile, form = formProvider().fill(yourFile.description)))
 
   private def clearUpload(userAnswers: UserAnswers): Future[Unit] =
     Future.fromTry(userAnswers.remove(YourFilePage)).flatMap(sessionRepository.set).map(_ => ())
