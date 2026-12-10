@@ -284,7 +284,7 @@ class DateMappingsSpec extends AnyFreeSpec with Matchers with ScalaCheckProperty
 
       val result = form.bind(data)
 
-      result.errors must contain only FormError("value", "error.required.two", List(messages("date.error.day"), messages("date.error.month")))
+      result.errors must contain only FormError("value", "error.required.two.dayMonth", List(messages("date.error.day"), messages("date.error.month")))
     }
   }
 
@@ -306,7 +306,7 @@ class DateMappingsSpec extends AnyFreeSpec with Matchers with ScalaCheckProperty
 
       val result = form.bind(data)
 
-      result.errors must contain only FormError("value", "error.required.two", List(messages("date.error.day"), messages("date.error.year")))
+      result.errors must contain only FormError("value", "error.required.two.dayYear", List(messages("date.error.day"), messages("date.error.year")))
     }
   }
 
@@ -328,7 +328,7 @@ class DateMappingsSpec extends AnyFreeSpec with Matchers with ScalaCheckProperty
 
       val result = form.bind(data)
 
-      result.errors must contain only FormError("value", "error.required.two", List(messages("date.error.month"), messages("date.error.year")))
+      result.errors must contain only FormError("value", "error.required.two.monthYear", List(messages("date.error.month"), messages("date.error.year")))
     }
   }
 

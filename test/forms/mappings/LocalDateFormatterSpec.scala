@@ -61,15 +61,13 @@ class LocalDateFormatterSpec extends AnyFreeSpec with Matchers {
     }
 
     "flags day and month for large numeric garbage input" in {
-      val rendered = messages("invoiceDate.error.invalid.two", messages("date.error.day"), messages("date.error.month"))
       val result = formatter.bind("value", Map("value.day" -> "123", "value.month" -> "123", "value.year" -> "1234"))
-      result mustBe Left(List(FormError("value", rendered, List(messages("date.error.day"), messages("date.error.month")))))
+      result mustBe Left(List(FormError("value", "invoiceDate.error.invalid.two.dayMonth", List(messages("date.error.day"), messages("date.error.month")))))
     }
 
     "flags day and month for textual invalid day and month" in {
-      val rendered = messages("invoiceDate.error.invalid.two", messages("date.error.day"), messages("date.error.month"))
       val result = formatter.bind("value", Map("value.day" -> "abc", "value.month" -> "def", "value.year" -> "2025"))
-      result mustBe Left(List(FormError("value", rendered, List(messages("date.error.day"), messages("date.error.month")))))
+      result mustBe Left(List(FormError("value", "invoiceDate.error.invalid.two.dayMonth", List(messages("date.error.day"), messages("date.error.month")))))
     }
 
     "marks year invalid when it contains non-numeric characters even if digits would allow 29 Feb" in {
@@ -78,9 +76,8 @@ class LocalDateFormatterSpec extends AnyFreeSpec with Matchers {
     }
 
     "marks day and year invalid when inferred year is non-leap" in {
-      val rendered = messages("invoiceDate.error.invalid.two", messages("date.error.day"), messages("date.error.year"))
       val result = formatter.bind("value", Map("value.day" -> "29", "value.month" -> "02", "value.year" -> "2025abc"))
-      result mustBe Left(List(FormError("value", rendered, List(messages("date.error.day"), messages("date.error.year")))))
+      result mustBe Left(List(FormError("value", "invoiceDate.error.invalid.two.dayYear", List(messages("date.error.day"), messages("date.error.year")))))
     }
 
     "rejects messy non-4-digit year input like '231 123 123' as invalid year" in {
