@@ -28,5 +28,4 @@ final case class YourFile(
 
 object YourFile:
 
-  implicit val format: OFormat[YourFile] =
-    Json.format[YourFile]
+  implicit val format: OFormat[YourFile] = Json.format[YourFile]
