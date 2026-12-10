@@ -404,8 +404,11 @@ invoiceDate.change.hidden = Change invoice date
 
 suppliersName.title = Beth yw enw’r cyflenwr?
 suppliersName.heading = Beth yw enw’r cyflenwr?
+suppliersName.hint = Find the supplier’s name on the invoice or receipt
 suppliersName.error.required = Nodwch enw’r cyflenwr
 suppliersName.error.length = Mae’n rhaid i enw’r cyflenwr fod yn 35 o gymeriadau neu lai
+suppliersName.checkYourAnswersLabel = Name
+suppliersName.change.hidden = Change supplier name
 suppliersName.import.hint = Dewch o hyd i enw’r cyflenwr ar y ddogfen fewnforio
 
 supplierAddress.title = Beth yw cyfeiriad y cyflenwr?
