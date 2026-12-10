@@ -133,7 +133,7 @@ class AccountHolderControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, accountHolderRoute)
-            .withFormUrlEncodedBody(("value", AccountHolder.ThirdParty.toString))
+            .withFormUrlEncodedBody(("value", AccountHolder.Representative.toString))
 
         val result = route(application, request).value
 
