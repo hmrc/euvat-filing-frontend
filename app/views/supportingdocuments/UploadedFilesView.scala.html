@@ -28,7 +28,7 @@
     govukButton: GovukButton
 )
 
-@(attachments: List[Attachment], totalAttachments: Int, paginationViewModel: PaginationViewModel, currentPage: Int, totalPages: Int, firstRecord: Int)(implicit request: Request[_], messages: Messages)
+@(attachments: List[Attachment], totalAttachments: Int, paginationViewModel: PaginationViewModel, currentPage: Int, totalPages: Int, firstRecord: Int, maxFilesReached: Boolean)(implicit request: Request[_], messages: Messages)
 
 @fileNameLink(attachment: Attachment) = {
     <a class="govuk-link" href="@controllers.supportingdocuments.routes.UploadedFilesController.onDownload(attachment.attachmentNumber)">@attachment.fileName.getOrElse("")</a>
@@ -61,14 +61,18 @@
         }
     </p>
 
-    @govukButton(
-        ButtonViewModel(messages(
-            if (totalAttachments == 0) "supportingDocuments.uploadedFiles.uploadFile"
-            else "supportingDocuments.uploadedFiles.uploadAnother"
-        ))
-            .asSecondaryButton()
-            .asLink(controllers.supportingdocuments.routes.UploadFileController.onPageLoad().url)
-    )
+    @if(maxFilesReached) {
+        <p class="govuk-body" id="max-files-reached">@messages("supportingDocuments.uploadedFiles.error.maxFiles")</p>
+    } else {
+        @govukButton(
+            ButtonViewModel(messages(
+                if (totalAttachments == 0) "supportingDocuments.uploadedFiles.uploadFile"
+                else "supportingDocuments.uploadedFiles.uploadAnother"
+            ))
+                .asSecondaryButton()
+                .asLink(controllers.supportingdocuments.routes.UploadFileController.onPageLoad().url)
+            )
+    }
 
     @if(totalPages > 1) {
         <p class = "govuk-body">

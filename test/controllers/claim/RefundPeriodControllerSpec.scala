@@ -663,9 +663,9 @@ class RefundPeriodControllerSpec extends SpecBase with MockitoSugar {
 
         val application = applicationBuilder(userAnswers = Some(userAnswersWithTrader))
           .configure(
-            "refund.create.vrns" -> Seq.empty,
+            "refund.create.vrns"          -> Seq.empty,
             "refund.start.earliest.month" -> 1,
-            "refund.start.earliest.year" -> 2021
+            "refund.start.earliest.year"  -> 2021
           )
           .build()
 
@@ -674,9 +674,9 @@ class RefundPeriodControllerSpec extends SpecBase with MockitoSugar {
             .withHeaders("Accept-Language" -> "cy")
             .withFormUrlEncodedBody(
               "start.month" -> "12",
-              "start.year" -> "2020",
-              "end.month" -> "02",
-              "end.year" -> "2021"
+              "start.year"  -> "2020",
+              "end.month"   -> "02",
+              "end.year"    -> "2021"
             )
 
           val result = route(application, request).value

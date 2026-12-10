@@ -16,11 +16,13 @@
 
 package controllers.supportingdocuments
 
+import config.FrontendAppConfig
 import controllers.actions.*
 import forms.supportingdocuments.UploadFileFormProvider
 import forms.supportingdocuments.UploadFileFormProvider.fileErrorKey
-import models.{FileStatus, UserAnswers}
+import models.requests.GetAllAttachmentsRequest
 import models.responses.{UploadFileError, UploadSummaryResponse}
+import models.{Attachment, FileStatus, UserAnswers}
 import play.api.Logging
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -44,6 +46,7 @@ class UploadFileController @Inject() (
   formProvider: UploadFileFormProvider,
   euVatRefundsService: EuVatRefundsService,
   sessionRepository: SessionRepository,
+  appConfig: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
   view: UploadFileView
 )(implicit ec: ExecutionContext)
@@ -68,19 +71,41 @@ class UploadFileController @Inject() (
           .fold(form)(error => form.withError(fileErrorKey, error.messageKey))
 
         (for {
-          summary <- euVatRefundsService.getUploadSummary(applicationId)
-          _       <- storeSummary(request.userAnswers, summary)
-          (uploadUrl, fields) <- awaitingUpload(summary) match {
-                                   case Some(existingUpload) => Future.successful(existingUpload)
-                                   case None                 => startNewUpload(applicationId)
-                                 }
-        } yield Ok(view(preparedForm, uploadUrl, fields)).withHeaders("Cache-Control" -> "no-store"))
+          attachments <- euVatRefundsService.getAllAttachments(
+                           GetAllAttachmentsRequest(applicationId = applicationId, maxNumber = Some(appConfig.supportingDocumentsMaxFiles))
+                         )
+          remaining = remainingSpace(attachments.attachments)
+          result <-
+            if (attachments.totalAttachments >= appConfig.supportingDocumentsMaxFiles) {
+              logger.info(s"Application $applicationId already has the maximum number of files, returning to the uploaded files page")
+              Future.successful(Redirect(routes.UploadedFilesController.onPageLoad()))
+            } else {
+              prepareUpload(applicationId, remaining, request.userAnswers).map { case (uploadUrl, fields) =>
+                Ok(view(preparedForm, uploadUrl, fields)).withHeaders("Cache-Control" -> "no-store")
+              }
+            }
+        } yield result)
           .recover { case ex =>
             logger.error(s"Could not start a supporting document upload for application $applicationId", ex)
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
     }
   }
+
+  private def remainingSpace(attachments: Seq[Attachment]): Long =
+    (appConfig.supportingDocumentsMaxTotalFileSize - attachments.flatMap(_.fileSize).map(_.toLong * 1024).sum).max(1L)
+
+  private def prepareUpload(applicationId: Long, remaining: Long, userAnswers: UserAnswers)(implicit
+    hc: HeaderCarrier
+  ): Future[(String, Map[String, String])] =
+    for {
+      summary <- euVatRefundsService.getUploadSummary(applicationId)
+      _       <- storeSummary(userAnswers, summary)
+      upload  <- reusableUpload(summary, remaining).fold(startNewUpload(applicationId, remaining))(Future.successful)
+    } yield upload
+
+  private def reusableUpload(summary: Option[UploadSummaryResponse], remaining: Long): Option[(String, Map[String, String])] =
+    if (remaining == appConfig.supportingDocumentsMaxTotalFileSize) awaitingUpload(summary) else None
 
   private def awaitingUpload(summary: Option[UploadSummaryResponse]): Option[(String, Map[String, String])] =
     for {
@@ -91,9 +116,9 @@ class UploadFileController @Inject() (
       (upload.uploadUrl, fields)
     }
 
-  private def startNewUpload(applicationId: Long)(implicit hc: HeaderCarrier): Future[(String, Map[String, String])] =
+  private def startNewUpload(applicationId: Long, maximumFileSize: Long)(implicit hc: HeaderCarrier): Future[(String, Map[String, String])] =
     euVatRefundsService
-      .createUploadTracking(applicationId)
+      .createUploadTracking(applicationId, maximumFileSize)
       .map(uploadTracking => (uploadTracking.uploadUrl, uploadTracking.fields))
 
   private def storeSummary(userAnswers: UserAnswers, summary: Option[UploadSummaryResponse]): Future[Unit] = {

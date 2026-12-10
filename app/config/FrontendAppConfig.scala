@@ -75,4 +75,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val uploadStatusMaxPollSeconds: Int =
     configuration.get[Int]("upscan.status.maxPollSeconds")
 
+  val supportingDocumentsMaxFiles: Int = configuration.get[Int]("supportingDocuments.maxFiles")
+  val supportingDocumentsMaxTotalFileSize: Long = configuration.get[Long]("supportingDocuments.maxTotalFileSize")
+
 }
