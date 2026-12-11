@@ -65,7 +65,7 @@ class ImportSupplierAddressControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ImportSupplierAddressView]
         val formProvider = application.injector.instanceOf[ImportSupplierAddressFormProvider]
         val config = application.injector.instanceOf[FrontendAppConfig]
-        val form = formProvider()
+        val form = formProvider()(messages(application))
 
         status(result) mustEqual OK
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(
@@ -101,7 +101,7 @@ class ImportSupplierAddressControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ImportSupplierAddressView]
         val formProvider = application.injector.instanceOf[ImportSupplierAddressFormProvider]
         val config = application.injector.instanceOf[FrontendAppConfig]
-        val form = formProvider().fill(supplierAddress)
+        val form = formProvider()(messages(application)).fill(supplierAddress)
 
         status(result) mustEqual OK
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(

@@ -46,7 +46,7 @@ class ImportSupplierAddressController @Inject() (
     extends BaseController
     with I18nSupport {
 
-  private val form = formProvider()
+  private def form(using request: RequestHeader) = formProvider()
 
   private def welshOrEnglishSupplierCountries(using request: RequestHeader): Map[String, String] =
     if (messagesApi.preferred(request).lang.code == "cy") config.supplierCountriesWelsh

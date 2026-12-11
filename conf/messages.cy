@@ -476,7 +476,7 @@ totalVatPaid.change.hidden = Change VAT paid
 
 totalVatClaim.title = Cyfanswm y TAW a hawliwyd
 totalVatClaim.heading = Cyfanswm y TAW a hawliwyd
-totalVatClaim.p1 = Dyma swm y TAW y mae gennych hawl i’w hawlio’n ôl. Efallai ei fod yn llai na’r swm a dalwyd gennych
+totalVatClaim.p1 = Dyma swm y TAW y mae gennych hawl i’w hawlio’n ôl. Efallai ei fod yn llai na’r swm a dalwyd gennych.
 totalVatClaim.checkYourAnswersLabel = VAT claim
 totalVatClaim.h2 = Faint o TAW rydych yn ei hawlio?
 totalVatClaim.hint = Er enghraifft, {0}150 neu {0}120.45
