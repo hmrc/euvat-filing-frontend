@@ -32,3 +32,5 @@ POST        /purchases-imports/remove-item               controllers.RemoveItemC
 GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
+
+GET         /view/claim-summary                         controllers.viewclaim.ClaimSummaryController.onPageLoad
