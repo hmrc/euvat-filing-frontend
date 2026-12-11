@@ -34,6 +34,8 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import queries.PurchaseSubTypeArrivedFromCheckYourAnswersQuery
 import repositories.SessionRepository
+import play.api.i18n.Messages
+import play.api.test.Helpers.stubMessages
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
@@ -51,6 +53,7 @@ class ControllerHelpersSpec extends SpecBase {
   "currencySymbolFromSession" - {
     "falls back to Euro when no country selected" in {
       implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", emptyUserAnswers)
+      implicit val messages: Messages = stubMessages()
 
       val conf = play.api.Configuration(
         ConfigFactory.parseString(
@@ -310,6 +313,8 @@ class ControllerHelpersSpec extends SpecBase {
     "returns configured name and prefix" in {
       val updatedUA = emptyUserAnswers.set(RefundingCountryPage, "XX").success.value
       implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", updatedUA)
+      implicit val messages: Messages = stubMessages()
+      
 
       val conf = play.api.Configuration(
         ConfigFactory.parseString(

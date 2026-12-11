@@ -17,6 +17,7 @@
 package controllers.imports
 
 import base.SpecBase
+import config.FrontendAppConfig
 import models.requests.UpdateImportDetailsRequest
 import models.responses.{AddImportResponse, ApplicationResponse, ImportDetailsResponse, UpdateImportDetailsResponse}
 import models.{CheckMode, ImportSupplierAddress, Other, UserAnswers}
@@ -119,6 +120,30 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
 
         labels must include(descriptionLabel)
         labels must not include otherTypeLabel
+      }
+    }
+
+    "must show the Welsh supplier country name when the page is in Welsh" in {
+      val repository = mock[SessionRepository]
+      val answers = completeAnswers
+        .set(ImportSupplierAddressPage, ImportSupplierAddress("21 Street", None, None, "AU"))
+        .success
+        .value
+      val application = buildApplication(Some(answers), repository)
+
+      running(application) {
+        val request = FakeRequest(GET, routes.CheckYourImportDetailsController.onPageLoad().url)
+          .withHeaders("Accept-language" -> "cy")
+        val result = route(application, request).value
+        val config = application.injector.instanceOf[FrontendAppConfig]
+
+        status(result) mustBe OK
+
+        val document = Jsoup.parse(contentAsString(result))
+        val values = document.select(".govuk-summary-list__value").text()
+
+        values must include(config.supplierCountriesWelsh("AU"))
+        values must not include config.supplierCountries("AU")
       }
     }
 
