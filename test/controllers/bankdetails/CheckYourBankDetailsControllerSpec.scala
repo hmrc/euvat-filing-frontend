@@ -162,7 +162,7 @@ class CheckYourBankDetailsControllerSpec extends SpecBase {
       }
 
       "must show the account holder row as Third party" in {
-        val ua = emptyUserAnswers.set(AccountHolderPage, AccountHolder.ThirdParty).success.value
+        val ua = emptyUserAnswers.set(AccountHolderPage, AccountHolder.Representative).success.value
         val application = applicationBuilder(userAnswers = Some(ua)).build()
 
         when(mockEuVatRefundsService.getApplicationDetails(mockitoEq(applicationId))(any[HeaderCarrier]()))
@@ -172,7 +172,7 @@ class CheckYourBankDetailsControllerSpec extends SpecBase {
           val request = FakeRequest(GET, routes.CheckYourBankDetailsController.onPageLoad().url).withCSRFToken
           val result = route(application, request).value
 
-          contentAsString(result) must include(messages(application)("bankDetails.checkYourBankDetails.accountHolder.thirdParty"))
+          contentAsString(result) must include(messages(application)("bankDetails.checkYourBankDetails.accountHolder.representative"))
         }
       }
 
