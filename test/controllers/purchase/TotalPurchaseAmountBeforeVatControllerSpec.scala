@@ -49,7 +49,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
     boundForm: Form[?],
     mode: Mode = NormalMode,
     currencySymbol: String = "€",
-    currencyName: String = "Euro"
+    currencyName: String = "Euro (€)"
   ): String = {
     val view = application.injector.instanceOf[PurchaseOrImportTotalAmountWithoutVatView]
     view(
@@ -72,7 +72,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, form))
+        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, form, currencyName = "Euro"))
       }
     }
 
@@ -84,7 +84,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, form, CheckMode))
+        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, form, CheckMode, currencyName = "Euro"))
       }
     }
 
@@ -137,7 +137,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
 
         status(result) mustEqual OK
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(
-          expectedView(application, request, form.fill(BigDecimal("12.34")))
+          expectedView(application, request, form.fill(BigDecimal("12.34")), currencyName = "Euro")
         )
       }
     }
@@ -177,7 +177,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, boundForm))
+        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(expectedView(application, request, boundForm, currencyName = "Euro"))
       }
     }
 
@@ -303,7 +303,7 @@ class TotalPurchaseAmountBeforeVatControllerSpec extends SpecBase with MockitoSu
 
         status(result) mustEqual OK
         normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(
-          expectedView(application, request, form, currencySymbol = "лв", currencyName = "Bulgarian Lev")
+          expectedView(application, request, form, currencySymbol = "лв", currencyName = "Bulgarian Lev (лв)")
         )
       }
     }

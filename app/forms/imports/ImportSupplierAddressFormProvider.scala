@@ -22,7 +22,7 @@ import models.ImportSupplierAddress
 import play.api.data.Form
 import play.api.data.Forms.{mapping, optional}
 import play.api.data.validation.{Constraint, Invalid, Valid}
-import play.api.i18n.{Lang, MessagesApi}
+import play.api.i18n.{Lang, Messages, MessagesApi}
 
 import javax.inject.Inject
 
@@ -33,20 +33,17 @@ class ImportSupplierAddressFormProvider @Inject() (
 
   val addressLineMaxLength: Int = 35
 
-  private val defaultMessages =
-    messagesApi.preferred(Seq(Lang("en")))
-
   private def fieldMaxLengthConstraint(
     labelKey: String
-  ): Constraint[String] =
+  )(implicit messages: Messages): Constraint[String] =
     Constraint { str =>
       if (str.length <= addressLineMaxLength) {
         Valid
       } else {
         Invalid(
           "supplierAddress.error.maxLength.withLabel",
-          defaultMessages(labelKey),
-          defaultMessages("supplierAddress.error.maxLength")
+          messages(labelKey),
+          messages("supplierAddress.error.maxLength")
         )
       }
     }
@@ -62,7 +59,7 @@ class ImportSupplierAddressFormProvider @Inject() (
       }
     }
 
-  def apply(): Form[ImportSupplierAddress] =
+  def apply()(implicit messages: Messages): Form[ImportSupplierAddress] =
     Form(
       mapping(
         "addressLine1" ->

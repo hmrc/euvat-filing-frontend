@@ -26,7 +26,7 @@ import pages.imports.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.libs.json.Writes
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, RequestHeader, Result}
 import queries.{ClaimApplicationResponseQuery, ImportDetailsResponseQuery, ImportDetailsRoute, ImportDetailsRouteQuery, ImportSubCategoryLabelQuery, ImportSubTypeLabelQuery, Settable, UpdateSequenceNumberQuery}
 import repositories.SessionRepository
 import services.EuVatRefundsService
@@ -108,8 +108,12 @@ class CheckYourImportDetailsController @Inject() (
     saveImport(request.userAnswers)
   }
 
+  private def welshOrEnglishSupplierCountries(using request: RequestHeader): Map[String, String] =
+    if (messagesApi.preferred(request).lang.code == "cy") appConfig.supplierCountriesWelsh
+    else appConfig.supplierCountries
+
   private def sections(answers: UserAnswers)(implicit request: DataRequest[?]) =
-    CheckYourImportDetailsSummary.sections(answers, configPurchaseOrImportMapping, currencyConfig, appConfig.supplierCountries)
+    CheckYourImportDetailsSummary.sections(answers, configPurchaseOrImportMapping, currencyConfig, welshOrEnglishSupplierCountries)
 
   private def changeView(answers: UserAnswers)(implicit request: DataRequest[?]): Result =
     Ok(
