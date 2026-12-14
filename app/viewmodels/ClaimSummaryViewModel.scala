@@ -17,7 +17,7 @@
 package viewmodels
 
 import config.FrontendAppConfig
-import models.{AccountHolder, ApplicationDetails, Currency, RefundingLanguage}
+import models.{ApplicationDetails, Currency, RefundingLanguage}
 import play.api.i18n.{Lang, Messages}
 import utils.DateTimeFormats.shortMonthYearFormat
 import viewmodels.checkAnswers.CheckYourBankDetailsSummary.Row
@@ -72,13 +72,8 @@ object ClaimSummaryViewModel {
       .map(lang => messages(s"refundingLanguage.${lang.toString}"))
       .getOrElse(code)
 
-  private def accountHolderLabel(dbValue: String)(implicit messages: Messages): String = {
-    val key = dbValue match {
-      case "representative" => AccountHolder.ThirdParty.toString
-      case other            => other
-    }
-    messages(s"bankDetails.checkYourBankDetails.accountHolder.$key")
-  }
+  private def accountHolderLabel(dbValue: String)(implicit messages: Messages): String =
+    messages(s"bankDetails.checkYourBankDetails.accountHolder.$dbValue")
 
   private def currencyLabel(code: String, currencies: Seq[Currency]): String =
     currencies

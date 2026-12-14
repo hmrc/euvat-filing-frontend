@@ -267,9 +267,9 @@ class ImportSupplierAddressControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request = FakeRequest(POST, submitRoute)
           .withFormUrlEncodedBody(
-          "addressLine1" -> "1 High Street",
-          "country" -> ""
-        )
+            "addressLine1" -> "1 High Street",
+            "country"      -> ""
+          )
           .withHeaders("Accept-language" -> "cy")
 
         val result = route(application, request).value
