@@ -65,11 +65,17 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
     val applicationId = 123L
 
     "should delegate the submission request to the connector" in {
-      val response = SubmitApplicationResponse("App123", LocalDateTime.of(2026, 4, 22, 0, 0))
+      val response = SubmitApplicationResponse("App123", LocalDateTime.of(2026, 4, 22, 0, 0), 2)
       when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
         .thenReturn(Future.successful(response))
+      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
-      service.submitApplication(applicationId)(hc).futureValue mustEqual response
+      service.submitApplication(applicationId, emptyUserAnswers)(hc).futureValue mustEqual response
+      verify(mockSessionRepository).set(
+        org.mockito.ArgumentMatchers.argThat { (saved: UserAnswers) =>
+          saved.get(UpdateSequenceNumberQuery).contains(response.updateSequenceNumber)
+        }
+      )
     }
 
     "should propagate a submission failure" in {
@@ -77,7 +83,8 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
         .thenReturn(Future.failed(failure))
 
-      service.submitApplication(applicationId)(hc).failed.futureValue mustEqual failure
+      service.submitApplication(applicationId, emptyUserAnswers)(hc).failed.futureValue mustEqual failure
+      verify(mockSessionRepository, never()).set(any[UserAnswers])
     }
 
   }

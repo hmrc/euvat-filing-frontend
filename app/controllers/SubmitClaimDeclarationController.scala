@@ -84,7 +84,7 @@ class SubmitClaimDeclarationController @Inject() (
     request.userAnswers.get(ClaimApplicationResponseQuery) match {
       case Some(application) =>
         service
-          .submitApplication(application.applicationId)
+          .submitApplication(application.applicationId, request.userAnswers)
           .map(_ => Redirect(navigator.nextPage(SubmitClaimDeclarationPage, NormalMode, request.userAnswers)))
           .recoverWith { case error =>
             logger.error(s"Unable to submit application ${application.applicationId}", error)
