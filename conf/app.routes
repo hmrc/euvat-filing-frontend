@@ -33,4 +33,4 @@ GET         /submit-claim/declaration                   controllers.SubmitClaimD
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
-GET         /view/claim-summary                         controllers.viewclaim.ClaimSummaryController.onPageLoad
+GET         /view/claim-summary/:applicationId          controllers.ClaimSummaryController.onPageLoad(applicationId: Long)

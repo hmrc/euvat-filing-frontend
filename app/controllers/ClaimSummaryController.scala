@@ -18,25 +18,30 @@ package controllers
 
 import config.{FrontendAppConfig, InternationalCurrencyProvider}
 import controllers.actions.{DataRetrievalAction, IdentifierAction}
-import views.ClaimSummaryView
+import views.html.ClaimSummaryView
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import viewmodels.ClaimSummaryViewModel
 
+import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class ClaimSummaryController @Inject() (
-                                         override val messagesApi: MessagesApi,
-                                         identify: IdentifierAction,
-                                         getData: DataRetrievalAction,
-                                         val controllerComponents: MessagesControllerComponents,
-                                         view: ClaimSummaryView,
-                                         service: EuVatRefundsService,
-                                         currencyProvider: InternationalCurrencyProvider,
-                                         config: FrontendAppConfig
-                                       )(using ExecutionContext) extends FrontendBaseController with I18nSupport with Logging {
+  override val messagesApi: MessagesApi,
+  identify: IdentifierAction,
+  getData: DataRetrievalAction,
+  val controllerComponents: MessagesControllerComponents,
+  view: ClaimSummaryView,
+  service: EuVatRefundsService,
+  currencyProvider: InternationalCurrencyProvider,
+  config: FrontendAppConfig
+)(using ExecutionContext)
+    extends FrontendBaseController
+    with I18nSupport
+    with Logging {
 
   def onPageLoad(applicationId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
     service
