@@ -79,7 +79,8 @@ class ClaimSummaryViewModelSpec extends SpecBase {
       rows.map(_._1) mustBe Seq(
         "EU member state",
         "Language",
-        "Refund period",
+        "Refund period start date",
+        "Refund period end date",
         "Email address",
         "Phone number",
         "First SIC code",
@@ -89,7 +90,8 @@ class ClaimSummaryViewModelSpec extends SpecBase {
       rows.map(_._2) mustBe Seq(
         Some("Estonia"),
         Some("English"),
-        Some("January 2025 to September 2025"),
+        Some("January 2025"),
+        Some("September 2025"),
         Some("test@email.com"),
         Some("07123456789"),
         Some("7659"),
@@ -98,16 +100,17 @@ class ClaimSummaryViewModelSpec extends SpecBase {
       )
     }
 
-    "hides phone, second and third SIC code rows when not provided" in {
-      val rows = build(
-        details.copy(
-          applicantTelephoneNumber = None,
-          businessActivityCode2    = None,
-          businessActivityCode3    = None
-        )
-      ).claimDetailsRows
+    "shows Not provided for phone, second and third SIC code when blank" in {
+      val rows = build(details.copy(
+        applicantTelephoneNumber = None,
+        businessActivityCode2 = None,
+        businessActivityCode3 = None
+      )).claimDetailsRows
 
-      rows.map(_._1) mustBe Seq("EU member state", "Language", "Refund period", "Email address", "First SIC code")
+      rows must have size 9
+      rows(5)._2 mustBe Some("Not provided")
+      rows(7)._2 mustBe Some("Not provided")
+      rows(8)._2 mustBe Some("Not provided")
     }
 
     "builds the bank details rows with masked values passed through" in {

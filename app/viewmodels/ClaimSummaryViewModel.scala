@@ -40,22 +40,21 @@ object ClaimSummaryViewModel {
     implicit val lang: Lang = messages.lang
     val countries = if (lang.code == "cy") config.countriesInEUWelsh else config.countriesInEU
 
-    val refundPeriod = for {
-      start <- d.periodStartDate
-      end   <- d.periodEndDate
-    } yield messages("claimSummary.refundPeriod.value", start.format(shortMonthYearFormat()), end.format(shortMonthYearFormat()))
-
     Seq(
       row("checkYourClaimDetails.refundingCountry.subLabel", d.refundingCountryCode.flatMap(countries.get)),
       row("checkYourClaimDetails.refundingLanguage.subLabel", d.applicationLanguage.map(languageLabel)),
-      row("claimSummary.refundPeriod.label", refundPeriod),
+      row("claimSummary.refundPeriodStart.label", d.periodStartDate.map(_.format(shortMonthYearFormat()))),
+      row("claimSummary.refundPeriodEnd.label", d.periodEndDate.map(_.format(shortMonthYearFormat()))),
       row("checkYourClaimDetails.contactEmail.subLabel", d.applicantEmailAddress),
-      row("checkYourClaimDetails.contactPhone.subLabel", d.applicantTelephoneNumber),
+      optionalRow("checkYourClaimDetails.contactPhone.subLabel", d.applicantTelephoneNumber),
       row("checkYourClaimDetails.businessActivity.subLabel", d.businessActivityCode1),
-      row("checkYourClaimDetails.businessActivity2.subLabel", d.businessActivityCode2),
-      row("checkYourClaimDetails.businessActivity3.subLabel", d.businessActivityCode3)
+      optionalRow("checkYourClaimDetails.businessActivity2.subLabel", d.businessActivityCode2),
+      optionalRow("checkYourClaimDetails.businessActivity3.subLabel", d.businessActivityCode3)
     ).flatten
   }
+
+  private def optionalRow(labelKey: String, value: Option[String])(implicit messages: Messages): Option[Row] =
+    Some((messages(labelKey), Some(value.getOrElse(messages("site.notProvided"))), Seq.empty))
 
   private def bankDetailsRows(d: ApplicationDetails, currencies: Seq[Currency])(implicit messages: Messages): Seq[Row] =
     Seq(
