@@ -27,10 +27,12 @@ GET         /purchases-imports/summary                  controllers.PurchaseImpo
 POST        /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onSubmit
 
 GET         /purchases-imports/remove-item/:itemType/$itemNumber<[0-9]+>  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
-POST        /purchases-imports/remove-item               controllers.RemoveItemController.onSubmit
+POST        /purchases-imports/remove-item              controllers.RemoveItemController.onSubmit
 
 GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
 GET         /view/claim-summary/:applicationId          controllers.ClaimSummaryController.onPageLoad(applicationId: Long)
+
+GET         /view/purchases-imports/$applicationId<[0-9]+>   controllers.ViewPurchasesImportsController.onPageLoad(applicationId: Long)

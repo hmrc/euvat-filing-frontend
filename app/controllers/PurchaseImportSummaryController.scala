@@ -34,8 +34,6 @@ import utils.CurrencyConfig
 import viewmodels.checkAnswers.PurchaseImportListSummary
 import views.html.purchasesOrImports.PurchaseImportSummaryView
 import views.html.purchase.CheckYourPurchaseDetailsView
-import uk.gov.hmrc.play.http.HeaderCarrierConverter
-import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}

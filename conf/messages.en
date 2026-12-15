@@ -829,6 +829,8 @@ claimSummary.supportingDocuments.body = View the supporting documents you have a
 claimSummary.supportingDocuments.hidden = supporting documents
 claimSummary.bankDetails.heading = Bank details
 
+viewPurchasesImports.view.hidden = {0} for {1} with a VAT claim of {2}
+
 # Warning messages
 refundPeriodStartDateWarning.title = Are you sure the refund period start date is correct?
 refundPeriodStartDateWarning.heading = Are you sure the refund period start date is correct?
