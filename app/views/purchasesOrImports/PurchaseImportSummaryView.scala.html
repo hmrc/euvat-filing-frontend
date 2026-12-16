@@ -63,7 +63,7 @@
     @govukSummaryList(SummaryList(rows = summaryList))
 }
 
-@layout(pageTitle = pageTitle, useFullGrid = true, showBackLink = form.isEmpty, backLinkUrl = backLinkUrl) {
+@layout(pageTitle = pageTitle, useFullGrid = true, showBackLink = form.isEmpty) {
     @form match {
         case Some(f) => {
             @formHelper(action = controllers.routes.PurchaseImportSummaryController.onSubmit) {

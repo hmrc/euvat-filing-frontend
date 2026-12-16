@@ -72,8 +72,7 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
           summaryList    = rows,
           totalItems     = 1,
           totalVatClaim  = BigDecimal(53),
-          currencySymbol = symbol,
-          backLinkUrl    = Some(controllers.view.routes.ClaimSummaryController.onPageLoad(applicationId).url)
+          currencySymbol = symbol
         )(request, msgs).toString
       }
     }

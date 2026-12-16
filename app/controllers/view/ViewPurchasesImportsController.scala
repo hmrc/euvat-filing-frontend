@@ -56,8 +56,7 @@ class ViewPurchasesImportsController @Inject() (
               summaryList    = rows,
               totalItems     = response.totalItems,
               totalVatClaim  = response.totalVatClaims,
-              currencySymbol = symbol,
-              backLinkUrl    = Some(controllers.view.routes.ClaimSummaryController.onPageLoad(applicationId).url)
+              currencySymbol = symbol
             )
           )
         }
