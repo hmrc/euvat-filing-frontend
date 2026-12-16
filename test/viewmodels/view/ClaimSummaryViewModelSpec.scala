@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels.viewclaim
+package viewmodels.view
 
 import base.SpecBase
 import config.FrontendAppConfig
