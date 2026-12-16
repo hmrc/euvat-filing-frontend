@@ -20,8 +20,8 @@ enum UploadFileError(val messageKey: String) {
   case NoFileSelected extends UploadFileError("supportingDocuments.uploadFile.error.required")
   case EmptyFile      extends UploadFileError("supportingDocuments.uploadFile.error.empty")
   case FileTooLarge   extends UploadFileError("supportingDocuments.uploadFile.error.size")
-  case UploadFailed   extends UploadFileError("supportingDocuments.uploadFile.error.unknown")
-  case Quarantined    extends UploadFileError("supportingDocuments.uploadFile.error.quarantined")
+  case UploadFailed   extends UploadFileError("supportingDocuments.uploadFile.error.uploadFailed")
+  case Quarantine     extends UploadFileError("supportingDocuments.uploadFile.error.quarantine")
   case Rejected       extends UploadFileError("supportingDocuments.uploadFile.error.type")
 }
 
@@ -31,7 +31,7 @@ object UploadFileError {
     case "InvalidArgument" => NoFileSelected
     case "EntityTooSmall"  => EmptyFile
     case "EntityTooLarge"  => FileTooLarge
-    case "Quarantined"     => Quarantined
+    case "Quarantine"      => Quarantine
     case "Rejected"        => Rejected
     case _                 => UploadFailed
   }

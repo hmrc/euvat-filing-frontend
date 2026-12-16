@@ -17,6 +17,7 @@
 package controllers.supportingdocuments
 
 import controllers.actions.*
+import config.FrontendAppConfig
 import models.requests.{DataRequest, GetAllAttachmentsRequest}
 import navigation.SupportingDocumentsNavigator
 import play.api.Logging
@@ -43,6 +44,7 @@ class UploadedFilesController @Inject() (
   sessionRepository: SessionRepository,
   service: EuVatRefundsService,
   paginationService: PaginationService,
+  appConfig: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
   view: UploadedFilesView
 )(implicit ec: ExecutionContext)
@@ -119,7 +121,8 @@ class UploadedFilesController @Inject() (
               paginationViewModel = paginationService.paginate(response.totalAttachments, page, routes.UploadedFilesController.onPageLoad().url),
               currentPage         = page,
               totalPages          = totalPages,
-              firstRecord         = paginationService.startAt(page) + 1
+              firstRecord         = paginationService.startAt(page) + 1,
+              maxFilesReached     = response.totalAttachments >= appConfig.supportingDocumentsMaxFiles
             )
           )
         }

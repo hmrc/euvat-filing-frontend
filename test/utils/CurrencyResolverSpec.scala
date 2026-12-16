@@ -21,6 +21,8 @@ import com.typesafe.config.ConfigFactory
 import pages.claim.RefundingCountryPage
 import pages.purchase.RefundingCurrencyPage
 import play.api.Configuration
+import play.api.i18n.{Lang, Messages, MessagesImpl}
+import play.api.test.Helpers.stubMessages
 
 class CurrencyResolverSpec extends SpecBase {
 
@@ -33,6 +35,7 @@ class CurrencyResolverSpec extends SpecBase {
           |}
         """.stripMargin
 
+      implicit val messages: Messages = stubMessages()
       val cfg = Configuration(ConfigFactory.parseString(confString))
       val mapping = new CurrencyConfig(cfg)
 
@@ -49,6 +52,7 @@ class CurrencyResolverSpec extends SpecBase {
     }
 
     "must fall back to default when nothing present" in {
+      implicit val messages: Messages = stubMessages()
       val cfg = Configuration(ConfigFactory.parseString("currency.mapping = { }"))
       val mapping = new CurrencyConfig(cfg)
       val (name, symbol) = CurrencyResolver.currencyNameAndPrefix(emptyUserAnswers, mapping.currencyConfig)

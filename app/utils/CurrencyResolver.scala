@@ -19,13 +19,14 @@ package utils
 import models.UserAnswers
 import pages.imports.ImportCurrencyPage
 import pages.purchase.RefundingCurrencyPage
+import play.api.i18n.Messages
 
 object CurrencyResolver {
 
   /** Return (currencyName, currencySymbol) for the user's selected or default currency for the refunding country. Falls back to ("", "€") when
     * nothing is available.
     */
-  def currencyNameAndPrefix(userAnswers: UserAnswers, config: Map[String, Seq[Currency]]): (String, String) = {
+  def currencyNameAndPrefix(userAnswers: UserAnswers, config: Map[String, Seq[Currency]])(implicit messages: Messages): (String, String) = {
     val default = ("Euro", "€")
     def humanizeName(name: String): String =
       name
@@ -45,9 +46,11 @@ object CurrencyResolver {
           .flatMap(code => currencies.find(_.code == code))
           .orElse(userAnswers.get(RefundingCurrencyPage).flatMap(code => currencies.find(_.code == code)))
 
-        selected.orElse(currencies.headOption).map { case Currency(name, _, symbol) => (humanizeName(name), symbol) }
+        selected.orElse(currencies.headOption).map { case Currency(name, _, symbol) =>
+          val key = s"refundingCurrency.$name"
+          (if (messages.isDefinedAt(key)) messages(key, symbol) else humanizeName(name), symbol)
+        }
       }
       .getOrElse(default)
   }
-
 }

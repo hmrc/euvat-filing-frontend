@@ -166,7 +166,7 @@ class ImportDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaChe
     }
 
     "must flag day and month for large invalid numeric input" in {
-      val rendered = messages("importDate.error.invalid.two", messages("date.error.day"), messages("date.error.month"))
+      val rendered = messages("importDate.error.invalid.two.dayMonth", messages("date.error.day"), messages("date.error.month"))
       val result = form.bind(Map("value.day" -> "123", "value.month" -> "123", "value.year" -> "1234"))
       result.errors.map(_.message) must contain(rendered)
     }
@@ -177,7 +177,7 @@ class ImportDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaChe
     }
 
     "must return invalid month and year when both month and year are invalid" in {
-      val rendered = messages("importDate.error.invalid.two", messages("date.error.month"), messages("date.error.year"))
+      val rendered = messages("importDate.error.invalid.two.monthYear", messages("date.error.month"), messages("date.error.year"))
       val result = form.bind(Map("value.day" -> "05", "value.month" -> "Foo", "value.year" -> "20ab"))
       result.errors.map(_.message) must contain(rendered)
     }
@@ -247,7 +247,7 @@ class ImportDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaChe
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "importDate.error.required.two",
+                                                  "importDate.error.required.two.dayMonth",
                                                   List(messages("date.error.day"), messages("date.error.month"))
                                                  )
       }
@@ -272,7 +272,7 @@ class ImportDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaChe
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "importDate.error.required.two",
+                                                  "importDate.error.required.two.dayYear",
                                                   List(messages("date.error.day"), messages("date.error.year"))
                                                  )
       }
@@ -297,7 +297,7 @@ class ImportDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaChe
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "importDate.error.required.two",
+                                                  "importDate.error.required.two.monthYear",
                                                   List(messages("date.error.month"), messages("date.error.year"))
                                                  )
       }

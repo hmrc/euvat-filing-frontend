@@ -263,10 +263,9 @@ class RefundPeriodController @Inject() (
     }
   }
 
-  private def earliestDateValidation(value: RefundPeriodData,
-                                     earliest: Option[YearMonth],
-                                     form: Form[RefundPeriodData]
-                                    )(implicit messages: Messages): Option[Form[RefundPeriodData]] = {
+  private def earliestDateValidation(value: RefundPeriodData, earliest: Option[YearMonth], form: Form[RefundPeriodData])(implicit
+    messages: Messages
+  ): Option[Form[RefundPeriodData]] = {
     earliest.flatMap { min =>
       val startBefore = value.start.isBefore(min)
       val endBefore = value.end.isBefore(min)
@@ -290,10 +289,9 @@ class RefundPeriodController @Inject() (
     }
   }
 
-  private def latestDateValidation(value: RefundPeriodData,
-                                   latest: Option[YearMonth],
-                                   form: Form[RefundPeriodData]
-                                  )(implicit messages: Messages): Option[Form[RefundPeriodData]] = {
+  private def latestDateValidation(value: RefundPeriodData, latest: Option[YearMonth], form: Form[RefundPeriodData])(implicit
+    messages: Messages
+  ): Option[Form[RefundPeriodData]] = {
     latest.flatMap { max =>
       val startAfter = value.start.isAfter(max)
       val endAfter = value.end.isAfter(max)

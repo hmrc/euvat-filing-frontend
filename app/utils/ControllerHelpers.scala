@@ -21,6 +21,7 @@ import models.requests.DataRequest
 import models.{CheckMode, Mode, UserAnswers}
 import pages.QuestionPage
 import pages.purchase.PurchaseTypePage
+import play.api.i18n.Messages
 import play.api.libs.json.{Format, Reads, Writes}
 import play.api.mvc.Results.*
 import play.api.mvc.{Call, Result}
@@ -39,11 +40,11 @@ object ControllerHelpers {
     } yield (a, b)
 
   def currencyNameAndPrefix(userAnswers: UserAnswers, configCurrencyMapping: Map[String, Seq[Currency]])(implicit
-    request: DataRequest[?]
+    request: DataRequest[?], messages: Messages
   ): (String, String) = CurrencyResolver.currencyNameAndPrefix(userAnswers, configCurrencyMapping)
 
   def currencySymbolFromSession(userAnswers: UserAnswers, configCurrencyMapping: Map[String, Seq[Currency]])(implicit
-    request: DataRequest[?]
+    request: DataRequest[?], messages: Messages
   ): String = {
     val (_, symbol) = currencyNameAndPrefix(userAnswers, configCurrencyMapping)
     if (symbol.isEmpty) "€" else symbol

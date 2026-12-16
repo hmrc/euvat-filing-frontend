@@ -185,15 +185,19 @@ private[mappings] class LocalDateFormatter(
               else Left(List(FormError(key, yearInvalidKey, args)))
             case _ => Left(List(FormError(key, invalidKey, args)))
           }
-        case 2 =>
-          if (usePerFieldKeys) {
-            val multiKey = s"$invalidKey.two"
-            val rendered = messages(multiKey, invalidFields*)
-            Left(List(FormError(key, rendered, invalidFields ++ args)))
-          } else {
-            // Preserve legacy behavior for generic invalid keys: no args, generic message
-            Left(List(FormError(key, invalidKey, List.empty)))
-          }
+
+        case 2 if !usePerFieldKeys =>
+//         Preserve legacy behavior for generic invalid keys: no args, generic message
+          Left(List(FormError(key, invalidKey, List.empty)))
+        case 2 if invalidFieldKeys == List("day", "month") =>
+          val dayMonthInvalidKey = s"$invalidKey.two.dayMonth"
+          Left(List(FormError(key, dayMonthInvalidKey, invalidFields ++ args)))
+        case 2 if invalidFieldKeys == List("day", "year") =>
+          val dayYearInvalidKey = s"$invalidKey.two.dayYear"
+          Left(List(FormError(key, dayYearInvalidKey, invalidFields ++ args)))
+        case 2 if invalidFieldKeys == List("month", "year") =>
+          val monthYearInvalidKey = s"$invalidKey.two.monthYear"
+          Left(List(FormError(key, monthYearInvalidKey, invalidFields ++ args)))
         case _ => Left(List(FormError(key, invalidKey, args)))
       }
     } else {
@@ -215,8 +219,6 @@ private[mappings] class LocalDateFormatter(
     lazy val missingFields = fields
       .filter(_._2.isEmpty)
       .map(_._1)
-      .toList
-      .map(field => messages(s"date.error.$field"))
 
     fields.count(_._2.isDefined) match {
       case 3 =>
@@ -228,9 +230,16 @@ private[mappings] class LocalDateFormatter(
           }
         }
       case 2 =>
-        Left(List(FormError(key, requiredKey, missingFields ++ args)))
-      case 1 =>
-        Left(List(FormError(key, twoRequiredKey, missingFields ++ args)))
+        Left(List(FormError(key, requiredKey, missingFields.map(field => messages(s"date.error.$field")) ++ args)))
+      case 1 if missingFields == List("day", "month") =>
+        val dayMonthTwoRequiredKey = s"$twoRequiredKey.dayMonth"
+        Left(List(FormError(key, dayMonthTwoRequiredKey, missingFields.map(field => messages(s"date.error.$field")) ++ args)))
+      case 1 if missingFields == List("day", "year") =>
+        val dayYearTwoRequiredKey = s"$twoRequiredKey.dayYear"
+        Left(List(FormError(key, dayYearTwoRequiredKey, missingFields.map(field => messages(s"date.error.$field")) ++ args)))
+      case 1 if missingFields == List("month", "year") =>
+        val monthYearTwoRequiredKey = s"$twoRequiredKey.monthYear"
+        Left(List(FormError(key, monthYearTwoRequiredKey, missingFields.map(field => messages(s"date.error.$field")) ++ args)))
       case _ =>
         Left(List(FormError(key, allRequiredKey, args)))
     }

@@ -52,6 +52,15 @@
                     content = Text(messages("importDetailsInfo.label"))
                 ),
                 value = form("value").value,
+                charactersUnderLimitText = Some(Map(
+                    "one"   -> s"${messages("importDetailsInfo.hint.remaining.start")} %{count} ${messages("importDetailsInfo.hint.remaining.end.one")}",
+                    "other" -> s"${messages("importDetailsInfo.hint.remaining.start")} %{count} ${messages("importDetailsInfo.hint.remaining.end.many")}"
+                    )),
+                charactersAtLimitText = Some(s"${messages("importDetailsInfo.hint.remaining.start")} 0 ${messages("importDetailsInfo.hint.remaining.end.zero")}"),
+                charactersOverLimitText = Some(Map(
+                    "one"   -> s"${messages("importDetailsInfo.hint.exceeded.start")} %{count} ${messages("importDetailsInfo.hint.exceeded.end.one")}",
+                    "other" -> s"${messages("importDetailsInfo.hint.exceeded.start")} %{count} ${messages("importDetailsInfo.hint.exceeded.end.many")}"
+                )),
                 errorMessage = form("value").error.map(err => ErrorMessage(content = Text(messages(err.message, err.args*)), visuallyHiddenText = Some(messages("error.prefix"))))
             ))
 

@@ -840,16 +840,16 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       fields    = Map("key" -> "ref-123")
     )
 
-    "call the correct URL and return the expected response" in {
+    "call the correct URL with the maximum file size and return the expected response" in {
       reset(mockHttp, mockRequestBuilder)
 
       when(mockHttp.post(any())(any())).thenReturn(mockRequestBuilder)
       when(mockRequestBuilder.execute[CreateUploadTrackingResponse](any(), any()))
         .thenReturn(Future.successful(expectedResponse))
 
-      connector.createUploadTracking(133L).futureValue shouldBe expectedResponse
+      connector.createUploadTracking(133L, 1048576L).futureValue shouldBe expectedResponse
 
-      verify(mockHttp).post(url"$baseUrl/133/create-upload-tracking")
+      verify(mockHttp).post(url"$baseUrl/133/create-upload-tracking?maximumFileSize=1048576")
       verify(mockRequestBuilder).execute[CreateUploadTrackingResponse](any(), any())
     }
 
@@ -861,7 +861,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       when(mockRequestBuilder.execute[CreateUploadTrackingResponse](any(), any()))
         .thenReturn(Future.failed(failure))
 
-      whenReady(connector.createUploadTracking(133L).failed) { ex =>
+      whenReady(connector.createUploadTracking(133L, 1048576L).failed) { ex =>
         ex shouldBe failure
       }
     }

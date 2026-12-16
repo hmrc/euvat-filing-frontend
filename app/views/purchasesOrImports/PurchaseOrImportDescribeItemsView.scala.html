@@ -46,6 +46,15 @@
                 ),
                 hint = hint.map(text => Hint(content = Text(text))),
                 value = form("value").value,
+                charactersUnderLimitText = Some(Map(
+                    "one"   -> s"${messages(s"$messagePrefix.hint.remaining.start")} %{count} ${messages(s"$messagePrefix.hint.remaining.end.one")}",
+                    "other" -> s"${messages(s"$messagePrefix.hint.remaining.start")} %{count} ${messages(s"$messagePrefix.hint.remaining.end.many")}"
+                 )),
+                charactersAtLimitText = Some(s"${messages(s"$messagePrefix.hint.remaining.start")} 0 ${messages(s"$messagePrefix.hint.remaining.end.zero")}"),
+                charactersOverLimitText = Some(Map(
+                    "one"   -> s"${messages(s"$messagePrefix.hint.exceeded.start")} %{count} ${messages(s"$messagePrefix.hint.exceeded.end.one")}",
+                    "other" -> s"${messages(s"$messagePrefix.hint.exceeded.start")} %{count} ${messages(s"$messagePrefix.hint.exceeded.end.many")}"
+                )),
                 errorMessage = form("value").error.map(err => ErrorMessage(content = Text(messages(err.message, err.args*))))
             ))
         </div>

@@ -31,7 +31,7 @@ class ImportSupplierAddressFormProviderSpec extends SpecBase with MockitoSugar {
     applicationBuilder().build().injector.instanceOf[FrontendAppConfig]
 
   private val form =
-    new ImportSupplierAddressFormProvider(messagesApi, config)()
+    new ImportSupplierAddressFormProvider(messagesApi, config)()(messagesApi.preferred(Seq.empty))
 
   private val validData = Map(
     "addressLine1" -> "1 High Street",

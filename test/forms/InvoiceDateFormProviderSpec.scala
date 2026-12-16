@@ -167,7 +167,7 @@ class InvoiceDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaCh
     }
 
     "must flag day and month for large numeric garbage input" in {
-      val rendered = messages("invoiceDate.error.invalid.two", messages("date.error.day"), messages("date.error.month"))
+      val rendered = messages("invoiceDate.error.invalid.two.dayMonth", messages("date.error.day"), messages("date.error.month"))
       val result = form.bind(Map("value.day" -> "123", "value.month" -> "123", "value.year" -> "1234"))
       result.errors.map(_.message) must contain(rendered)
     }
@@ -178,7 +178,7 @@ class InvoiceDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaCh
     }
 
     "must return invalid month and year when both month and year are invalid" in {
-      val rendered = messages("invoiceDate.error.invalid.two", messages("date.error.month"), messages("date.error.year"))
+      val rendered = messages("invoiceDate.error.invalid.two.monthYear", messages("date.error.month"), messages("date.error.year"))
       val result = form.bind(Map("value.day" -> "05", "value.month" -> "Foo", "value.year" -> "20ab"))
       result.errors.map(_.message) must contain(rendered)
     }
@@ -250,7 +250,7 @@ class InvoiceDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaCh
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "invoiceDate.error.required.two",
+                                                  "invoiceDate.error.required.two.dayMonth",
                                                   List(messages("date.error.day"), messages("date.error.month"))
                                                  )
       }
@@ -275,7 +275,7 @@ class InvoiceDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaCh
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "invoiceDate.error.required.two",
+                                                  "invoiceDate.error.required.two.dayYear",
                                                   List(messages("date.error.day"), messages("date.error.year"))
                                                  )
       }
@@ -300,7 +300,7 @@ class InvoiceDateFormProviderSpec extends AnyFreeSpec with Matchers with ScalaCh
         val result = form.bind(data)
 
         result.errors must contain only FormError("value",
-                                                  "invoiceDate.error.required.two",
+                                                  "invoiceDate.error.required.two.monthYear",
                                                   List(messages("date.error.month"), messages("date.error.year"))
                                                  )
       }

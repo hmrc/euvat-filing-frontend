@@ -68,6 +68,7 @@ class ConfigSpec extends SpecBase {
         "eu.member-states"                                 -> Map("UK" -> "United Kingdom", "DE" -> "Germany"),
         "eu.member-states-cy"                              -> Map("UK" -> "Y Deyrnas Unedig", "DE" -> "Yr Almaen"),
         "supplier-countryCode"                             -> Map("AF" -> "AFGHANISTAN", "IN" -> "INDIA"),
+        "supplier-countryCode-cy"                          -> Map("AF" -> "AFGHANISTAN", "IN" -> "INDIA"),
         "allowlist.refund.amend.vrns"                      -> Seq.empty,
         "allowlist.refund.create.vrns"                     -> Seq.empty,
         "refund.start.earliest.month"                      -> 1,
@@ -75,7 +76,9 @@ class ConfigSpec extends SpecBase {
         "refund.start.latest.month"                        -> 1,
         "refund.start.latest.year"                         -> 1,
         "upscan.status.refreshIntervalSeconds"             -> 2,
-        "upscan.status.maxPollSeconds"                     -> 60
+        "upscan.status.maxPollSeconds"                     -> 60,
+        "supportingDocuments.maxFiles"                     -> 30,
+        "supportingDocuments.maxTotalFileSize"             -> 5242880L
       )
 
       val config = Configuration(base.toSeq*)

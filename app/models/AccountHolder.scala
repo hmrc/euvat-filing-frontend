@@ -25,11 +25,11 @@ sealed trait AccountHolder
 object AccountHolder extends Enumerable.Implicits {
 
   case object Applicant  extends WithName("applicant") with AccountHolder
-  case object ThirdParty extends WithName("thirdParty") with AccountHolder
+  case object Representative extends WithName("representative") with AccountHolder
 
   val values: Seq[AccountHolder] = Seq(
     Applicant,
-    ThirdParty
+    Representative
   )
 
   def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case (value, index) =>
@@ -37,7 +37,7 @@ object AccountHolder extends Enumerable.Implicits {
       content = Text(messages(s"accountHolder.${value.toString}")),
       value   = Some(value.toString),
       id      = Some(s"value_$index"),
-      hint    = if (value == ThirdParty) Some(Hint(content = Text(messages("accountHolder.thirdParty.hint")))) else None
+      hint    = if (value == Representative) Some(Hint(content = Text(messages("accountHolder.representative.hint")))) else None
     )
   }
 

@@ -58,6 +58,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val countriesInEUWelsh: Map[String, String] = configuration.get[Map[String, String]]("eu.member-states-cy")
 
   val supplierCountries: Map[String, String] = configuration.get[Map[String, String]]("supplier-countryCode")
+  val supplierCountriesWelsh: Map[String, String] = configuration.get[Map[String, String]]("supplier-countryCode-cy")
 
   val refundAllowlistCreate: Set[String] = configuration.get[Seq[String]]("allowlist.refund.create.vrns").toSet
   val refundAllowlistAmend: Set[String] = configuration.get[Seq[String]]("allowlist.refund.amend.vrns").toSet
@@ -74,5 +75,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
 
   val uploadStatusMaxPollSeconds: Int =
     configuration.get[Int]("upscan.status.maxPollSeconds")
+
+  val supportingDocumentsMaxFiles: Int = configuration.get[Int]("supportingDocuments.maxFiles")
+  val supportingDocumentsMaxTotalFileSize: Long = configuration.get[Long]("supportingDocuments.maxTotalFileSize")
 
 }

@@ -283,7 +283,7 @@ class ImportDateControllerSpec extends SpecBase with MockitoSugar {
           status(result) mustEqual BAD_REQUEST
           val body = contentAsString(result)
           val expected =
-            messages(application)("importDate.error.required.two", messages(application)("date.error.day"), messages(application)("date.error.month"))
+            messages(application)("importDate.error.required.two.dayMonth", messages(application)("date.error.day"), messages(application)("date.error.month"))
           body must include(expected)
           body must include("href=\"#value.day\"")
           body must include("value=\"2025\"")
@@ -387,7 +387,7 @@ class ImportDateControllerSpec extends SpecBase with MockitoSugar {
           status(result) mustEqual BAD_REQUEST
           val body = contentAsString(result)
           val expected =
-            messages(application)("importDate.error.invalid.two", messages(application)("date.error.day"), messages(application)("date.error.month"))
+            messages(application)("importDate.error.invalid.two.dayMonth", messages(application)("date.error.day"), messages(application)("date.error.month"))
           body must include(expected)
           body must include("href=\"#value.day\"")
         }

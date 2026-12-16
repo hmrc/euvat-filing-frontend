@@ -85,7 +85,6 @@ class YearMonthFormatterSpec extends SpecBase {
         }
       }
 
-
       "must bind month by Welsh short name on the Welsh page" in {
         val application = applicationBuilder().build()
         running(application) {
