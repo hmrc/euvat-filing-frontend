@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.view
 
 import base.SpecBase
 import models.PurchaseImport
@@ -26,8 +26,8 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.UpstreamErrorResponse
 import utils.CurrencyConfig
-import viewmodels.ViewPurchaseImportListSummary
-import views.html.ViewPurchasesImportsView
+import viewmodels.view.ViewPurchaseImportListSummary
+import views.html.purchasesOrImports.PurchaseImportSummaryView
 
 import scala.concurrent.Future
 
@@ -60,14 +60,21 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
         val request = FakeRequest(GET, route_)
         val result = route(application, request).value
 
-        val view = application.injector.instanceOf[ViewPurchasesImportsView]
+        val view = application.injector.instanceOf[PurchaseImportSummaryView]
         val currencyConfig = application.injector.instanceOf[CurrencyConfig].currencyConfig
         val msgs = messages(application)
         val symbol = ViewPurchaseImportListSummary.currencySymbol(response.purchaseImportList, currencyConfig)
         val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig)(msgs)
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(rows, 1, BigDecimal(53), symbol)(request, msgs).toString
+        contentAsString(result) mustEqual view(
+          form           = None,
+          summaryList    = rows,
+          totalItems     = 1,
+          totalVatClaim  = BigDecimal(53),
+          currencySymbol = symbol,
+          backLinkUrl    = Some(controllers.view.routes.ClaimSummaryController.onPageLoad(applicationId).url)
+        )(request, msgs).toString
       }
     }
 
@@ -91,7 +98,7 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
       running(application) {
         val result = route(application, FakeRequest(GET, route_)).value
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
   }

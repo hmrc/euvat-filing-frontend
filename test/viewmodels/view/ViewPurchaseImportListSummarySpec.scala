@@ -20,7 +20,6 @@ import base.SpecBase
 import models.PurchaseImport
 import play.api.i18n.Messages
 import utils.Currency
-import viewmodels.ViewPurchaseImportListSummary
 
 class ViewPurchaseImportListSummarySpec extends SpecBase {
 

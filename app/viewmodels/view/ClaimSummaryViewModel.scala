@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels
+package viewmodels.view
 
 import config.FrontendAppConfig
 import models.{ApplicationDetails, Currency, RefundingLanguage}
@@ -22,12 +22,13 @@ import play.api.i18n.{Lang, Messages}
 import utils.DateTimeFormats.shortMonthYearFormat
 import viewmodels.checkAnswers.CheckYourBankDetailsSummary.Row
 
-case class ClaimSummaryViewModel(reference: String, claimDetailsRows: Seq[Row], bankDetailsRows: Seq[Row])
+case class ClaimSummaryViewModel(applicationId: Long, reference: String, claimDetailsRows: Seq[Row], bankDetailsRows: Seq[Row])
 
 object ClaimSummaryViewModel {
 
   def apply(details: ApplicationDetails, currencies: Seq[Currency], config: FrontendAppConfig)(implicit messages: Messages): ClaimSummaryViewModel =
     ClaimSummaryViewModel(
+      applicationId    = details.applicationId,
       reference        = details.applicationNumber.getOrElse(""),
       claimDetailsRows = claimDetailsRows(details, config),
       bankDetailsRows  = bankDetailsRows(details, currencies)

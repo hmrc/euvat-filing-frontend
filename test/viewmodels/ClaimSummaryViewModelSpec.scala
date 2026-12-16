@@ -20,7 +20,7 @@ import base.SpecBase
 import config.FrontendAppConfig
 import models.{ApplicationDetails, Currency}
 import play.api.i18n.{Lang, Messages, MessagesApi}
-import viewmodels.ClaimSummaryViewModel
+import viewmodels.view.ClaimSummaryViewModel
 
 import java.time.LocalDateTime
 
@@ -101,11 +101,13 @@ class ClaimSummaryViewModelSpec extends SpecBase {
     }
 
     "shows Not provided for phone, second and third SIC code when blank" in {
-      val rows = build(details.copy(
-        applicantTelephoneNumber = None,
-        businessActivityCode2 = None,
-        businessActivityCode3 = None
-      )).claimDetailsRows
+      val rows = build(
+        details.copy(
+          applicantTelephoneNumber = None,
+          businessActivityCode2    = None,
+          businessActivityCode3    = None
+        )
+      ).claimDetailsRows
 
       rows must have size 9
       rows(5)._2 mustBe Some("Not provided")

@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.view
 
 import config.{FrontendAppConfig, InternationalCurrencyProvider}
 import controllers.actions.{DataRetrievalAction, IdentifierAction}
-import views.html.ClaimSummaryView
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import viewmodels.ClaimSummaryViewModel
+import viewmodels.view.ClaimSummaryViewModel
+import views.html.ClaimSummaryView
 
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext

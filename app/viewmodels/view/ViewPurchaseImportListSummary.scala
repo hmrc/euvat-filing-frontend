@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels
+package viewmodels.view
 
 import config.AmountFormatter.amountFormat
 import models.{PurchaseImport, PurchaseOrImportType}

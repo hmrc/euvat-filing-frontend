@@ -24,8 +24,8 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.CurrencyConfig
-import viewmodels.ViewPurchaseImportListSummary
-import views.html.ViewPurchasesImportsView
+import viewmodels.view.ViewPurchaseImportListSummary
+import views.html.purchasesOrImports.PurchaseImportSummaryView
 
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext
@@ -37,7 +37,7 @@ class ViewPurchasesImportsController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   service: EuVatRefundsService,
   currencyConfig: CurrencyConfig,
-  view: ViewPurchasesImportsView
+  view: PurchaseImportSummaryView
 )(using ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -50,7 +50,16 @@ class ViewPurchasesImportsController @Inject() (
         .map { response =>
           val symbol = ViewPurchaseImportListSummary.currencySymbol(response.purchaseImportList, currencyConfig.currencyConfig)
           val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
-          Ok(view(rows, response.totalItems, response.totalVatClaims, symbol))
+          Ok(
+            view(
+              form           = None,
+              summaryList    = rows,
+              totalItems     = response.totalItems,
+              totalVatClaim  = response.totalVatClaims,
+              currencySymbol = symbol,
+              backLinkUrl    = Some(controllers.view.routes.ClaimSummaryController.onPageLoad(applicationId).url)
+            )
+          )
         }
         .recover { case e =>
           logger.error(s"F3.9 failed for applicationId $applicationId", e)

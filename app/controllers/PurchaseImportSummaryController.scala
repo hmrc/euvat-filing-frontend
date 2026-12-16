@@ -85,7 +85,7 @@ class PurchaseImportSummaryController @Inject() (
             sessionRepository.set(updatedAnswers).map { _ =>
               val summaryListRows = PurchaseImportListSummary.rows(updatedAnswers, summaryResponse.purchaseImportList, currencyConfig.currencyConfig)
               hasIncompleteRows = summaryListRows.exists(row => row.value.content.asHtml.body.contains("Incomplete"))
-              val page = view(formToRender, summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims)
+              val page = view(Some(formToRender), summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims)
               if (badRequest) BadRequest(page) else Ok(page)
             }
           }
