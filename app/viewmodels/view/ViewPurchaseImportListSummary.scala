@@ -18,27 +18,20 @@ package viewmodels.view
 
 import config.AmountFormatter.amountFormat
 import models.{PurchaseImport, PurchaseOrImportType}
-import play.api.Logging
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryListRow, Value}
-import utils.Currency
+import utils.{Currency, CurrencyResolver}
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
-object ViewPurchaseImportListSummary extends Logging {
-
-  def currencySymbol(list: List[PurchaseImport], currencyConfig: Map[String, Seq[Currency]]): String =
-    list.flatMap(_.currencyCode).distinct match {
-      case List(code) => symbolFor(code, currencyConfig)
-      case _          => ""
-    }
+object ViewPurchaseImportListSummary {
 
   def rows(list: List[PurchaseImport], currencyConfig: Map[String, Seq[Currency]])(implicit messages: Messages): Seq[SummaryListRow] =
     list.map { item =>
       val itemType = if (item.itemType == "P") "Purchase" else "Import"
       val category = PurchaseOrImportType.codeToType.getOrElse(item.goodsDescriptionCategory, "Unknown")
-      val symbol = item.currencyCode.map(symbolFor(_, currencyConfig)).getOrElse("")
+      val symbol = item.currencyCode.map(CurrencyResolver.symbolForCode(_, currencyConfig)).getOrElse("")
       val amount = symbol + amountFormat(item.deductibleVatAmount)
 
       SummaryListRowViewModel(
@@ -49,11 +42,5 @@ object ViewPurchaseImportListSummary extends Logging {
             .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
         )
       )
-    }
-
-  private def symbolFor(code: String, currencyConfig: Map[String, Seq[Currency]]): String =
-    currencyConfig.values.flatten.find(_.code == code).map(_.symbol).getOrElse {
-      logger.warn(s"No currency symbol configured for currency code: $code")
-      ""
     }
 }

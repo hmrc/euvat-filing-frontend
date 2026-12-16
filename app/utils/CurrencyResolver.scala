@@ -16,12 +16,13 @@
 
 package utils
 
-import models.UserAnswers
+import models.{PurchaseImport, UserAnswers}
 import pages.imports.ImportCurrencyPage
 import pages.purchase.RefundingCurrencyPage
+import play.api.Logging
 import play.api.i18n.Messages
 
-object CurrencyResolver {
+object CurrencyResolver extends Logging {
 
   /** Return (currencyName, currencySymbol) for the user's selected or default currency for the refunding country. Falls back to ("", "€") when
     * nothing is available.
@@ -53,4 +54,18 @@ object CurrencyResolver {
       }
       .getOrElse(default)
   }
+
+  /** Return the symbol for a currency code (e.g. "EUR" -> "€"). Falls back to "" and logs a warning if the code isn't configured. */
+  def symbolForCode(code: String, config: Map[String, Seq[Currency]]): String =
+    config.values.flatten.find(_.code == code).map(_.symbol).getOrElse {
+      logger.warn(s"No currency symbol configured for currency code: $code")
+      ""
+    }
+
+  /** Return the symbol for a total across items: only when all items share one currency, otherwise "". */
+  def symbolForTotal(items: List[PurchaseImport], config: Map[String, Seq[Currency]]): String =
+    items.flatMap(_.currencyCode).distinct match {
+      case List(code) => symbolForCode(code, config)
+      case _          => ""
+    }
 }

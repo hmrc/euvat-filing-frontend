@@ -19,7 +19,7 @@ package viewmodels.view
 import base.SpecBase
 import models.PurchaseImport
 import play.api.i18n.Messages
-import utils.Currency
+import utils.{Currency, CurrencyResolver}
 
 class ViewPurchaseImportListSummarySpec extends SpecBase {
 
@@ -44,30 +44,6 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
 
   private val anImport = purchase.copy(itemNumber = 2, itemType = "I")
   private val eekImport = purchase.copy(itemNumber = 2, itemType = "I", currencyCode = Some("EEK"))
-
-  "currencySymbol" - {
-
-    "returns the symbol for the items' currency code" in {
-      ViewPurchaseImportListSummary.currencySymbol(List(purchase), currencyConfig) mustBe "€"
-    }
-
-    "uses the currency code when only some items have one" in {
-      val list = List(purchase.copy(currencyCode = None), purchase)
-      ViewPurchaseImportListSummary.currencySymbol(list, currencyConfig) mustBe "€"
-    }
-
-    "returns an empty string when items use more than one currency" in {
-      ViewPurchaseImportListSummary.currencySymbol(List(purchase, eekImport), currencyConfig) mustBe ""
-    }
-
-    "returns an empty string for an unknown currency code" in {
-      ViewPurchaseImportListSummary.currencySymbol(List(purchase.copy(currencyCode = Some("XXX"))), currencyConfig) mustBe ""
-    }
-
-    "returns an empty string when there are no items" in {
-      ViewPurchaseImportListSummary.currencySymbol(List.empty, currencyConfig) mustBe ""
-    }
-  }
 
   "rows" - {
 

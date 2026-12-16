@@ -25,7 +25,7 @@ import org.mockito.Mockito.{verify, when}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.UpstreamErrorResponse
-import utils.CurrencyConfig
+import utils.{CurrencyConfig, CurrencyResolver}
 import viewmodels.view.ViewPurchaseImportListSummary
 import views.html.purchasesOrImports.PurchaseImportSummaryView
 
@@ -63,7 +63,7 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
         val view = application.injector.instanceOf[PurchaseImportSummaryView]
         val currencyConfig = application.injector.instanceOf[CurrencyConfig].currencyConfig
         val msgs = messages(application)
-        val symbol = ViewPurchaseImportListSummary.currencySymbol(response.purchaseImportList, currencyConfig)
+        val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig)
         val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig)(msgs)
 
         status(result) mustEqual OK

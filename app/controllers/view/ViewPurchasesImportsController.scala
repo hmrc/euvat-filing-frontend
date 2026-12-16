@@ -23,7 +23,7 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.CurrencyConfig
+import utils.{CurrencyConfig, CurrencyResolver}
 import viewmodels.view.ViewPurchaseImportListSummary
 import views.html.purchasesOrImports.PurchaseImportSummaryView
 
@@ -48,7 +48,7 @@ class ViewPurchasesImportsController @Inject() (
       service
         .getPurchaseImportList(PurchaseImportListRequest(applicationId))
         .map { response =>
-          val symbol = ViewPurchaseImportListSummary.currencySymbol(response.purchaseImportList, currencyConfig.currencyConfig)
+          val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig.currencyConfig)
           val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
           Ok(
             view(
