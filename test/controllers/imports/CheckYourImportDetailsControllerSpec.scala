@@ -18,12 +18,12 @@ package controllers.imports
 
 import base.SpecBase
 import models.requests.UpdateImportDetailsRequest
-import models.responses.{AddImportResponse, ApplicationResponse, ImportDetailsResponse, UpdateImportDetailsResponse}
+import models.responses.{AddImportResponse, ApplicationHeader, ApplicationResponse, GetApplicationHeaderResponse, ImportDetailsResponse, UpdateImportDetailsResponse}
 import models.{CheckMode, ImportSupplierAddress, Other, UserAnswers}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{never, times, verify, when}
+import org.mockito.Mockito.{never, times, verify, verifyNoInteractions, when}
 import pages.claim.RefundingCountryPage
 import pages.imports.*
 import play.api.Application
@@ -667,4 +667,111 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       }
     }
   }
+
+  "CheckYourImportDetailsController.viewOnly" - {
+
+    // the saved import as returned by get-import-details
+    val savedImport = ImportDetailsResponse(
+      applicationId               = 133L,
+      itemNumber                  = 4,
+      issuingDate                 = Some(LocalDateTime.of(2026, 10, 1, 0, 0)),
+      supplierName                = Some("Example Supplier"),
+      supplierAddressLine1        = Some("10 Street"),
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierCountryCode         = Some("IN"),
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.99"),
+      goodsDescriptionText        = Some("Imported equipment"),
+      hasSadReferenceNumber       = Some("true"),
+      sadReferenceNumber          = Some("SAD123"),
+      referenceInformation        = None,
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(100)),
+      vatAmount                   = Some(BigDecimal(20)),
+      deductibleVatAmount         = Some(BigDecimal(10)),
+      updateSequenceNumber        = 2
+    )
+
+    val applicationHeader = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
+
+    def viewOnlyUrl: String = routes.CheckYourImportDetailsController.viewOnly(133L, 4).url()
+
+    "must load the saved import and show it as change your answers" in {
+      when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.successful(applicationHeader))
+      when(mockEuVatRefundsService.getImportDetails(any(), any())(any())).thenReturn(Future.successful(savedImport))
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+        status(result) mustBe OK
+
+        val document = Jsoup.parse(contentAsString(result))
+        val msgs = messages(application)
+
+        document.title() mustBe "Import details - EU VAT - GOV.UK"
+        document.select("h1").text() mustBe msgs("viewImportDetails.heading")
+        document.select(".govuk-summary-list__value").text() must include("Example Supplier")
+        document.select("form").attr("action").isEmpty mustBe true
+        document.select("a.govuk-back-link").size() mustBe 1
+        document.select("button.govuk-button").isEmpty mustBe true
+
+        verifyNoInteractions(mockSessionRepository)
+
+      }
+    }
+
+    "must redirect to Journey Recovery when the applicationHeader cannot be retrieved" in {
+      when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.failed(new RuntimeException("boom")))
+      when(mockEuVatRefundsService.getImportDetails(any(), any())(any())).thenReturn(Future.successful(savedImport))
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+        verifyNoInteractions(mockSessionRepository)
+      }
+    }
+
+    "must redirect to Journey Recovery when the saved import cannot be retrieved" in {
+      when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.successful(applicationHeader))
+      when(mockEuVatRefundsService.getImportDetails(any(), any())(any())).thenReturn(Future.failed(new RuntimeException("boom")))
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+        verifyNoInteractions(mockSessionRepository)
+      }
+    }
+
+    "must redirect to Journey Recovery for a GET without session data" in {
+      val application = buildApplication(None, mock[SessionRepository])
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+  }
+
 }
