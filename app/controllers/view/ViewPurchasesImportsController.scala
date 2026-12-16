@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.view
 
 import controllers.actions.{DataRetrievalAction, IdentifierAction}
 import models.requests.PurchaseImportListRequest
