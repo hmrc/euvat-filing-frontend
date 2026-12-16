@@ -49,7 +49,7 @@ class ViewPurchasesImportsController @Inject() (
         .getPurchaseImportList(PurchaseImportListRequest(applicationId))
         .map { response =>
           val symbol = ViewPurchaseImportListSummary.currencySymbol(response.purchaseImportList, currencyConfig.currencyConfig)
-          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, symbol)
+          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
           Ok(view(rows, response.totalItems, response.totalVatClaims, symbol))
         }
         .recover { case e =>

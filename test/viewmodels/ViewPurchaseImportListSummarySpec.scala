@@ -26,7 +26,10 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
   private val application = applicationBuilder().build()
   private implicit val msgs: Messages = messages(application)
 
-  private val currencyConfig = Map("DE" -> Seq(Currency("euro", "EUR", "€")))
+  private val currencyConfig = Map(
+    "DE" -> Seq(Currency("euro", "EUR", "€")),
+    "EE" -> Seq(Currency("euro", "EUR", "€"), Currency("estonianKroon", "EEK", "kr"))
+  )
 
   private val purchase = PurchaseImport(
     itemNumber                  = 1,
@@ -40,6 +43,7 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
   )
 
   private val anImport = purchase.copy(itemNumber = 2, itemType = "I")
+  private val eekImport = purchase.copy(itemNumber = 2, itemType = "I", currencyCode = Some("EEK"))
 
   "currencySymbol" - {
 
@@ -47,9 +51,13 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
       ViewPurchaseImportListSummary.currencySymbol(List(purchase), currencyConfig) mustBe "€"
     }
 
-    "uses the first item that has a currency code" in {
+    "uses the currency code when only some items have one" in {
       val list = List(purchase.copy(currencyCode = None), purchase)
       ViewPurchaseImportListSummary.currencySymbol(list, currencyConfig) mustBe "€"
+    }
+
+    "returns an empty string when items use more than one currency" in {
+      ViewPurchaseImportListSummary.currencySymbol(List(purchase, eekImport), currencyConfig) mustBe ""
     }
 
     "returns an empty string for an unknown currency code" in {
@@ -64,7 +72,7 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
   "rows" - {
 
     "builds a row for a purchase with key, value, half-width key and a View action" in {
-      val row = ViewPurchaseImportListSummary.rows(List(purchase), "€").head
+      val row = ViewPurchaseImportListSummary.rows(List(purchase), currencyConfig).head
 
       row.key.content.asHtml.body mustBe "Purchase (Fuel)"
       row.key.classes must include("govuk-!-width-one-half")
@@ -76,18 +84,26 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
     }
 
     "labels imports as Import" in {
-      val row = ViewPurchaseImportListSummary.rows(List(anImport), "€").head
+      val row = ViewPurchaseImportListSummary.rows(List(anImport), currencyConfig).head
       row.key.content.asHtml.body mustBe "Import (Fuel)"
     }
 
+    "shows each item's own currency symbol" in {
+      val rows = ViewPurchaseImportListSummary.rows(List(purchase, eekImport), currencyConfig)
+
+      rows.head.value.content.asHtml.body mustBe "€53.00 VAT claim"
+      rows(1).value.content.asHtml.body mustBe "kr53.00 VAT claim"
+      rows(1).actions.value.items.head.visuallyHiddenText.value mustBe "import for fuel with a VAT claim of kr53.00"
+    }
+
     "has exactly one action (View) per row and no Change or Remove" in {
-      ViewPurchaseImportListSummary.rows(List(purchase, anImport), "€").foreach { row =>
+      ViewPurchaseImportListSummary.rows(List(purchase, anImport), currencyConfig).foreach { row =>
         row.actions.value.items must have size 1
       }
     }
 
     "returns no rows for an empty list" in {
-      ViewPurchaseImportListSummary.rows(List.empty, "€") mustBe empty
+      ViewPurchaseImportListSummary.rows(List.empty, currencyConfig) mustBe empty
     }
   }
 }
