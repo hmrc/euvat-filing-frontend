@@ -1,0 +1,71 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import views.html.components.*
+@import viewmodels.ClaimSummaryViewModel
+@import viewmodels.checkAnswers.CheckYourBankDetailsSummary.Row
+
+@this(
+layout: templates.Layout,
+customSummaryList: CustomSummaryList
+)
+
+@(viewModel: ClaimSummaryViewModel)(implicit request: Request[_], messages: Messages)
+
+@summaryCard(heading: String, rows: Seq[Row]) = {
+    <div class="govuk-summary-card">
+        <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title">@heading</h2>
+        </div>
+        <div class="govuk-summary-card__content">
+            @customSummaryList(rows)
+        </div>
+    </div>
+}
+
+@linkCard(keyPrefix: String, href: String) = {
+    <div class="govuk-summary-card">
+        <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title">@messages(s"$keyPrefix.heading")</h2>
+            <div class="govuk-summary-card__actions">
+                <a class="govuk-link" href="@href">
+                    @messages("site.view")<span class="govuk-visually-hidden"> @messages(s"$keyPrefix.hidden")</span>
+                </a>
+            </div>
+        </div>
+        <div class="govuk-summary-card__content">
+            <p class="govuk-body govuk-!-margin-bottom-0">@messages(s"$keyPrefix.body")</p>
+        </div>
+    </div>
+}
+
+@layout(
+    pageTitle    = titleNoForm(messages("claimSummary.title")),
+    backLinkUrl  = Some(controllers.routes.TaskListDashboardController.redirectToManageClaim().url),
+    backLinkText = Some(messages("claimSummary.backLink"))
+) {
+
+    <span class="govuk-caption-l">@messages("claimSummary.reference", viewModel.reference)</span>
+    <h1 class="govuk-heading-l">@messages("claimSummary.heading")</h1>
+
+@summaryCard(messages("claimSummary.claimDetails.heading"), viewModel.claimDetailsRows)
+
+@linkCard("claimSummary.purchasesAndImports", "#")
+
+@linkCard("claimSummary.supportingDocuments", "#")
+
+@summaryCard(messages("claimSummary.bankDetails.heading"), viewModel.bankDetailsRows)
+}

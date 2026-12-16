@@ -314,7 +314,6 @@ class ControllerHelpersSpec extends SpecBase {
       val updatedUA = emptyUserAnswers.set(RefundingCountryPage, "XX").success.value
       implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", updatedUA)
       implicit val messages: Messages = stubMessages()
-      
 
       val conf = play.api.Configuration(
         ConfigFactory.parseString(
