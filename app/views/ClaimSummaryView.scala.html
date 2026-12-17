@@ -65,7 +65,7 @@ customSummaryList: CustomSummaryList
 
 @linkCard("claimSummary.purchasesAndImports", controllers.view.routes.ViewPurchasesImportsController.onPageLoad(viewModel.applicationId).url)
 
-@linkCard("claimSummary.supportingDocuments", "#")
+@linkCard("claimSummary.supportingDocuments", controllers.view.routes.ViewSupportingDocumentsController.onPageLoad(viewModel.applicationId).url)
 
 @summaryCard(messages("claimSummary.bankDetails.heading"), viewModel.bankDetailsRows)
 }
