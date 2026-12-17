@@ -15,7 +15,7 @@
  *@
 
 @import views.html.components.*
-@import viewmodels.ClaimSummaryViewModel
+@import viewmodels.view.ClaimSummaryViewModel
 @import viewmodels.checkAnswers.CheckYourBankDetailsSummary.Row
 
 @this(
@@ -63,7 +63,7 @@ customSummaryList: CustomSummaryList
 
 @summaryCard(messages("claimSummary.claimDetails.heading"), viewModel.claimDetailsRows)
 
-@linkCard("claimSummary.purchasesAndImports", "#")
+@linkCard("claimSummary.purchasesAndImports", controllers.view.routes.ViewPurchasesImportsController.onPageLoad(viewModel.applicationId).url)
 
 @linkCard("claimSummary.supportingDocuments", "#")
 

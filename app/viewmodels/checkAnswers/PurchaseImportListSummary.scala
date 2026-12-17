@@ -27,7 +27,7 @@ import play.api.i18n.Messages
 import play.twirl.api.Html
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryListRow, Value}
-import utils.{ControllerHelpers, Currency}
+import utils.{Currency, CurrencyResolver}
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 import controllers.routes
@@ -58,7 +58,8 @@ object PurchaseImportListSummary {
           case Some(appId) if item.itemType == "I" => importsRoutes.CheckYourImportDetailsController.changeYourAnswers(appId, itemNumber).url
           case _                                   => routes.JourneyRecoveryController.onPageLoad().url
 
-        val currencySymbol = if (vatClaim == 0) "" else ControllerHelpers.currencySymbolFromSession(userAnswers, config)
+        val currencySymbol =
+          if (vatClaim == 0) "" else item.currencyCode.map(CurrencyResolver.symbolForCode(_, config)).getOrElse("")
 
         displaySummaryListRow(itemNumber, itemType, itemTypeCode, category, currencySymbol, vatClaim, changeOrAddDetailsHref)
       }

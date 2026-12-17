@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.view
 
 import base.SpecBase
 import config.{FrontendAppConfig, InternationalCurrencyProvider}
@@ -25,7 +25,7 @@ import org.mockito.Mockito.{verify, when}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.UpstreamErrorResponse
-import viewmodels.ClaimSummaryViewModel
+import viewmodels.view.ClaimSummaryViewModel
 import views.html.ClaimSummaryView
 
 import java.time.LocalDateTime
@@ -114,7 +114,7 @@ class ClaimSummaryControllerSpec extends SpecBase {
       running(application) {
         val result = route(application, FakeRequest(GET, claimSummaryRoute)).value
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
 
@@ -127,7 +127,7 @@ class ClaimSummaryControllerSpec extends SpecBase {
       running(application) {
         val result = route(application, FakeRequest(GET, claimSummaryRoute)).value
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
   }

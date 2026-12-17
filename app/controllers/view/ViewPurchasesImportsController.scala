@@ -14,50 +14,55 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.view
 
-import config.{FrontendAppConfig, InternationalCurrencyProvider}
 import controllers.actions.{DataRetrievalAction, IdentifierAction}
-import views.html.ClaimSummaryView
+import models.requests.PurchaseImportListRequest
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import viewmodels.ClaimSummaryViewModel
+import utils.{CurrencyConfig, CurrencyResolver}
+import viewmodels.view.ViewPurchaseImportListSummary
+import views.html.purchasesOrImports.PurchaseImportSummaryView
 
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
-class ClaimSummaryController @Inject() (
+class ViewPurchasesImportsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
   val controllerComponents: MessagesControllerComponents,
-  view: ClaimSummaryView,
   service: EuVatRefundsService,
-  currencyProvider: InternationalCurrencyProvider,
-  config: FrontendAppConfig
+  currencyConfig: CurrencyConfig,
+  view: PurchaseImportSummaryView
 )(using ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad(applicationId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    service
-      .getApplicationDetails(applicationId)
-      .map { response =>
-        response.applicationDetails.headOption match {
-          case Some(details) =>
-            Ok(view(ClaimSummaryViewModel(details, currencyProvider.currencies, config)))
-          case None =>
-            logger.error(s"No application details found for applicationId: $applicationId")
-            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+  def onPageLoad(applicationId: Long): Action[AnyContent] =
+    (identify andThen getData).async { implicit request =>
+      service
+        .getPurchaseImportList(PurchaseImportListRequest(applicationId))
+        .map { response =>
+          val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig.currencyConfig)
+          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
+          Ok(
+            view(
+              form           = None,
+              summaryList    = rows,
+              totalItems     = response.totalItems,
+              totalVatClaim  = response.totalVatClaims,
+              currencySymbol = symbol
+            )
+          )
         }
-      }
-      .recover { case ex =>
-        logger.error("Error while retrieving application details", ex)
-        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-      }
-  }
+        .recover { case e =>
+          logger.error(s"F3.9 failed for applicationId $applicationId", e)
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        }
+    }
 }

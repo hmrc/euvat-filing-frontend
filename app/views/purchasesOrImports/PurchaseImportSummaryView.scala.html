@@ -30,7 +30,8 @@
     mainErrorSummary: MainErrorSummary
 )
 
-@(form: Form[_], summaryList: Seq[SummaryListRow], totalItems: Int, totalVatClaim: BigDecimal)(implicit request: Request[_], messages: Messages)
+@(form: Option[Form[_]], summaryList: Seq[SummaryListRow], totalItems: Int, totalVatClaim: BigDecimal, currencySymbol: String = "", backLinkUrl: Option[String] = None)(implicit request: Request[_], messages: Messages)
+
 @content = {
     <p class = "govuk-body">@messages("purchaseImportSummary.details.list")</p>
     <ul class = "govuk-list govuk-list--bullet">
@@ -38,38 +39,51 @@
         <li>@messages("purchaseImportSummary.details.list2")</li>
     </ul>
 }
-@isError = @{form.error("value").isDefined}
+@isError = @{form.exists(_.error("value").isDefined)}
 @itemLabel = @{
-    if (totalItems > 1) {
-        "items"
-    } else {
+    if (totalItems == 1) {
         "item"
+    } else {
+        "items"
     }
 }
+@titleText = @{messages("purchaseImportSummary.title", totalItems, itemLabel)}
+@pageTitle = @{form.fold(titleNoForm(titleText))(f => title(f, titleText))}
 
-@layout(pageTitle = title(form, messages("purchaseImportSummary.title", totalItems, itemLabel)), useFullGrid = true, showBackLink = false) {
-    @formHelper(action = controllers.routes.PurchaseImportSummaryController.onSubmit) {
-    @mainErrorSummary(form, errorLinkOverrides = Map("value" -> "value_0"))
-        <span class="govuk-caption-l">@messages("purchaseImportSummary.caption")</span>
-        <h1 class="govuk-heading-l">@messages("purchaseImportSummary.heading", totalItems, itemLabel)</h1>
-        <p class = "govuk-body">@messages("purchaseImportSummary.p1", amountFormat(totalVatClaim))</p>
+@pageContent = {
+    <span class="govuk-caption-l">@messages("purchaseImportSummary.caption")</span>
+    <h1 class="govuk-heading-l">@messages("purchaseImportSummary.heading", totalItems, itemLabel)</h1>
+    <p class = "govuk-body">@messages("purchaseImportSummary.p1", currencySymbol + amountFormat(totalVatClaim))</p>
 
-        @govukDetails(Details(
-            summary = Text(messages("purchaseImportSummary.details.summary")),
-            content = HtmlContent(content)
-        ))
+    @govukDetails(Details(
+        summary = Text(messages("purchaseImportSummary.details.summary")),
+        content = HtmlContent(content)
+    ))
 
-        @govukSummaryList(SummaryList(rows = summaryList))
-        @govukRadios(
-            RadiosViewModel(
-                field  = form("value"),
-                legend = LegendViewModel(messages("purchaseImportSummary.add.item")).withCssClass("govuk-fieldset__legend--m"),
-                items  = Seq(
-                    RadioItem(id = Some("value_0"), value = Some("true"), content = Text(messages("site.yes"))),
-                    RadioItem(id = Some("value_1"), value = Some("false"), content = Text(messages("site.no")))
+    @govukSummaryList(SummaryList(rows = summaryList))
+}
+
+@layout(pageTitle = pageTitle, useFullGrid = true, showBackLink = form.isEmpty) {
+    @form match {
+        case Some(f) => {
+            @formHelper(action = controllers.routes.PurchaseImportSummaryController.onSubmit) {
+                @mainErrorSummary(f, errorLinkOverrides = Map("value" -> "value_0"))
+                @pageContent
+                @govukRadios(
+                    RadiosViewModel(
+                        field  = f("value"),
+                        legend = LegendViewModel(messages("purchaseImportSummary.add.item")).withCssClass("govuk-fieldset__legend--m"),
+                        items  = Seq(
+                            RadioItem(id = Some("value_0"), value = Some("true"), content = Text(messages("site.yes"))),
+                            RadioItem(id = Some("value_1"), value = Some("false"), content = Text(messages("site.no")))
+                        )
+                    )
                 )
-            )
-        )
-        @govukButton(ButtonViewModel(messages("site.continue")))
+                @govukButton(ButtonViewModel(messages("site.continue")))
+            }
+        }
+        case None => {
+            @pageContent
+        }
     }
 }

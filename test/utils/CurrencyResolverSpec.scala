@@ -18,6 +18,7 @@ package utils
 
 import base.SpecBase
 import com.typesafe.config.ConfigFactory
+import models.PurchaseImport
 import pages.claim.RefundingCountryPage
 import pages.purchase.RefundingCurrencyPage
 import play.api.Configuration
@@ -25,6 +26,24 @@ import play.api.i18n.{Lang, Messages, MessagesImpl}
 import play.api.test.Helpers.stubMessages
 
 class CurrencyResolverSpec extends SpecBase {
+
+  private val currencyConfig = Map(
+    "DE" -> Seq(Currency("euro", "EUR", "€")),
+    "EE" -> Seq(Currency("euro", "EUR", "€"), Currency("estonianKroon", "EEK", "kr"))
+  )
+
+  private val eurItem = PurchaseImport(
+    itemNumber                  = 1,
+    itemType                    = "P",
+    goodsDescriptionCategory    = "1",
+    goodsDescriptionSubCategory = Some("1.2"),
+    currencyCode                = Some("EUR"),
+    taxableAmount               = 333,
+    vatAmount                   = 222,
+    deductibleVatAmount         = 53
+  )
+
+  private val eekItem = eurItem.copy(itemNumber = 2, currencyCode = Some("EEK"))
 
   "CurrencyResolver.currencyNameAndPrefix" - {
     "must return selected currency name and symbol when present" in {
@@ -61,4 +80,38 @@ class CurrencyResolverSpec extends SpecBase {
     }
   }
 
+  "CurrencyResolver.symbolForCode" - {
+
+    "must return the symbol for a configured code" in {
+      CurrencyResolver.symbolForCode("EUR", currencyConfig) mustBe "€"
+      CurrencyResolver.symbolForCode("EEK", currencyConfig) mustBe "kr"
+    }
+
+    "must return an empty string for an unknown code" in {
+      CurrencyResolver.symbolForCode("XXX", currencyConfig) mustBe ""
+    }
+  }
+
+  "CurrencyResolver.symbolForTotal" - {
+
+    "must return the symbol when all items share one currency" in {
+      CurrencyResolver.symbolForTotal(List(eurItem, eurItem.copy(itemNumber = 2)), currencyConfig) mustBe "€"
+    }
+
+    "must use the currency code when only some items have one" in {
+      CurrencyResolver.symbolForTotal(List(eurItem.copy(currencyCode = None), eurItem), currencyConfig) mustBe "€"
+    }
+
+    "must return an empty string when items use more than one currency" in {
+      CurrencyResolver.symbolForTotal(List(eurItem, eekItem), currencyConfig) mustBe ""
+    }
+
+    "must return an empty string for an unknown currency code" in {
+      CurrencyResolver.symbolForTotal(List(eurItem.copy(currencyCode = Some("XXX"))), currencyConfig) mustBe ""
+    }
+
+    "must return an empty string when there are no items" in {
+      CurrencyResolver.symbolForTotal(List.empty, currencyConfig) mustBe ""
+    }
+  }
 }

@@ -34,8 +34,6 @@ import utils.CurrencyConfig
 import viewmodels.checkAnswers.PurchaseImportListSummary
 import views.html.purchasesOrImports.PurchaseImportSummaryView
 import views.html.purchase.CheckYourPurchaseDetailsView
-import uk.gov.hmrc.play.http.HeaderCarrierConverter
-import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -87,7 +85,7 @@ class PurchaseImportSummaryController @Inject() (
             sessionRepository.set(updatedAnswers).map { _ =>
               val summaryListRows = PurchaseImportListSummary.rows(updatedAnswers, summaryResponse.purchaseImportList, currencyConfig.currencyConfig)
               hasIncompleteRows = summaryListRows.exists(row => row.value.content.asHtml.body.contains("Incomplete"))
-              val page = view(formToRender, summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims)
+              val page = view(Some(formToRender), summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims)
               if (badRequest) BadRequest(page) else Ok(page)
             }
           }
