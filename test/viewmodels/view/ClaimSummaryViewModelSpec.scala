@@ -70,6 +70,10 @@ class ClaimSummaryViewModelSpec extends SpecBase {
 
   "ClaimSummaryViewModel" - {
 
+    "sets the applicationId from the application details" in {
+      build().applicationId mustBe 1L
+    }
+
     "sets the reference from the application number" in {
       build().reference mustBe "XI0000000001437940"
     }
