@@ -411,15 +411,13 @@ class CheckYourPurchaseDetailsController @Inject() (
 
   def viewOnly(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
-
-    val emptyAnswers: UserAnswers = UserAnswers("")
-
     euVatRefundsService
       .getApplicationHeader(applicationId)
       .flatMap { resp =>
 
         val countryCode = resp.applicationHeader.refundingCountryCode.getOrElse("")
-
+        val emptyAnswers: UserAnswers = UserAnswers("")
+        
         Future.fromTry(emptyAnswers.set(RefundingCountryPage, countryCode)).flatMap { updatedAnswers =>
           euVatRefundsService
             .getPurchaseDetails(applicationId, itemNumber)
@@ -445,7 +443,7 @@ class CheckYourPurchaseDetailsController @Inject() (
 
               val supplierAddressOpt: Option[SupplierAddress] =
                 resp.supplierAddressLine1.map(l1 => SupplierAddress(l1, resp.supplierAddressLine2, resp.supplierAddressLine3))
-              
+
               val mappedUAF: Future[UserAnswers] = clearPurchaseAnswers(updatedAnswers).flatMap { clearedAnswers =>
                 var f: Future[UserAnswers] = Future.successful(clearedAnswers)
 
@@ -495,13 +493,12 @@ class CheckYourPurchaseDetailsController @Inject() (
                       .getOrElse(None -> None)
 
                   val showCurrencyRow = CountryCode.findCountryCode(ua).exists(cc => currencyConfig.requiresCurrencySelection(cc))
-                  val isAmended = isAmendedPurchase(ua)
                   val sections = CheckYourPurchaseDetailsSummary
                     .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow, viewOnly = true)(msgs,
                                                                                                                                           request
                                                                                                                                          )
                   Ok(
-                    view(sections, None, "viewPurchaseDetails", isPostSubmission = false, isAmended = isAmended, backLink = true)
+                    view(sections, None, "viewPurchaseDetails", isPostSubmission = false, isAmended = false, backLink = true)
                   )
                 }
               }
