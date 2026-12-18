@@ -451,5 +451,15 @@ class NavigatorSpec extends SpecBase {
       }
 
     }
+
+    "in Amend mode" - {
+
+      "must go from a page that doesn't exist yet" in {
+
+        case object UnknownPage extends Page
+        navigator.nextPage(UnknownPage, AmendMode, emptyUserAnswers) mustBe
+          controllers.routes.IndexController.onPageLoad()
+      }
+    }
   }
 }
