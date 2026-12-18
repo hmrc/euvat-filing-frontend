@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package viewmodels.viewclaim
+package viewmodels.view
 
 import base.SpecBase
 import config.FrontendAppConfig
@@ -69,6 +69,10 @@ class ClaimSummaryViewModelSpec extends SpecBase {
     ClaimSummaryViewModel(d, currencies, config)
 
   "ClaimSummaryViewModel" - {
+
+    "sets the applicationId from the application details" in {
+      build().applicationId mustBe 1L
+    }
 
     "sets the reference from the application number" in {
       build().reference mustBe "XI0000000001437940"
