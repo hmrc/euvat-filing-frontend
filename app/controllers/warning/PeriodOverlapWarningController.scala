@@ -18,7 +18,7 @@ package controllers.warning
 
 import controllers.actions.*
 import controllers.claim.routes
-import models.{CheckMode, Mode, NormalMode}
+import models.{AmendMode, CheckMode, Mode, NormalMode}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
@@ -44,6 +44,7 @@ class PeriodOverlapWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(routes.ContactDetailsController.onPageLoad(NormalMode))
       case CheckMode  => Redirect(routes.CheckYourClaimDetailsController.onPageLoad())
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) //TODO: amend journey
     }
   }
 }
