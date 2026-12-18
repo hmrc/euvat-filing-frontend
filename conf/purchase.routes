@@ -141,4 +141,5 @@ POST       /change-vat-claim                                controllers.purchase
 
 GET        /check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
 POST       /check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit()
-GET        /change-your-answers/:applicationId/:itemNumber    controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int)
+GET        /change-your-answers/:applicationId/:itemNumber  controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int)
+GET        /view/:applicationId/:itemNumber                 controllers.purchase.CheckYourPurchaseDetailsController.viewOnly(applicationId: Long, itemNumber: Int)

@@ -18,8 +18,9 @@ package controllers.purchase
 
 import base.SpecBase
 import models.requests.UpdatePurchaseRequest
-import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse, UpdatePurchaseResponse}
+import models.responses.{AddPurchaseResponse, ApplicationHeader, GetApplicationHeaderResponse, PurchaseDetailsResponse, UpdatePurchaseResponse}
 import models.{Fuel, InvoiceType, SupplierAddress}
+import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import org.mockito.{ArgumentCaptor, Mockito}
@@ -35,7 +36,7 @@ import repositories.SessionRepository
 import services.EuVatRefundsService
 import utils.{Currency, CurrencyConfig}
 
-import java.time.LocalDate
+import java.time.{LocalDate, LocalDateTime}
 import scala.concurrent.Future
 
 class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar {
@@ -1011,5 +1012,110 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         stored.itemNumber mustEqual 8
       }
     }
+
+    "CheckYourImportDetailsController.viewOnly" - {
+
+      // the saved import as returned by get-import-details
+      val savedPurchase = PurchaseDetailsResponse(
+        goodsDescriptionCategory    = "1",
+        goodsDescriptionSubCategory = Some("1.2"),
+        goodsDescriptionText        = Some("Fuel"),
+        simplifiedInvoiceIndicator  = Some("false"),
+        supplierName                = Some("Example Supplier"),
+        supplierAddressLine1        = None,
+        supplierAddressLine2        = None,
+        supplierAddressLine3        = None,
+        supplierVatNumber           = None,
+        supplierTaxIdentifier       = None,
+        invoiceDate                 = None,
+        invoiceNumber               = Some("INV-1"),
+        currencyCode                = Some("EUR"),
+        taxableAmount               = Some(BigDecimal(100)),
+        vatAmount                   = Some(BigDecimal(20)),
+        deductibleVatAmount         = Some(BigDecimal(10)),
+        updateSequenceNumber        = 1
+      )
+
+      val applicationHeader = GetApplicationHeaderResponse(
+        ApplicationHeader(
+          applicationId        = 133L,
+          applicationNumber    = Some("XI0000000000815664"),
+          refundingCountryCode = Some("BG"),
+          periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+          periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+          applicationStatus    = Some("D"),
+          applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+          submissionStatus     = Some("S"),
+          updateSequenceNumber = Some(32)
+        )
+      )
+
+      def viewOnlyUrl: String = routes.CheckYourPurchaseDetailsController.viewOnly(133L, 4).url()
+
+      "must load the saved purchase and show it as Purchase details" in {
+        when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.successful(applicationHeader))
+        when(mockEuVatRefundsService.getPurchaseDetails(any(), any())(any())).thenReturn(Future.successful(savedPurchase))
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+          status(result) mustBe OK
+
+          val document = Jsoup.parse(contentAsString(result))
+          val msgs = messages(application)
+
+          document.title() mustBe "Purchase details - EU VAT - GOV.UK"
+          document.select("h1").text() mustBe msgs("viewPurchaseDetails.heading")
+          document.select(".govuk-summary-list__value").text() must include("Example Supplier")
+          document.select("form").attr("action").isEmpty mustBe true
+          document.select("a.govuk-back-link").size() mustBe 1
+          document.select("button.govuk-button").isEmpty mustBe true
+
+          verifyNoInteractions(mockSessionRepository)
+
+        }
+      }
+
+      "must redirect to Journey Recovery when the applicationHeader cannot be retrieved" in {
+        when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.failed(new RuntimeException("boom")))
+        when(mockEuVatRefundsService.getPurchaseDetails(any(), any())(any())).thenReturn(Future.successful(savedPurchase))
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+          verifyNoInteractions(mockSessionRepository)
+        }
+      }
+
+      "must redirect to Journey Recovery when the saved import cannot be retrieved" in {
+        when(mockEuVatRefundsService.getApplicationHeader(any())(any())).thenReturn(Future.successful(applicationHeader))
+        when(mockEuVatRefundsService.getPurchaseDetails(any(), any())(any())).thenReturn(Future.failed(new RuntimeException("boom")))
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+          verifyNoInteractions(mockSessionRepository)
+        }
+      }
+
+      "must redirect to Journey Recovery for a GET without session data" in {
+        val application = applicationBuilder(userAnswers = None).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, viewOnlyUrl)).value
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+    }
+
   }
 }
