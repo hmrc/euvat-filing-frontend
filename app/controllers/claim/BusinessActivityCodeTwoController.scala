@@ -18,7 +18,7 @@ package controllers.claim
 
 import controllers.actions.*
 import forms.claim.BusinessActivityCodeTwoFormProvider
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{AmendMode, CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.Navigator
 import pages.*
 import pages.claim.{BusinessActivityCodePage, BusinessActivityCodeThreePage, BusinessActivityCodeTwoPage, BusinessActivityThreePage}
@@ -127,6 +127,7 @@ class BusinessActivityCodeTwoController @Inject() (
               case models.NormalMode =>
                 if (page3.contains("ba3Page")) Redirect(routes.BusinessActivityThreeController.onPageLoad().url)
                 else Redirect(routes.BusinessActivityTwoController.onPageLoad(NormalMode).url)
+              case AmendMode => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend journey
             }
           }
         }
