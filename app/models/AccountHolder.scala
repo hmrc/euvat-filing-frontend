@@ -24,7 +24,7 @@ sealed trait AccountHolder
 
 object AccountHolder extends Enumerable.Implicits {
 
-  case object Applicant  extends WithName("applicant") with AccountHolder
+  case object Applicant      extends WithName("applicant") with AccountHolder
   case object Representative extends WithName("representative") with AccountHolder
 
   val values: Seq[AccountHolder] = Seq(

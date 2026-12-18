@@ -816,6 +816,23 @@ submitClaimSuccessful.printOrSave = Print or save this page
 submitClaimSuccessful.returnToService = To continue using this service,
 submitClaimSuccessful.returnToClaims = return to your claims
 
+claimSummary.title = Claim summary
+claimSummary.heading = Claim summary
+claimSummary.reference = Reference: {0}
+claimSummary.backLink = Back to claim an EU VAT refund
+claimSummary.refundPeriodStart.label = Refund period start date
+claimSummary.refundPeriodEnd.label = Refund period end date
+claimSummary.claimDetails.heading = Claim details
+claimSummary.purchasesAndImports.heading = Purchases and imports
+claimSummary.purchasesAndImports.body = View items you have added to this claim.
+claimSummary.purchasesAndImports.hidden = purchases and imports
+claimSummary.supportingDocuments.heading = Supporting documents
+claimSummary.supportingDocuments.body = View the supporting documents you have added to this claim.
+claimSummary.supportingDocuments.hidden = supporting documents
+claimSummary.bankDetails.heading = Bank details
+
+viewPurchasesImports.view.hidden = {0} for {1} with a VAT claim of {2}
+
 # Warning messages
 refundPeriodStartDateWarning.title = Are you sure the refund period start date is correct?
 refundPeriodStartDateWarning.heading = Are you sure the refund period start date is correct?

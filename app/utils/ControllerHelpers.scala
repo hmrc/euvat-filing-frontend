@@ -40,11 +40,13 @@ object ControllerHelpers {
     } yield (a, b)
 
   def currencyNameAndPrefix(userAnswers: UserAnswers, configCurrencyMapping: Map[String, Seq[Currency]])(implicit
-    request: DataRequest[?], messages: Messages
+    request: DataRequest[?],
+    messages: Messages
   ): (String, String) = CurrencyResolver.currencyNameAndPrefix(userAnswers, configCurrencyMapping)
 
   def currencySymbolFromSession(userAnswers: UserAnswers, configCurrencyMapping: Map[String, Seq[Currency]])(implicit
-    request: DataRequest[?], messages: Messages
+    request: DataRequest[?],
+    messages: Messages
   ): String = {
     val (_, symbol) = currencyNameAndPrefix(userAnswers, configCurrencyMapping)
     if (symbol.isEmpty) "€" else symbol
