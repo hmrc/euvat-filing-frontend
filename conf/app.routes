@@ -33,7 +33,9 @@ GET         /submit-claim/declaration                   controllers.SubmitClaimD
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
-GET         /view/claim-summary/:applicationId          controllers.ClaimSummaryController.onPageLoad(applicationId: Long)
+GET         /view/claim-summary/:applicationId          controllers.view.ClaimSummaryController.onPageLoad(applicationId: Long)
+
+GET         /view/purchases-imports/$applicationId<[0-9]+>   controllers.view.ViewPurchasesImportsController.onPageLoad(applicationId: Long)
 
 GET         /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onPageLoad(applicationId: Long)
 POST        /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onSubmit(applicationId: Long)
