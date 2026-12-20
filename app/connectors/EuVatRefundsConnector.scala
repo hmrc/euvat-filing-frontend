@@ -273,4 +273,11 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
             Future.failed(UpstreamErrorResponse(s"Failed to delete upload $reference for application $applicationId", status))
         }
       }
+
+  def amendApplication(request: AmendApplicationRequest)(implicit hc: HeaderCarrier): Future[AmendApplicationResponse] = {
+    http
+      .post(url"$euVatRefundsBaseUrl/amend-application")
+      .withBody(Json.toJson(request))
+      .execute[AmendApplicationResponse]
+  }
 }
