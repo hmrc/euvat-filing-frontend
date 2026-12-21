@@ -44,7 +44,7 @@ class PeriodOverlapWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(routes.ContactDetailsController.onPageLoad(NormalMode))
       case CheckMode  => Redirect(routes.CheckYourClaimDetailsController.onPageLoad())
-      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) //TODO: amend journey
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO: amend journey
     }
   }
 }

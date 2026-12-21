@@ -115,7 +115,7 @@ class BusinessActivityCodeThreeController @Inject() (
               } yield mode match {
                 case CheckMode  => Redirect(routes.BusinessActivityThreeController.onPageLoad())
                 case NormalMode => Redirect(navigator.nextPage(BusinessActivityCodeThreePage, mode, updatedAnswers2))
-                case AmendMode => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend journey
+                case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend journey
               }
           }
         }

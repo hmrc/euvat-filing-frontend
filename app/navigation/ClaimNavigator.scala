@@ -32,7 +32,7 @@ class ClaimNavigator @Inject() (configLanguageMapping: ConfigLanguageMapping) {
         mode match {
           case NormalMode => claimRoutes.RefundPeriodController.onPageLoad(NormalMode)
           case CheckMode  => claimRoutes.CheckYourClaimDetailsController.onPageLoad()
-          case AmendMode => controllers.routes.IndexController.onPageLoad() // TODO amend journey
+          case AmendMode  => controllers.routes.IndexController.onPageLoad() // TODO amend journey
         }
       case _ => claimRoutes.RefundingLanguageController.onPageLoad(mode)
     }

@@ -47,7 +47,7 @@ class SadReferenceNumberWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(navigator.nextPage(SadReferenceNumberPage, NormalMode, request.userAnswers))
       case CheckMode  => Redirect(routes.CheckYourImportDetailsController.onPageLoad())
-      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) //TODO amend mode journey redirect
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend mode journey redirect
     }
   }
 }

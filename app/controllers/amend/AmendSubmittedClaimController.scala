@@ -17,21 +17,33 @@
 package controllers.amend
 
 import controllers.actions.*
+import models.UserAnswers
+import models.requests.AmendApplicationRequest
+import models.responses.ApplicationResponse
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import queries.{ClaimApplicationResponseQuery, UpdateSequenceNumberQuery}
+import repositories.SessionRepository
+import services.EuVatRefundsService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.amend.AmendSubmittedClaimView
 
 import javax.inject.Inject
+import scala.concurrent.{ExecutionContext, Future}
 
 class AmendSubmittedClaimController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  service: EuVatRefundsService,
+  sessionRepository: SessionRepository,
   val controllerComponents: MessagesControllerComponents,
   view: AmendSubmittedClaimView
-) extends FrontendBaseController
-    with I18nSupport {
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
+    with I18nSupport
+    with Logging {
 
   def onPageLoad(applicationId: Long): Action[AnyContent] =
     (identify andThen getData) { implicit request =>
@@ -39,8 +51,31 @@ class AmendSubmittedClaimController @Inject() (
     }
 
   def onSubmit(applicationId: Long): Action[AnyContent] =
-    (identify andThen getData) { implicit request =>
-      // TODO DTR-10707 (F9.3): amend-application, cache new id, redirect to RA10.1
-      Redirect(controllers.amend.routes.AmendSubmittedClaimController.onPageLoad(applicationId))
+    (identify andThen getData).async { implicit request =>
+      val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.userId))
+
+      (for {
+        response <- service.getApplicationDetails(applicationId)
+        original <- response.applicationDetails.headOption
+                      .fold(Future.failed(new RuntimeException(s"No application details for applicationId: $applicationId")))(Future.successful)
+        amended <- service.amendApplication(AmendApplicationRequest(applicationId, original.updateSeqNumber))
+        updated <- Future.fromTry(
+                     userAnswers
+                       .set(
+                         ClaimApplicationResponseQuery,
+                         ApplicationResponse(
+                           applicationId     = amended.newApplicationId,
+                           applicationNumber = original.applicationNumber.getOrElse(""),
+                           updateSeqNumber   = amended.newUpdateSequenceNum
+                         )
+                       )
+                       .flatMap(_.set(UpdateSequenceNumberQuery, amended.newUpdateSequenceNum))
+                   )
+        _ <- sessionRepository.set(updated)
+      } yield Redirect(controllers.routes.IndexController.onPageLoad())) // TODO RA10.1: redirect to amend summary page
+        .recover { case ex =>
+          logger.error(s"Failed to create amendment for applicationId: $applicationId", ex)
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        }
     }
 }

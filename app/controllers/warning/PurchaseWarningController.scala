@@ -47,7 +47,7 @@ class PurchaseWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(navigator.nextPage(DescribeItemsOnInvoicePage, NormalMode, request.userAnswers))
       case CheckMode  => Redirect(routes.CheckYourPurchaseDetailsController.onPageLoad())
-      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) //TODO amend mode journey
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend mode journey
     }
   }
 }
