@@ -16,6 +16,7 @@
 
 package controllers.amend
 
+import config.FrontendAppConfig
 import controllers.actions.*
 import models.UserAnswers
 import models.requests.AmendApplicationRequest
@@ -38,6 +39,7 @@ class AmendSubmittedClaimController @Inject() (
   getData: DataRetrievalAction,
   service: EuVatRefundsService,
   sessionRepository: SessionRepository,
+  config: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
   view: AmendSubmittedClaimView
 )(implicit ec: ExecutionContext)
@@ -72,7 +74,7 @@ class AmendSubmittedClaimController @Inject() (
                        .flatMap(_.set(UpdateSequenceNumberQuery, amended.newUpdateSequenceNum))
                    )
         _ <- sessionRepository.set(updated)
-      } yield Redirect(controllers.routes.IndexController.onPageLoad())) // TODO RA10.1: redirect to amend summary page
+      } yield Redirect(config.claimDashboardUrl)) // TODO RA10.1: redirect to amend summary page
         .recover { case ex =>
           logger.error(s"Failed to create amendment for applicationId: $applicationId", ex)
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
