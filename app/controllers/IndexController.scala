@@ -40,10 +40,6 @@ class IndexController @Inject() (
 
   def onPageLoad(vrn: String, appId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
     val queryFlow = request.getQueryString("flow")
-    println(s"********** PATH: ${request.path}")
-    println(s"********** VRN: $vrn")
-    println(s"********** APPID: $appId")
-    println(s"********** QueryFlow: $queryFlow")
     val redirectCall = queryFlow match {
       case Some("view")   => controllers.view.routes.ClaimSummaryController.onPageLoad(appId)
       case Some("delete") => routes.DeleteClaimController.onPageLoad()

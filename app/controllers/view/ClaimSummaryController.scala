@@ -44,7 +44,6 @@ class ClaimSummaryController @Inject() (
     with Logging {
 
   def onPageLoad(appId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    println(s"************* applicationId: $appId")
     service
       .getApplicationDetails(appId)
       .map { response =>

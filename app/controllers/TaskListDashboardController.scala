@@ -46,11 +46,8 @@ class TaskListDashboardController @Inject() (
   def onPageLoad(): Action[AnyContent] = (identify andThen getData).async { implicit request =>
     implicit val messages: Messages = messagesApi.preferred(request)
     val originalAnswers = request.userAnswers.getOrElse(UserAnswers(request.userId))
-    println(s"************ originalAnswers: $originalAnswers")
     val taskList = taskListViewModel.buildTaskList(originalAnswers)
-    println(s"************ taskList: $taskList")
     val deleteLink = taskListViewModel.showDeleteLink(originalAnswers)
-    println(s"************ deleteLink: $deleteLink")
     request.userAnswers match {
       case Some(_) => Future.successful(Ok(view(taskList, deleteLink)))
       case None    => sessionRepository.set(originalAnswers).map(_ => Ok(view(taskList, deleteLink)))
