@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.UserAnswers
+import models.{NormalMode, UserAnswers}
 import models.requests.DeleteItemRequest
 import models.responses.{ApplicationResponse, DeleteItemResponse, ImportDetailsResponse, PurchaseDetailsResponse}
 import org.jsoup.Jsoup
@@ -223,7 +223,7 @@ class RemoveItemControllerSpec extends SpecBase {
         val request = FakeRequest(POST, submitRoute).withFormUrlEncodedBody("value" -> "true")
         val result = route(application, request).value
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustEqual routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
         val requestCaptor = ArgumentCaptor.forClass(classOf[DeleteItemRequest])
         verify(mockEuVatRefundsService).deletePurchase(requestCaptor.capture())(any())
         requestCaptor.getValue mustEqual DeleteItemRequest(111, 1, 1)
@@ -282,7 +282,7 @@ class RemoveItemControllerSpec extends SpecBase {
         val request = FakeRequest(POST, submitRoute).withFormUrlEncodedBody("value" -> "false")
         val result = route(application, request).value
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustEqual routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
         verify(mockEuVatRefundsService, never()).deletePurchase(any())(any())
         verify(mockEuVatRefundsService, never()).deleteImport(any())(any())
       }

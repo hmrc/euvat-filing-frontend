@@ -157,7 +157,7 @@ class Navigator @Inject() (
   private def navigateFromRemoveItemPage(userAnswers: UserAnswers): Call =
     (userAnswers.get(RemoveItemPage), userAnswers.get(PurchaseImportTotalItemsQuery)) match {
       case (Some(true), Some(1)) => routes.TaskListDashboardController.onPageLoad()
-      case (Some(_), _)          => routes.PurchaseImportSummaryController.onPageLoad
+      case (Some(_), _)          => routes.PurchaseImportSummaryController.onPageLoad(NormalMode)
       case _                     => routes.JourneyRecoveryController.onPageLoad()
     }
 

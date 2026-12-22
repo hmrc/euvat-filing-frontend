@@ -20,7 +20,7 @@ import base.SpecBase
 import config.FrontendAppConfig
 import models.requests.UpdateImportDetailsRequest
 import models.responses.{AddImportResponse, ApplicationResponse, ImportDetailsResponse, UpdateImportDetailsResponse}
-import models.{CheckMode, ImportSupplierAddress, Other, UserAnswers}
+import models.{CheckMode, ImportSupplierAddress, NormalMode, Other, UserAnswers}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -265,7 +265,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -666,7 +666,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())

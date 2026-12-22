@@ -19,7 +19,7 @@ package controllers.purchase
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import models.requests.UpdatePurchaseRequest
 import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
-import models.{CheckMode, InvoiceType, Mode, PurchaseOrImportType, SupplierAddress, UserAnswers}
+import models.{CheckMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierAddress, UserAnswers}
 import play.api.mvc.Call
 import pages.PurchaseImportSummaryPage
 import pages.purchase.*
@@ -272,7 +272,7 @@ class CheckYourPurchaseDetailsController @Inject() (
               updatedAnswers4 <- Future.fromTry(updatedAnswers3.remove(queries.PurchaseDetailResponseQuery))
               updatedAnswers5 <- Future.fromTry(updatedAnswers4.remove(queries.PurchaseDetailRouteQuery))
               _               <- sessionRepository.set(updatedAnswers5)
-            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad)
+            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode))
           }
           .recover { case ex =>
             logger.error("Error updating purchase details", ex)

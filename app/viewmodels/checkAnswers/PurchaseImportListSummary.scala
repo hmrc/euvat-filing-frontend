@@ -18,9 +18,8 @@ package viewmodels.checkAnswers
 
 import config.AmountFormatter.amountFormat
 import models.requests.DataRequest
-import models.{PurchaseImport, PurchaseOrImportType, UserAnswers}
+import models.{AmendMode, Mode, NormalMode, PurchaseImport, PurchaseOrImportType, UserAnswers}
 import queries.ClaimApplicationResponseQuery
-import controllers.imports.routes as importRoutes
 import controllers.purchase.routes as purchaseRoutes
 import controllers.imports.routes as importsRoutes
 import play.api.i18n.Messages
@@ -34,9 +33,9 @@ import controllers.routes
 
 object PurchaseImportListSummary {
 
-  def rows(userAnswers: UserAnswers, list: List[PurchaseImport], config: Map[String, Seq[Currency]])(implicit
-    messages: Messages,
-    request: DataRequest[?]
+  def rows(userAnswers: UserAnswers, list: List[PurchaseImport], config: Map[String, Seq[Currency]], mode: Mode = NormalMode)(implicit
+                                                                                                                              messages: Messages,
+                                                                                                                              request: DataRequest[?]
   ): Seq[SummaryListRow] = {
     val (completeClaims, incompleteClaims) = list.partition(_.deductibleVatAmount > 0) // split between incomplete and complete items
     (incompleteClaims ++ completeClaims) // display incomplete first and the completed ones
@@ -61,7 +60,7 @@ object PurchaseImportListSummary {
         val currencySymbol =
           if (vatClaim == 0) "" else item.currencyCode.map(CurrencyResolver.symbolForCode(_, config)).getOrElse("")
 
-        displaySummaryListRow(itemNumber, itemType, itemTypeCode, category, currencySymbol, vatClaim, changeOrAddDetailsHref)
+        displaySummaryListRow(itemNumber, itemType, itemTypeCode, category, currencySymbol, vatClaim, changeOrAddDetailsHref, mode)
       }
   }
 
@@ -71,13 +70,15 @@ object PurchaseImportListSummary {
                                     category: String,
                                     currencySymbol: String = "",
                                     vatClaim: BigDecimal = 0,
-                                    changeOrAddDetailsHref: String
+                                    changeOrAddDetailsHref: String,
+                                    mode: Mode
                                    )(implicit
     messages: Messages
   ): SummaryListRow = {
     val removeUrl = routes.RemoveItemController.onPageLoad(itemTypeCode, itemNumber).url
+    val canRemove = mode != AmendMode
     SummaryListRowViewModel(
-      key = itemType + " (" + category + ")",
+      key = KeyViewModel(itemType + " (" + category + ")").withCssClass("govuk-!-width-one-half"),
       value = if (vatClaim == 0) {
         Value(content = HtmlContent(Html("<strong class='govuk-tag'>Incomplete</strong>")))
       } else {
@@ -85,22 +86,22 @@ object PurchaseImportListSummary {
       },
       actions = if (vatClaim == 0) {
         Seq(
-          ActionItemViewModel("site.add", changeOrAddDetailsHref).withVisuallyHiddenText(
+          Some(ActionItemViewModel("site.add", changeOrAddDetailsHref).withVisuallyHiddenText(
             messages("purchaseImportSummary.incomplete.add.hidden", itemType, category)
-          ),
-          ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
+          )),
+          Option.when(canRemove)(ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
             messages("purchaseImportSummary.incomplete.remove.hidden", itemType, category)
-          )
-        )
+          ))
+        ).flatten
       } else {
         Seq(
-          ActionItemViewModel("site.change", changeOrAddDetailsHref).withVisuallyHiddenText(
+          Some(ActionItemViewModel("site.change", changeOrAddDetailsHref).withVisuallyHiddenText(
             messages("purchaseImportSummary.complete.change.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
-          ),
-          ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
+          )),
+          Option.when(canRemove)(ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
             messages("purchaseImportSummary.complete.remove.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
-          )
-        )
+          ))
+        ).flatten
       }
     )
   }

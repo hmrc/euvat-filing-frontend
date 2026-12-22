@@ -23,8 +23,9 @@ POST        /purchases-imports/before-you-start         controllers.BeforeYouSta
 GET         /purchases-imports/select-item              controllers.PurchaseOrImportController.onPageLoad
 POST        /purchases-imports/select-item              controllers.PurchaseOrImportController.onSubmit
 
-GET         /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onPageLoad
+GET         /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onPageLoad(mode: Mode = NormalMode)
 POST        /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onSubmit
+GET         /amend/purchases-imports                    controllers.PurchaseImportSummaryController.onPageLoad(mode: Mode = AmendMode)
 
 GET         /purchases-imports/remove-item/:itemType/$itemNumber<[0-9]+>  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
 POST        /purchases-imports/remove-item              controllers.RemoveItemController.onSubmit

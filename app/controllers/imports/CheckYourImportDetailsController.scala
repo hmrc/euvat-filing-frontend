@@ -20,7 +20,7 @@ import config.FrontendAppConfig
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import models.requests.{DataRequest, UpdateImportDetailsRequest}
 import models.responses.{AddImportResponse, ImportDetailsResponse}
-import models.{ImportSupplierAddress, Other, PurchaseOrImport, PurchaseOrImportType, UserAnswers}
+import models.{ImportSupplierAddress, NormalMode, Other, PurchaseOrImport, PurchaseOrImportType, UserAnswers}
 import pages.{PurchaseImportSummaryPage, PurchaseOrImportPage}
 import pages.imports.*
 import play.api.Logging
@@ -140,7 +140,7 @@ class CheckYourImportDetailsController @Inject() (
               withoutRoute <- Future.fromTry(withSequence.remove(ImportDetailsRouteQuery).flatMap(_.remove(ImportDetailsResponseQuery)))
               completed    <- Future.fromTry(withoutRoute.remove(PurchaseImportSummaryPage))
               _            <- sessionRepository.set(completed)
-            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad)
+            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode))
           }
           .recover { case ex =>
             logger.error("Error updating import details", ex)

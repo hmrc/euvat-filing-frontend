@@ -257,7 +257,7 @@ class NavigatorSpec extends SpecBase {
           .value
 
         navigator.nextPage(RemoveItemPage, NormalMode, answers) mustBe
-          controllers.routes.PurchaseImportSummaryController.onPageLoad
+          controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode)
       }
 
       "must go from RemoveItemPage to PurchaseImportSummaryController when 'Yes' and it's not the last item" in {
@@ -270,14 +270,14 @@ class NavigatorSpec extends SpecBase {
           .value
 
         navigator.nextPage(RemoveItemPage, NormalMode, answers) mustBe
-          controllers.routes.PurchaseImportSummaryController.onPageLoad
+          controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode)
       }
 
       "must go from RemoveItemPage to PurchaseImportSummaryController when item count is missing" in {
         val answers = userAnswers.set(RemoveItemPage, true).success.value
 
         navigator.nextPage(RemoveItemPage, NormalMode, answers) mustBe
-          controllers.routes.PurchaseImportSummaryController.onPageLoad
+          controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode)
       }
 
       "must go from RemoveItemPage to Journey Recovery when there is no answer " in {
