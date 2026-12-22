@@ -23,9 +23,16 @@ case class OptionalDataRequest[A](request: Request[A],
                                   userId: String,
                                   identifierKey: String,
                                   identifierValue: String,
+                                  isAgent: Boolean = false,
                                   userAnswers: Option[UserAnswers]
                                  )
     extends WrappedRequest[A](request)
 
-case class DataRequest[A](request: Request[A], userId: String, identifierKey: String, identifierValue: String, userAnswers: UserAnswers)
+case class DataRequest[A](request: Request[A],
+                          userId: String,
+                          identifierKey: String,
+                          identifierValue: String,
+                          isAgent: Boolean = false,
+                          userAnswers: UserAnswers
+                         )
     extends WrappedRequest[A](request)

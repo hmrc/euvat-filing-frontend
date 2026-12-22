@@ -93,7 +93,7 @@ class Navigator @Inject() (
     case AccountHolderPage                 => _ => controllers.bankdetails.routes.BankDetailsController.onPageLoad(NormalMode)
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
     case SubmitClaimDeclarationPage        => _ => routes.SubmitClaimSuccessfulController.onPageLoad
-    case _                                 => _ => controllers.routes.IndexController.onPageLoad()
+    case _                                 => _ => routes.IndexController.onPageLoad("123", 123)
   }
 
   private val checkRoutes: Page => UserAnswers => Call = {
@@ -138,7 +138,7 @@ class Navigator @Inject() (
     case AccountHolderPage                 => _ => controllers.bankdetails.routes.BankDetailsController.onPageLoad(CheckMode)
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
     case SubmitClaimDeclarationPage        => _ => routes.JourneyRecoveryController.onPageLoad()
-    case _                                 => _ => controllers.routes.IndexController.onPageLoad()
+    case _                                 => _ => routes.IndexController.onPageLoad("123", 123)
   }
 
   private def navigateFromPurchaseOrImportPage(userAnswers: UserAnswers): Call =

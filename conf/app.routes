@@ -1,7 +1,6 @@
 # microservice specific routes
 
 ->          /hmrc-frontend                              hmrcfrontend.Routes
-GET         /                                           controllers.IndexController.onPageLoad()
 GET         /assets/*file                               controllers.Assets.versioned(path="/public", file: Asset)
 GET         /language/:lang                             controllers.LanguageSwitchController.switchToLanguage(lang: String)
 GET         /refresh-session                            controllers.KeepAliveController.keepAlive()
@@ -11,11 +10,16 @@ GET         /account/sign-out                           controllers.auth.AuthCon
 GET         /account/signed-out                         controllers.auth.SignedOutController.onPageLoad()
 GET         /unauthorised                               controllers.UnauthorisedController.onPageLoad()
 
-GET         /make-claim-eu-vat-refund                   controllers.TaskListDashboardController.onPageLoad()
+GET         /make-claim                                 controllers.TaskListDashboardController.onPageLoad()
 GET         /redirect-to-manage-claim                   controllers.TaskListDashboardController.redirectToManageClaim()
 
 GET         /delete-claim                               controllers.DeleteClaimController.onPageLoad()
 POST        /delete-claim                               controllers.DeleteClaimController.onSubmit()
+
+GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
+POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
+
+GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
 GET         /purchases-imports/before-you-start         controllers.BeforeYouStartController.onPageLoad()
 POST        /purchases-imports/before-you-start         controllers.BeforeYouStartController.onSubmit()
@@ -29,10 +33,8 @@ POST        /purchases-imports/summary                  controllers.PurchaseImpo
 GET         /purchases-imports/remove-item/:itemType/$itemNumber<[0-9]+>  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
 POST        /purchases-imports/remove-item              controllers.RemoveItemController.onSubmit
 
-GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
-POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
-GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
-
-GET         /view/claim-summary/:applicationId          controllers.view.ClaimSummaryController.onPageLoad(applicationId: Long)
+GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
 
 GET         /view/purchases-imports/$applicationId<[0-9]+>   controllers.view.ViewPurchasesImportsController.onPageLoad(applicationId: Long)
+
+GET         /:vrn/:appId                                controllers.IndexController.onPageLoad(vrn: String, appId: Long)

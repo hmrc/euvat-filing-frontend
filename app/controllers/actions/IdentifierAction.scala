@@ -63,11 +63,13 @@ class AuthenticatedIdentifierAction @Inject() (
             case None => Future.successful(Redirect(routes.UnauthorisedController.onPageLoad()))
             case Some(supportedIdentifier) =>
               block(
-                IdentifierRequest(request         = request,
-                                  userId          = credentials.providerId,
-                                  identifierKey   = supportedIdentifier.key,
-                                  identifierValue = supportedIdentifier.value
-                                 )
+                IdentifierRequest(
+                  request         = request,
+                  userId          = credentials.providerId,
+                  identifierKey   = supportedIdentifier.key,
+                  identifierValue = supportedIdentifier.value,
+                  isAgent         = affinityGroup == Agent
+                )
               )
         case _ =>
           Future.failed(new UnauthorizedException("Unable to retrieve affinity, enrolments or credentials"))

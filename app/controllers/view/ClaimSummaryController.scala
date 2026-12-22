@@ -43,20 +43,21 @@ class ClaimSummaryController @Inject() (
     with I18nSupport
     with Logging {
 
-  def onPageLoad(applicationId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
+  def onPageLoad(appId: Long): Action[AnyContent] = (identify andThen getData).async { implicit request =>
+    println(s"************* applicationId: $appId")
     service
-      .getApplicationDetails(applicationId)
+      .getApplicationDetails(appId)
       .map { response =>
         response.applicationDetails.headOption match {
           case Some(details) =>
             Ok(view(ClaimSummaryViewModel(details, currencyProvider.currencies, config)))
           case None =>
-            logger.error(s"No application details found for applicationId: $applicationId")
+            logger.error(s"No application details found for applicationId: $appId")
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
       }
       .recover { case ex =>
-        logger.error("Error while retrieving application details", ex)
+        logger.error(s"Error while retrieving application details for appId: $appId", ex)
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
       }
   }
