@@ -18,7 +18,7 @@ package controllers.claim
 
 import controllers.actions.*
 import forms.claim.BusinessActivityCodeThreeFormProvider
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{AmendMode, CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.Navigator
 import pages.*
 import pages.claim.{BusinessActivityCodePage, BusinessActivityCodeThreePage, BusinessActivityCodeTwoPage}
@@ -115,6 +115,7 @@ class BusinessActivityCodeThreeController @Inject() (
               } yield mode match {
                 case CheckMode  => Redirect(routes.BusinessActivityThreeController.onPageLoad())
                 case NormalMode => Redirect(navigator.nextPage(BusinessActivityCodeThreePage, mode, updatedAnswers2))
+                case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend journey
               }
           }
         }

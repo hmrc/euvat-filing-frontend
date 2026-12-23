@@ -44,6 +44,7 @@ class Navigator @Inject() (
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call = mode match {
     case NormalMode => normalRoutes(page)(userAnswers)
     case CheckMode  => checkRoutes(page)(userAnswers)
+    case AmendMode  => amendRoutes(page)(userAnswers)
   }
 
   private val normalRoutes: Page => UserAnswers => Call = {
@@ -139,6 +140,11 @@ class Navigator @Inject() (
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
     case SubmitClaimDeclarationPage        => _ => routes.JourneyRecoveryController.onPageLoad()
     case _                                 => _ => controllers.routes.IndexController.onPageLoad()
+  }
+
+  private val amendRoutes: Page => UserAnswers => Call = {
+    // TODO RA10.1: default to the amend summary page once built
+    case _ => _ => controllers.routes.IndexController.onPageLoad()
   }
 
   private def navigateFromPurchaseOrImportPage(userAnswers: UserAnswers): Call =

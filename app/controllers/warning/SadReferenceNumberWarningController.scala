@@ -19,7 +19,7 @@ package controllers.warning
 import controllers.actions.*
 import pages.imports.SadReferenceNumberPage
 import controllers.imports.routes
-import models.{CheckMode, Mode, NormalMode}
+import models.{AmendMode, CheckMode, Mode, NormalMode}
 import navigation.Navigator
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -47,6 +47,7 @@ class SadReferenceNumberWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(navigator.nextPage(SadReferenceNumberPage, NormalMode, request.userAnswers))
       case CheckMode  => Redirect(routes.CheckYourImportDetailsController.onPageLoad())
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend mode journey redirect
     }
   }
 }

@@ -18,7 +18,7 @@ package controllers.warning
 
 import controllers.actions.*
 import controllers.purchase.routes
-import models.{CheckMode, Mode, NormalMode}
+import models.{AmendMode, CheckMode, Mode, NormalMode}
 import navigation.Navigator
 import pages.purchase.DescribeItemsOnInvoicePage
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -47,6 +47,7 @@ class PurchaseWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(navigator.nextPage(DescribeItemsOnInvoicePage, NormalMode, request.userAnswers))
       case CheckMode  => Redirect(routes.CheckYourPurchaseDetailsController.onPageLoad())
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend mode journey
     }
   }
 }

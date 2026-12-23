@@ -17,7 +17,7 @@
 package navigation
 
 import controllers.claim.routes as claimRoutes
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{AmendMode, CheckMode, Mode, NormalMode, UserAnswers}
 import pages.claim.{BusinessActivityPage, BusinessActivityTwoPage, CheckYourStateDetailsPage, CountryChangedPage}
 import play.api.mvc.Call
 import utils.{ConfigLanguageMapping, CountryCode}
@@ -32,6 +32,7 @@ class ClaimNavigator @Inject() (configLanguageMapping: ConfigLanguageMapping) {
         mode match {
           case NormalMode => claimRoutes.RefundPeriodController.onPageLoad(NormalMode)
           case CheckMode  => claimRoutes.CheckYourClaimDetailsController.onPageLoad()
+          case AmendMode  => controllers.routes.IndexController.onPageLoad() // TODO amend journey
         }
       case _ => claimRoutes.RefundingLanguageController.onPageLoad(mode)
     }

@@ -1369,4 +1369,40 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       connector.deleteUpload(133L, "ref-123").failed.futureValue shouldBe an[UpstreamErrorResponse]
     }
   }
+
+  "EuVatRefundsConnector.amendApplication" should {
+    val request = AmendApplicationRequest(applicationId = 404L, updateSequenceNumber = 4)
+    val expectedResponse = AmendApplicationResponse(newApplicationId = 405L, newUpdateSequenceNum = 1)
+
+    "call the correct URL with the JSON body and return the expected response" in {
+      reset(mockHttp, mockRequestBuilder)
+
+      when(mockHttp.post(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[AmendApplicationResponse](any(), any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      connector.amendApplication(request).futureValue shouldBe expectedResponse
+
+      verify(mockHttp).post(url"$baseUrl/amend-application")
+      val bodyCaptor: ArgumentCaptor[JsValue] = ArgumentCaptor.forClass(classOf[JsValue])
+      verify(mockRequestBuilder).withBody(bodyCaptor.capture())(any(), any(), any())
+      bodyCaptor.getValue shouldBe Json.toJson(request)
+      verify(mockRequestBuilder).execute[AmendApplicationResponse](any(), any())
+    }
+
+    "propagate failures from the HTTP client" in {
+      reset(mockHttp, mockRequestBuilder)
+      val failure = UpstreamErrorResponse("Failed to amend application", 500)
+
+      when(mockHttp.post(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.withBody(any())(any(), any(), any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[AmendApplicationResponse](any(), any()))
+        .thenReturn(Future.failed(failure))
+
+      whenReady(connector.amendApplication(request).failed) { ex =>
+        ex shouldBe failure
+      }
+    }
+  }
 }
