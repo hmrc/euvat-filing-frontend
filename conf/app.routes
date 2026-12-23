@@ -391,6 +391,9 @@ GET         /supporting-documents/uploaded-files/download/:attachmentNo     cont
 GET         /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onPageLoad(attachmentNo: Int)
 POST        /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onSubmit(attachmentNo: Int)
 
+GET         /view/supporting-documents/:appId                               controllers.view.SupportingDocumentsController.onPageLoad(appId: Long, page: Int ?= 1)
+GET         /view/supporting-documents/:appId/download/:attachmentNo        controllers.view.SupportingDocumentsController.onDownload(appId: Long, attachmentNo: Int)
+
 # Bank details
 GET         /bank-details/before-you-start                           controllers.bankdetails.BeforeYouStartBankDetailsController.onPageLoad()
 POST        /bank-details/before-you-start                           controllers.bankdetails.BeforeYouStartBankDetailsController.onSubmit()

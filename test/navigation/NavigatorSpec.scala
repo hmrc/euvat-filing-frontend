@@ -461,13 +461,23 @@ class NavigatorSpec extends SpecBase {
           controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
       }
 
-      "must go from a page that doesn't exist in the edit route map to IndexController" in {
+      "must throw error if illegal user in the edit route map to IndexController" in {
         case object UnknownPage extends Page
         val exception = intercept[IllegalAccessException] {
           navigator.nextPage(UnknownPage, CheckMode, userAnswers)
         }
 
         exception.getMessage mustBe "Missing or invalid Vrn"
+      }
+
+      "must throw error if appId missing in the edit route map to IndexController" in {
+        case object UnknownPage extends Page
+        val ua = userAnswers.set(JourneyVrnQuery, "456").success.value
+        val exception = intercept[IllegalStateException] {
+          navigator.nextPage(UnknownPage, CheckMode, ua)
+        }
+
+        exception.getMessage mustBe "Missing or invalid appId"
       }
 
     }

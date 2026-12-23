@@ -28,10 +28,20 @@
     govukButton: GovukButton
 )
 
-@(attachments: List[Attachment], totalAttachments: Int, paginationViewModel: PaginationViewModel, currentPage: Int, totalPages: Int, firstRecord: Int, maxFilesReached: Boolean)(implicit request: Request[_], messages: Messages)
+@(attachments: List[Attachment], totalAttachments: Int, paginationViewModel: PaginationViewModel, currentPage: Int, totalPages: Int, firstRecord: Int, maxFilesReached: Boolean, readOnlyApplicationId: Option[Long] = None)(implicit request: Request[_], messages: Messages)
+
+@readOnly = @{ readOnlyApplicationId.isDefined }
+
+@downloadUrl(attachment: Attachment) = @{
+    readOnlyApplicationId.fold(
+        controllers.supportingdocuments.routes.UploadedFilesController.onDownload(attachment.attachmentNumber).url
+    )(appId =>
+        controllers.view.routes.SupportingDocumentsController.onDownload(appId, attachment.attachmentNumber).url
+    )
+}
 
 @fileNameLink(attachment: Attachment) = {
-    <a class="govuk-link" href="@controllers.supportingdocuments.routes.UploadedFilesController.onDownload(attachment.attachmentNumber)">@attachment.fileName.getOrElse("")</a>
+    <a class="govuk-link" href="@downloadUrl(attachment)">@attachment.fileName.getOrElse("")</a>
 }
 
 @removeLink(attachment: Attachment) = {
@@ -49,7 +59,9 @@
     <span class="govuk-caption-l">@messages("supportingDocuments.caption")</span>
     <h1 class="govuk-heading-l">@messages("supportingDocuments.uploadedFiles.heading")</h1>
 
-    <div class="govuk-hint">@messages("supportingDocuments.uploadedFiles.hint")</div>
+    @if(!readOnly) {
+        <div class="govuk-hint">@messages("supportingDocuments.uploadedFiles.hint")</div>
+    }
 
     <p class="govuk-body">
         @if(totalAttachments == 0) {
@@ -61,19 +73,20 @@
         }
     </p>
 
-    @if(maxFilesReached) {
-        <p class="govuk-body" id="max-files-reached">@messages("supportingDocuments.uploadedFiles.error.maxFiles")</p>
-    } else {
-        @govukButton(
-            ButtonViewModel(messages(
-                if (totalAttachments == 0) "supportingDocuments.uploadedFiles.uploadFile"
-                else "supportingDocuments.uploadedFiles.uploadAnother"
-            ))
-                .asSecondaryButton()
-                .asLink(controllers.supportingdocuments.routes.UploadFileController.onPageLoad().url)
-            )
+    @if(!readOnly) {
+        @if(maxFilesReached) {
+            <p class="govuk-body" id="max-files-reached">@messages("supportingDocuments.uploadedFiles.error.maxFiles")</p>
+        } else {
+            @govukButton(
+                ButtonViewModel(messages(
+                    if (totalAttachments == 0) "supportingDocuments.uploadedFiles.uploadFile"
+                    else "supportingDocuments.uploadedFiles.uploadAnother"
+                ))
+                    .asSecondaryButton()
+                    .asLink(controllers.supportingdocuments.routes.UploadFileController.onPageLoad().url)
+                )
+        }
     }
-
     @if(totalPages > 1) {
         <p class = "govuk-body">
             @messages("supportingDocuments.uploadedFiles.pagination.viewCount", firstRecord, firstRecord + attachments.size -1, totalAttachments)
@@ -88,16 +101,14 @@
             head = Some(Seq(
                 HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.fileName"))),
                 HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.description")), classes = "govuk-!-width-one-half"),
-                HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.fileSize"))),
-                HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.action")))
-            )),
+                HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.fileSize")))
+            ) ++ (if (readOnly) Nil else Seq(HeadCell(content = Text(messages("supportingDocuments.uploadedFiles.table.action")))))),
             rows = attachments.map { attachment =>
                 Seq(
                     TableRow(content = HtmlContent(fileNameLink(attachment))),
                     TableRow(content = Text(attachment.fileDescription.filter(_.trim.nonEmpty).getOrElse(messages("site.notProvided")))),
-                    TableRow(content = Text(fileSizeInMb(attachment.fileSize))),
-                    TableRow(content = HtmlContent(removeLink(attachment)))
-                )
+                    TableRow(content = Text(fileSizeInMb(attachment.fileSize)))
+                ) ++ (if (readOnly) Nil else Seq(TableRow(content = HtmlContent(removeLink(attachment)))))
             }
         ))
     }
@@ -106,7 +117,9 @@
         @pageNavigator(paginationViewModel)
     }
 
-    @formHelper(action = controllers.supportingdocuments.routes.UploadedFilesController.onSubmit(), Symbol("autoComplete") -> "off") {
-        @govukButton(ButtonViewModel(messages("site.continue")))
+    @if(!readOnly) {
+        @formHelper(action = controllers.supportingdocuments.routes.UploadedFilesController.onSubmit(), Symbol("autoComplete") -> "off") {
+            @govukButton(ButtonViewModel(messages("site.continue")))
+        }
     }
 }

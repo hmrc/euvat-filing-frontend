@@ -65,7 +65,6 @@ class RefundingCountryController @Inject() (
     else config.countriesInEU
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
-    println(s"************ UserAnswers: ${request.userAnswers}")
     val countryCode = CountryCode.findCountryCode(request.userAnswers)
     val preparedForm = countryCode.fold(form)(code => form.fill(code))
     Ok(view(preparedForm, welshOrEnglishCountries, mode))
