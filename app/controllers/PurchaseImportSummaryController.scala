@@ -16,9 +16,10 @@
 
 package controllers
 
+import config.FrontendAppConfig
 import controllers.actions.*
 import forms.PurchaseImportSummaryFormProvider
-import models.UserAnswers
+import models.{AmendMode, Mode, NormalMode, UserAnswers}
 import models.requests.{DataRequest, PurchaseImportListRequest}
 import navigation.Navigator
 import pages.{PurchaseImportSummaryPage, PurchaseOrImportPage}
@@ -50,7 +51,8 @@ class PurchaseImportSummaryController @Inject() (
   sessionRepository: SessionRepository,
   navigator: Navigator,
   service: EuVatRefundsService,
-  viewDetails: CheckYourPurchaseDetailsView
+  viewDetails: CheckYourPurchaseDetailsView,
+  appConfig: FrontendAppConfig
 )(using ExecutionContext)
     extends FrontendBaseController
     with Logging
@@ -59,23 +61,28 @@ class PurchaseImportSummaryController @Inject() (
   val form: Form[Boolean] = formProvider()
   private var hasIncompleteRows: Boolean = false
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-    val preparedForm = request.userAnswers.get(PurchaseImportSummaryPage).fold(form)(form.fill)
-    renderSummary(userAnswers = request.userAnswers, formToRender = preparedForm, badRequest = false)
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    mode match {
+      case AmendMode => renderSummary(request.userAnswers, formToRender = None, badRequest = false, mode)
+      case _ =>
+        val preparedForm = request.userAnswers.get(PurchaseImportSummaryPage).fold(form)(form.fill)
+        renderSummary(request.userAnswers, Some(preparedForm), badRequest = false, mode)
+    }
   }
 
   def onSubmit: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     val boundForm = form.bindFromRequest()
     boundForm.fold(
-      formWithErrors => renderSummary(userAnswers = request.userAnswers, formToRender = formWithErrors, badRequest = true),
+      formWithErrors => renderSummary(request.userAnswers, Some(formWithErrors), badRequest = true, NormalMode),
       value => saveAndRedirect(value)
     )
   }
 
   private def renderSummary(
     userAnswers: UserAnswers,
-    formToRender: Form[Boolean],
-    badRequest: Boolean
+    formToRender: Option[Form[Boolean]],
+    badRequest: Boolean,
+    mode: Mode
   )(implicit request: DataRequest[AnyContent]): Future[Result] = {
     getApplicationId(userAnswers).fold(recoveryPage("Missing or invalid applicationId")) { applicationId =>
       service
@@ -83,12 +90,18 @@ class PurchaseImportSummaryController @Inject() (
         .flatMap { summaryResponse =>
           Future.fromTry(userAnswers.set(PurchaseImportTotalItemsQuery, summaryResponse.totalItems)).flatMap { updatedAnswers =>
             sessionRepository.set(updatedAnswers).map { _ =>
-              val summaryListRows = PurchaseImportListSummary.rows(updatedAnswers, summaryResponse.purchaseImportList, currencyConfig.currencyConfig)
+              val summaryListRows =
+                PurchaseImportListSummary.rows(updatedAnswers, summaryResponse.purchaseImportList, currencyConfig.currencyConfig, mode)
               hasIncompleteRows = summaryListRows.exists(row => row.value.content.asHtml.body.contains("Incomplete"))
-              val page = view(Some(formToRender), summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims)
+              val continueUrl = Option.when(mode == AmendMode)(appConfig.claimDashboardUrl) // TODO RA10.1: amend summary page
+              val page = view(formToRender, summaryListRows, summaryResponse.totalItems, summaryResponse.totalVatClaims, continueUrl = continueUrl)
               if (badRequest) BadRequest(page) else Ok(page)
             }
           }
+        }
+        .recover { case ex =>
+          logger.error(s"Failed to load purchases and imports for applicationId: $applicationId", ex)
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
     }
   }

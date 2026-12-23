@@ -19,7 +19,7 @@ package controllers.purchase
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import models.requests.UpdatePurchaseRequest
 import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
-import models.{CheckMode, InvoiceType, Mode, PurchaseOrImportType, SupplierAddress, UserAnswers}
+import models.{AmendMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierAddress, UserAnswers}
 import play.api.mvc.Call
 import pages.PurchaseImportSummaryPage
 import pages.purchase.*
@@ -56,7 +56,9 @@ class CheckYourPurchaseDetailsController @Inject() (
     with I18nSupport
     with Logging {
 
-  private def formAction(mode: Mode): Call = controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit()
+  private def formAction(mode: Mode): Call = controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(mode)
+
+  private def summaryMode(mode: Mode): Mode = if (mode == AmendMode) AmendMode else NormalMode
 
   private def currentPurchaseDetails(userAnswers: UserAnswers): PurchaseDetailsResponse = {
     val purchaseSubType = userAnswers.get(PurchaseSubTypePage)
@@ -187,7 +189,9 @@ class CheckYourPurchaseDetailsController @Inject() (
     request.userAnswers.get(PurchaseDetailRouteQuery) match
       case Some(route) =>
         Future.successful(
-          Redirect(controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(route.applicationId, route.itemNumber))
+          Redirect(
+            controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(route.applicationId, route.itemNumber, NormalMode)
+          )
         )
       case None =>
         for {
@@ -216,7 +220,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                 configPurchaseMapping,
                 currencyList.size > 1
               ),
-              formAction(CheckMode),
+              formAction(NormalMode),
               "checkYourPurchaseDetails",
               isPostSubmission = false,
               isAmended        = false
@@ -225,7 +229,7 @@ class CheckYourPurchaseDetailsController @Inject() (
         }
   }
 
-  def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
     val maybeAddResp = request.userAnswers.get(AddPurchaseResponsePage)
@@ -272,7 +276,7 @@ class CheckYourPurchaseDetailsController @Inject() (
               updatedAnswers4 <- Future.fromTry(updatedAnswers3.remove(queries.PurchaseDetailResponseQuery))
               updatedAnswers5 <- Future.fromTry(updatedAnswers4.remove(queries.PurchaseDetailRouteQuery))
               _               <- sessionRepository.set(updatedAnswers5)
-            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad)
+            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad(summaryMode(mode)))
           }
           .recover { case ex =>
             logger.error("Error updating purchase details", ex)
@@ -285,8 +289,8 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
+  def changeYourAnswers(applicationId: Long, itemNumber: Int, mode: Mode): Action[AnyContent] =
+    (identify andThen getData andThen requireData).async { implicit request =>
       implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
       request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
@@ -315,7 +319,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                                                                   showCurrencyRow
                                                                  )(msgs, request)
           Future.successful(
-            Ok(view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended))
+            Ok(view(sections, formAction(mode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended))
           )
 
         case _ =>
@@ -397,7 +401,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                   val sections = CheckYourPurchaseDetailsSummary
                     .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow)(msgs, request)
                   Ok(
-                    view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended)
+                    view(sections, formAction(mode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended)
                   )
                 }
               }
@@ -406,5 +410,5 @@ class CheckYourPurchaseDetailsController @Inject() (
               logger.error("Error fetching purchase details", ex)
               Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
             }
-  }
+    }
 }

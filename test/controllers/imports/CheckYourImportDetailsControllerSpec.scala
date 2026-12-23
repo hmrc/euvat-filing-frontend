@@ -20,7 +20,7 @@ import base.SpecBase
 import config.FrontendAppConfig
 import models.requests.UpdateImportDetailsRequest
 import models.responses.{AddImportResponse, ApplicationResponse, ImportDetailsResponse, UpdateImportDetailsResponse}
-import models.{CheckMode, ImportSupplierAddress, Other, UserAnswers}
+import models.{AmendMode, CheckMode, ImportSupplierAddress, NormalMode, Other, UserAnswers}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -245,7 +245,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(completeAnswers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
+        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
@@ -262,10 +262,10 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(savedAnswers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
+        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -303,7 +303,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(answers), repository)
 
       running(application) {
-        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value) mustBe SEE_OTHER
+        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value) mustBe SEE_OTHER
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -323,7 +323,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(answers), repository)
 
       running(application) {
-        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value) mustBe SEE_OTHER
+        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value) mustBe SEE_OTHER
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -340,7 +340,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(answers), repository)
 
       running(application) {
-        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value) mustBe SEE_OTHER
+        status(route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value) mustBe SEE_OTHER
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -354,7 +354,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(savedAnswers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
+        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
@@ -369,7 +369,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(completeAnswers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
+        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
@@ -387,7 +387,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
             if (method == GET) {
               routes.CheckYourImportDetailsController.onPageLoad().url
             } else {
-              routes.CheckYourImportDetailsController.onSubmit().url
+              routes.CheckYourImportDetailsController.onSubmit(NormalMode).url
             }
 
           val result = route(application, FakeRequest(method, url)).value
@@ -427,7 +427,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       updateSequenceNumber        = 2
     )
 
-    def changeUrl: String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4).url
+    def changeUrl: String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4, NormalMode).url
 
     // claim answers only, as on the purchases and imports summary page
     def claimAnswers: UserAnswers =
@@ -468,7 +468,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
         document.select("h1 > span.govuk-caption-l").text() mustBe msgs("import.caption")
         document.select("h1").text() mustBe s"${msgs("import.caption")} ${msgs("changeYourImportDetails.heading")}"
         document.select(".govuk-summary-list__value").text() must include("Example Supplier")
-        document.select("form").attr("action") mustBe routes.CheckYourImportDetailsController.onSubmit().url
+        document.select("form").attr("action") mustBe routes.CheckYourImportDetailsController.onSubmit(NormalMode).url
         document.select("a.govuk-back-link").size() mustBe 0
         document.select("button.govuk-button").text() mustBe msgs("site.continue")
 
@@ -611,7 +611,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(changingAnswers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(GET, routes.CheckYourImportDetailsController.changeYourAnswers(404, 5).url)).value
+        val result = route(application, FakeRequest(GET, routes.CheckYourImportDetailsController.changeYourAnswers(404, 5, NormalMode).url)).value
 
         status(result) mustBe OK
         verify(mockEuVatRefundsService).getImportDetails(org.mockito.ArgumentMatchers.eq(404L), org.mockito.ArgumentMatchers.eq(5))(any())
@@ -637,7 +637,7 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(claimAnswers), mock[SessionRepository])
 
       running(application) {
-        val result = route(application, FakeRequest(GET, routes.CheckYourImportDetailsController.changeYourAnswers(999, 4).url)).value
+        val result = route(application, FakeRequest(GET, routes.CheckYourImportDetailsController.changeYourAnswers(999, 4, NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
@@ -663,10 +663,10 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
       val application = buildApplication(Some(answers), repository)
 
       running(application) {
-        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit().url)).value
+        val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(NormalMode).url)).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad.url
+        redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url
 
         val requestCaptor = ArgumentCaptor.forClass(classOf[UpdateImportDetailsRequest])
         verify(mockEuVatRefundsService).updateImport(requestCaptor.capture())(any())
@@ -689,6 +689,38 @@ class CheckYourImportDetailsControllerSpec extends SpecBase {
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "in AmendMode" - {
+
+      def amendChangeUrl: String = routes.CheckYourImportDetailsController.changeYourAnswers(404, 4, AmendMode).url
+
+      "must post the form to the amend submit url" in {
+        val application = buildApplication(Some(changingAnswers), mock[SessionRepository])
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, amendChangeUrl)).value
+
+          status(result) mustBe OK
+          Jsoup.parse(contentAsString(result)).select("form").attr("action") mustBe
+            routes.CheckYourImportDetailsController.onSubmit(AmendMode).url
+        }
+      }
+
+      "must save the changed import and return to the amend purchases and imports page on POST" in {
+        val repository = mock[SessionRepository]
+        when(mockEuVatRefundsService.updateImport(any())(any())).thenReturn(Future.successful(UpdateImportDetailsResponse(updateSequenceNumber = 3)))
+        val answers = changingAnswers.set(ImportSuppliersNamePage, "New Supplier").success.value
+        val application = buildApplication(Some(answers), repository)
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, routes.CheckYourImportDetailsController.onSubmit(AmendMode).url)).value
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result).value mustBe controllers.routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url
+          verify(mockEuVatRefundsService).updateImport(any())(any())
+        }
       }
     }
   }

@@ -17,7 +17,7 @@
 package navigation
 
 import controllers.purchase.routes as purchaseRoutes
-import models.{CheckMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierTaxNumberCheck, UserAnswers}
+import models.{AmendMode, CheckMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierTaxNumberCheck, UserAnswers}
 import pages.purchase.*
 import play.api.mvc.Call
 import utils.{ConfigPurchaseOrImportMapping, CountryCode, CurrencyConfig}
@@ -64,6 +64,7 @@ class PurchaseNavigator @Inject() (currencyConfig: CurrencyConfig, configPurchas
         } else {
           purchaseRoutes.CheckYourPurchaseDetailsController.onPageLoad()
         }
+      case AmendMode => controllers.routes.IndexController.onPageLoad() // TODO amend journey
     }
 
   def navigateFromSupplierAddressPage(mode: Mode)(userAnswers: UserAnswers): Call = {
@@ -130,6 +131,7 @@ class PurchaseNavigator @Inject() (currencyConfig: CurrencyConfig, configPurchas
         } else {
           purchaseRoutes.CheckYourPurchaseDetailsController.onPageLoad()
         }
+      case AmendMode => controllers.routes.IndexController.onPageLoad() // TODO amend journey
     }
 
 }

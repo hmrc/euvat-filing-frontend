@@ -139,6 +139,9 @@ POST       /vat-claim                                       controllers.purchase
 GET        /change-vat-claim                                controllers.purchase.TotalVatClaimController.onPageLoad(mode: Mode = CheckMode)
 POST       /change-vat-claim                                controllers.purchase.TotalVatClaimController.onSubmit(mode: Mode = CheckMode)
 
-GET        /check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
-POST       /check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit()
-GET        /change-your-answers/:applicationId/:itemNumber    controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int)
+GET        /check-your-answers                                    controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
+POST       /check-your-answers                                    controllers.purchase.CheckYourPurchaseDetailsController.onSubmit(mode: Mode = NormalMode)
+POST       /amend/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit(mode: Mode = AmendMode)
+
+GET        /change-your-answers/:applicationId/:itemNumber        controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int, mode: Mode = NormalMode)
+GET        /amend/change-your-answers/:applicationId/:itemNumber  controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int, mode: Mode = AmendMode)

@@ -17,8 +17,9 @@
 package controllers
 
 import base.SpecBase
+import config.FrontendAppConfig
 import forms.PurchaseImportSummaryFormProvider
-import models.PurchaseImport
+import models.{AmendMode, NormalMode, PurchaseImport}
 import models.responses.{ApplicationResponse, PurchaseImportListResponse}
 import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers.any
@@ -74,7 +75,7 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad.url)
+        val request = FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url)
         val result = route(application, request).value
         status(result) mustEqual OK
         contentAsString(result) must include(routes.RemoveItemController.onPageLoad("P", 123).url)
@@ -92,13 +93,15 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val result = route(application, FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad.url)).value
+        val result = route(application, FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url)).value
         val document = Jsoup.parse(contentAsString(result))
 
         status(result) mustEqual OK
-        document.select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456).url}']").size() mustBe 1
         document
-          .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']")
+          .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, NormalMode).url}']")
+          .size() mustBe 1
+        document
+          .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123, NormalMode).url}']")
           .size() mustBe 1
       }
     }
@@ -205,5 +208,70 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
       }
     }
 
+    "in AmendMode" - {
+
+      "must use the amend url" in {
+        routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url must endWith("/amend/purchases-imports")
+      }
+
+      "return OK with Change links, no Remove links, no radios and a Continue link" in {
+        val userAnswers = emptyUserAnswers.set(ClaimApplicationResponseQuery, ApplicationResponse(111, "App1", 1)).success.value
+        when(mockEuVatRefundsService.getPurchaseImportList(any())(any())).thenReturn(Future.successful(purchaseImportResponse))
+        when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+        running(application) {
+          val config = application.injector.instanceOf[FrontendAppConfig]
+          val result = route(application, FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url)).value
+          val document = Jsoup.parse(contentAsString(result))
+
+          status(result) mustEqual OK
+
+          document
+            .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123, AmendMode).url}']")
+            .size() mustBe 1
+          document
+            .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, AmendMode).url}']")
+            .size() mustBe 1
+
+          contentAsString(result) must not include routes.RemoveItemController.onPageLoad("P", 123).url
+          contentAsString(result) must not include routes.RemoveItemController.onPageLoad("I", 456).url
+
+          document.select("input[name=value]").size() mustBe 0
+          document.select("form").size() mustBe 0
+
+          document.select(s"a[href='${config.claimDashboardUrl}']").size() mustBe 1
+        }
+      }
+
+      "redirect to JourneyRecovery when getPurchaseImportList fails" in {
+        val userAnswers = emptyUserAnswers.set(ClaimApplicationResponseQuery, ApplicationResponse(111, "App1", 1)).success.value
+        when(mockEuVatRefundsService.getPurchaseImportList(any())(any()))
+          .thenReturn(Future.failed(new RuntimeException("F3.9 failed")))
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "redirect to JourneyRecovery when there is no application id in session" in {
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(GET, routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url)).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+    }
   }
 }

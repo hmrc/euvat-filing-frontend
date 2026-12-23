@@ -18,7 +18,7 @@ package controllers.warning
 
 import controllers.actions.*
 import controllers.claim.routes
-import models.{CheckMode, Mode, NormalMode, RefundPeriod}
+import models.{AmendMode, CheckMode, Mode, NormalMode, RefundPeriod}
 import pages.claim.RefundPeriodPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -65,6 +65,7 @@ class RefundPeriodStartDateWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(routes.ContactDetailsController.onPageLoad(NormalMode))
       case CheckMode  => Redirect(routes.CheckYourClaimDetailsController.onPageLoad())
+      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO: redirect in amend journey
     }
   }
 }

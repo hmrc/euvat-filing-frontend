@@ -125,7 +125,7 @@ class TaskListViewModel @Inject() {
       } else { cannotStartStatus },
       href = if (claimDetailsDone) {
         answers.get(PurchaseImportSummaryPage) match {
-          case Some(false) => Some(controllers.routes.PurchaseImportSummaryController.onPageLoad.url)
+          case Some(false) => Some(controllers.routes.PurchaseImportSummaryController.onPageLoad(NormalMode).url)
           case _           => Some(controllers.routes.BeforeYouStartController.onPageLoad().url)
         }
       } else { None }
