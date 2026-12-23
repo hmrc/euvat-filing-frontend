@@ -97,7 +97,9 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
         val document = Jsoup.parse(contentAsString(result))
 
         status(result) mustEqual OK
-        document.select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456).url}']").size() mustBe 1
+        document
+          .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, NormalMode).url}']")
+          .size() mustBe 1
         document
           .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']")
           .size() mustBe 1
@@ -228,8 +230,12 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
 
           status(result) mustEqual OK
 
-          document.select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']").size() mustBe 1
-          document.select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456).url}']").size() mustBe 1
+          document
+            .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']")
+            .size() mustBe 1
+          document
+            .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, AmendMode).url}']")
+            .size() mustBe 1
 
           contentAsString(result) must not include routes.RemoveItemController.onPageLoad("P", 123).url
           contentAsString(result) must not include routes.RemoveItemController.onPageLoad("I", 456).url

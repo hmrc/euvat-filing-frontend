@@ -19,7 +19,7 @@ package controllers
 import config.FrontendAppConfig
 import controllers.actions.*
 import forms.PurchaseImportSummaryFormProvider
-import models.{AmendMode, NormalMode, Mode, UserAnswers}
+import models.{AmendMode, Mode, NormalMode, UserAnswers}
 import models.requests.{DataRequest, PurchaseImportListRequest}
 import navigation.Navigator
 import pages.{PurchaseImportSummaryPage, PurchaseOrImportPage}
