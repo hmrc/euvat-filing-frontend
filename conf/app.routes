@@ -37,8 +37,8 @@ GET         /view/claim-summary/:applicationId          controllers.view.ClaimSu
 
 GET         /view/purchases-imports/$applicationId<[0-9]+>   controllers.view.ViewPurchasesImportsController.onPageLoad(applicationId: Long)
 
-GET         /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onPageLoad(applicationId: Long)
-POST        /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onSubmit(applicationId: Long)
-
 GET         /view/supporting-documents/:applicationId   controllers.view.ViewSupportingDocumentsController.onPageLoad(applicationId: Long, page: Int ?= 1)
 GET         /view/supporting-documents/:applicationId/download/:attachmentNumber     controllers.view.ViewSupportingDocumentsController.onDownload(applicationId: Long, attachmentNumber: Int)
+
+GET         /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onPageLoad(applicationId: Long)
+POST        /amend/submitted-claim/:applicationId       controllers.amend.AmendSubmittedClaimController.onSubmit(applicationId: Long)
