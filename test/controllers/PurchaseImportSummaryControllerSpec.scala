@@ -101,7 +101,7 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
           .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, NormalMode).url}']")
           .size() mustBe 1
         document
-          .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']")
+          .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123, NormalMode).url}']")
           .size() mustBe 1
       }
     }
@@ -231,7 +231,7 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
           status(result) mustEqual OK
 
           document
-            .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123).url}']")
+            .select(s"a[href='${controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(111, 123, AmendMode).url}']")
             .size() mustBe 1
           document
             .select(s"a[href='${controllers.imports.routes.CheckYourImportDetailsController.changeYourAnswers(111, 456, AmendMode).url}']")

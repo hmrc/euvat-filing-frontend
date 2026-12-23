@@ -19,7 +19,7 @@ package controllers.purchase
 import base.SpecBase
 import models.requests.UpdatePurchaseRequest
 import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse, UpdatePurchaseResponse}
-import models.{Fuel, InvoiceType, SupplierAddress}
+import models.{AmendMode, Fuel, InvoiceType, NormalMode, SupplierAddress}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import org.mockito.{ArgumentCaptor, Mockito}
@@ -68,7 +68,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -99,7 +99,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -135,7 +135,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -175,7 +175,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -210,7 +210,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -245,7 +245,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -272,7 +272,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -296,7 +296,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -317,7 +317,9 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7).url
+        redirectLocation(result).value mustEqual controllers.purchase.routes.CheckYourPurchaseDetailsController
+          .changeYourAnswers(123L, 7, NormalMode)
+          .url
       }
     }
 
@@ -363,7 +365,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(ua)).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7, NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual OK
@@ -444,7 +446,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 3).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 3, NormalMode).url)
         val result = route(application, request).value
         val body = contentAsString(result)
 
@@ -523,7 +525,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(ua)).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7, NormalMode).url)
         val result = route(application, request).value
         val body = contentAsString(result)
 
@@ -627,7 +629,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 3).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 3, NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual OK
@@ -679,7 +681,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7, NormalMode).url)
         val result = route(application, request).value
         val body = contentAsString(result)
 
@@ -713,7 +715,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7, NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -753,7 +755,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -820,7 +822,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -908,7 +910,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(ua)).build()
 
       running(application) {
-        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(1L, 1).url)
+        val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(1L, 1, NormalMode).url)
         val result = route(application, request).value
         val body = contentAsString(result)
 
@@ -957,7 +959,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -1000,7 +1002,7 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit().url)
+        val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(NormalMode).url)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
@@ -1009,6 +1011,66 @@ class CheckYourPurchaseDetailsControllerSpec extends SpecBase with MockitoSugar 
         val stored = saved.get(AddPurchaseResponsePage).value
         stored.updateSequenceNumber mustBe 99
         stored.itemNumber mustEqual 8
+      }
+    }
+
+    "in AmendMode" - {
+
+      "changeYourAnswers should post the form to the amend submit url" in {
+        val ua = emptyUserAnswers
+          .set(RefundingCountryPage, "FR")
+          .success
+          .value
+          .set(queries.PurchaseDetailRouteQuery, queries.PurchaseDetailRoute(123L, 7))
+          .success
+          .value
+          .set(
+            queries.PurchaseDetailResponseQuery,
+            PurchaseDetailsResponse("1", Some("1.2"), None, None, None, None, None, None, None, None, None, None, None, None, None, None, 1)
+          )
+          .success
+          .value
+
+        val application = applicationBuilder(userAnswers = Some(ua)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(123L, 7, AmendMode).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual OK
+          contentAsString(result) must include(controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(AmendMode).url)
+        }
+      }
+
+      "onSubmit should update the purchase and return to the amend purchases and imports page" in {
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockEuVatRefundsService.updatePurchase(any())(any())) thenReturn Future.successful(
+          UpdatePurchaseResponse(updateSequenceNumber = 2)
+        )
+
+        val userAnswers = emptyUserAnswers
+          .set(PurchaseSubTypePage, "1.2")
+          .success
+          .value
+          .set(AddPurchaseResponsePage, AddPurchaseResponse(itemNumber = 8, updateSequenceNumber = 1))
+          .success
+          .value
+          .set(queries.ClaimApplicationResponseQuery, models.responses.ApplicationResponse(778, "GB778", 1))
+          .success
+          .value
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST, controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(AmendMode).url)
+          val result = route(application, request).value
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.PurchaseImportSummaryController.onPageLoad(AmendMode).url
+          verify(mockEuVatRefundsService).updatePurchase(any())(any())
+        }
       }
     }
   }
