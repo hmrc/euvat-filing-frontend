@@ -67,10 +67,10 @@ class UploadedFilesController @Inject() (
     } yield Redirect(navigator.navigateFromUploadedFilesPage())
   }
 
-  def onDownload(attachmentNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onDownload(attachmentNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     request.userAnswers.get(ClaimApplicationResponseQuery).map(_.applicationId) match {
       case None                => recoveryPage("Missing or invalid applicationId")
-      case Some(applicationId) => downloadAttachment(applicationId, attachmentNumber)
+      case Some(applicationId) => downloadAttachment(applicationId, attachmentNo)
     }
   }
 

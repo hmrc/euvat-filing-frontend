@@ -26,6 +26,7 @@ import javax.inject.Inject
 class LanguageSwitchController @Inject() (
   appConfig: FrontendAppConfig,
   languageUtils: LanguageUtils,
+
   cc: ControllerComponents
 ) extends LanguageController(languageUtils, cc) {
 

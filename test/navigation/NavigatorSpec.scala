@@ -29,7 +29,7 @@ import pages.claim.*
 import pages.imports.*
 import pages.purchase.*
 import play.api.Configuration
-import queries.PurchaseImportTotalItemsQuery
+import queries.{JourneyAppIdQuery, JourneyVrnQuery, PurchaseImportTotalItemsQuery}
 import utils.{ConfigLanguageMapping, ConfigPurchaseOrImportMapping, CurrencyConfig}
 
 class NavigatorSpec extends SpecBase {
@@ -297,7 +297,23 @@ class NavigatorSpec extends SpecBase {
 
       "must go from a page that doesn't exist in the route map to Index" in {
         case object UnknownPage extends Page
-        navigator.nextPage(UnknownPage, NormalMode, userAnswers) mustBe controllers.routes.IndexController.onPageLoad()
+        val ua = userAnswers
+          .set(JourneyVrnQuery, "123")
+          .success
+          .value
+          .set(JourneyAppIdQuery, 123)
+          .success
+          .value
+        navigator.nextPage(UnknownPage, NormalMode, ua) mustBe controllers.routes.IndexController.onPageLoad("123", 123)
+      }
+
+      "must throw error that doesn't exist in the route map to Index" in {
+        case object UnknownPage extends Page
+        val exception = intercept[IllegalAccessException] {
+          navigator.nextPage(UnknownPage, NormalMode, userAnswers)
+        }
+
+        exception.getMessage mustBe "Missing or invalid Vrn"
       }
     }
 
@@ -447,7 +463,11 @@ class NavigatorSpec extends SpecBase {
 
       "must go from a page that doesn't exist in the edit route map to IndexController" in {
         case object UnknownPage extends Page
-        navigator.nextPage(UnknownPage, CheckMode, userAnswers) mustBe controllers.routes.IndexController.onPageLoad()
+        val exception = intercept[IllegalAccessException] {
+          navigator.nextPage(UnknownPage, CheckMode, userAnswers)
+        }
+
+        exception.getMessage mustBe "Missing or invalid Vrn"
       }
 
     }

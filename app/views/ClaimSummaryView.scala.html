@@ -19,8 +19,8 @@
 @import viewmodels.checkAnswers.CheckYourBankDetailsSummary.Row
 
 @this(
-layout: templates.Layout,
-customSummaryList: CustomSummaryList
+    layout: templates.Layout,
+    customSummaryList: CustomSummaryList
 )
 
 @(viewModel: ClaimSummaryViewModel)(implicit request: Request[_], messages: Messages)
@@ -36,12 +36,12 @@ customSummaryList: CustomSummaryList
     </div>
 }
 
-@linkCard(keyPrefix: String, href: String) = {
+@linkCard(keyPrefix: String, url: String) = {
     <div class="govuk-summary-card">
         <div class="govuk-summary-card__title-wrapper">
             <h2 class="govuk-summary-card__title">@messages(s"$keyPrefix.heading")</h2>
             <div class="govuk-summary-card__actions">
-                <a class="govuk-link" href="@href">
+                <a class="govuk-link" href="@url">
                     @messages("site.view")<span class="govuk-visually-hidden"> @messages(s"$keyPrefix.hidden")</span>
                 </a>
             </div>
@@ -61,11 +61,11 @@ customSummaryList: CustomSummaryList
     <span class="govuk-caption-l">@messages("claimSummary.reference", viewModel.reference)</span>
     <h1 class="govuk-heading-l">@messages("claimSummary.heading")</h1>
 
-@summaryCard(messages("claimSummary.claimDetails.heading"), viewModel.claimDetailsRows)
+    @summaryCard(messages("claimSummary.claimDetails.heading"), viewModel.claimDetailsRows)
 
-@linkCard("claimSummary.purchasesAndImports", controllers.view.routes.ViewPurchasesImportsController.onPageLoad(viewModel.applicationId).url)
+    @linkCard("claimSummary.purchasesAndImports", controllers.view.routes.PurchasesImportsController.onPageLoad(viewModel.applicationId).url)
 
-@linkCard("claimSummary.supportingDocuments", "#")
+    @linkCard("claimSummary.supportingDocuments", "#")
 
-@summaryCard(messages("claimSummary.bankDetails.heading"), viewModel.bankDetailsRows)
+    @summaryCard(messages("claimSummary.bankDetails.heading"), viewModel.bankDetailsRows)
 }

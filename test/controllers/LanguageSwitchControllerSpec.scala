@@ -17,7 +17,6 @@
 package controllers
 
 import base.SpecBase
-import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 
 class LanguageSwitchControllerSpec extends SpecBase {
@@ -30,7 +29,7 @@ class LanguageSwitchControllerSpec extends SpecBase {
       running(application) {
         val controller = application.injector.instanceOf[controllers.LanguageSwitchController]
 
-        controller.fallbackURL mustEqual controllers.routes.IndexController.onPageLoad().url
+        controller.fallbackURL mustEqual controllers.routes.IndexController.onPageLoad("123", 123).url
 
         val langs = controller.languageMap
         langs.keySet must contain("en")

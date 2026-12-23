@@ -21,22 +21,57 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 
 class IndexControllerSpec extends SpecBase {
+  private val vrn = "500000880"
+  private val appId = 777L
 
   "Index Controller" - {
-
-    "must redirect to the task list dashboard and display the correct view for a GET" in {
-
+    "must redirect to the task list dashboard and display the correct view for new claim" in {
       val application = applicationBuilder(userAnswers = None).build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
-
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(vrn, appId).url + "?flow=new")
         val result = route(application, request).value
 
-        status(result) `mustEqual` SEE_OTHER
-
-        redirectLocation(result).value mustBe controllers.routes.TaskListDashboardController.onPageLoad().url
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustBe routes.TaskListDashboardController.onPageLoad().url
       }
     }
+
+    "must redirect to the task list dashboard and display the correct view for view claim" in {
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(vrn, appId).url + "?flow=view")
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustBe controllers.view.routes.ClaimSummaryController.onPageLoad(appId).url
+      }
+    }
+
+    "must redirect to the task list dashboard and display the correct view for delete claim" in {
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(vrn, appId).url + "?flow=delete")
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustBe routes.DeleteClaimController.onPageLoad().url
+      }
+    }
+
+    "must redirect to the task list dashboard and display the correct view for amend claim" in {
+      val application = applicationBuilder(userAnswers = None).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.IndexController.onPageLoad(vrn, appId).url + "?flow=amend")
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustBe routes.TaskListDashboardController.onPageLoad().url
+      }
+    }
+
   }
 }

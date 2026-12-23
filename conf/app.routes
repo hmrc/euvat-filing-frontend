@@ -13,6 +13,7 @@ GET         /unauthorised                               controllers.Unauthorised
 
 GET         /make-claim                                 controllers.TaskListDashboardController.onPageLoad()
 GET         /redirect-to-manage-claim                   controllers.TaskListDashboardController.redirectToManageClaim()
+GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
 
 GET         /delete-claim                               controllers.DeleteClaimController.onPageLoad()
 POST        /delete-claim                               controllers.DeleteClaimController.onSubmit()
@@ -22,17 +23,18 @@ POST        /submit-claim/declaration                   controllers.SubmitClaimD
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
 # Common for purchases and imports
-GET         /purchases-imports/before-you-start         controllers.BeforeYouStartController.onPageLoad()
-POST        /purchases-imports/before-you-start         controllers.BeforeYouStartController.onSubmit()
+GET         /purchases-imports/before-you-start                   controllers.BeforeYouStartController.onPageLoad()
+POST        /purchases-imports/before-you-start                   controllers.BeforeYouStartController.onSubmit()
 
-GET         /purchases-imports/select-item              controllers.PurchaseOrImportController.onPageLoad
-POST        /purchases-imports/select-item              controllers.PurchaseOrImportController.onSubmit
+GET         /purchases-imports/select-item                        controllers.PurchaseOrImportController.onPageLoad
+POST        /purchases-imports/select-item                        controllers.PurchaseOrImportController.onSubmit
 
-GET         /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onPageLoad
-POST        /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onSubmit
+GET         /purchases-imports/summary                            controllers.PurchaseImportSummaryController.onPageLoad
+POST        /purchases-imports/summary                            controllers.PurchaseImportSummaryController.onSubmit
+GET         /view/purchases-imports/:appId                        controllers.view.PurchasesImportsController.onPageLoad(appId: Long)
 
 GET         /purchases-imports/remove-item/:itemType/:itemNumber  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
-POST        /purchases-imports/remove-item              controllers.RemoveItemController.onSubmit
+POST        /purchases-imports/remove-item                        controllers.RemoveItemController.onSubmit
 
 # Claim details
 GET         /claim-details/eu-member-state                        controllers.claim.RefundingCountryController.onPageLoad(mode: Mode = NormalMode)
@@ -97,7 +99,7 @@ GET        /purchase/category                                        controllers
 POST       /purchase/category                                        controllers.purchase.PurchaseTypeController.onSubmit(mode: Mode = NormalMode)
 GET        /purchase/change-category                                 controllers.purchase.PurchaseTypeController.onPageLoad(mode: Mode = CheckMode)
 POST       /purchase/change-category                                 controllers.purchase.PurchaseTypeController.onSubmit(mode: Mode = CheckMode)
-GET        /purchase/category/:applicationId/:itemNumber             controllers.purchase.PurchaseTypeController.addDetails(applicationId: Long, itemNumber: Int)
+GET        /purchase/category/:appId/:itemNo                         controllers.purchase.PurchaseTypeController.addDetails(appId: Long, itemNo: Int)
 
 GET        /purchase/fuel-use                                        controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "fuel-use", mode: Mode = NormalMode)
 POST       /purchase/fuel-use                                        controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "fuel-use", mode: Mode = NormalMode)
@@ -236,14 +238,14 @@ POST       /purchase/change-vat-claim                                controllers
 
 GET        /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
 POST       /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit()
-GET        /purchase/change-your-answers/:applicationId/:itemNumber    controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int)
+GET        /purchase/change-your-answers/:appId/:itemNo              controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
 
 # Import details
 GET        /import/category                                    controllers.imports.ImportTypeController.onPageLoad(mode: Mode = NormalMode)
 POST       /import/category                                    controllers.imports.ImportTypeController.onSubmit(mode: Mode = NormalMode)
 GET        /import/change-category                             controllers.imports.ImportTypeController.onPageLoad(mode: Mode = CheckMode)
 POST       /import/change-category                             controllers.imports.ImportTypeController.onSubmit(mode: Mode = CheckMode)
-GET        /import/category/:applicationId/:itemNumber         controllers.imports.ImportTypeController.addDetails(applicationId: Long, itemNumber: Int)
+GET        /import/category/:appId/:itemNo                     controllers.imports.ImportTypeController.addDetails(appId: Long, itemNo: Int)
 
 GET        /import/fuel-use                                    controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "fuel", mode: Mode = NormalMode)
 POST       /import/fuel-use                                    controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "fuel", mode: Mode = NormalMode)
@@ -367,27 +369,27 @@ POST       /import/change-vat-claim                            controllers.impor
 
 GET        /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onPageLoad()
 POST       /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onSubmit()
-GET        /import/change-your-answers/:applicationId/:itemNumber  controllers.imports.CheckYourImportDetailsController.changeYourAnswers(applicationId: Long, itemNumber: Int)
+GET        /import/change-your-answers/:appId/:itemNo          controllers.imports.CheckYourImportDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
 
 # Supporting documents
-GET         /supporting-documents/before-you-start                           controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onPageLoad()
-POST        /supporting-documents/before-you-start                           controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onSubmit()
+GET         /supporting-documents/before-you-start                          controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onPageLoad()
+POST        /supporting-documents/before-you-start                          controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onSubmit()
 
-GET         /supporting-documents/any-documents                              controllers.supportingdocuments.AnyDocumentsController.onPageLoad()
-POST        /supporting-documents/any-documents                              controllers.supportingdocuments.AnyDocumentsController.onSubmit()
+GET         /supporting-documents/any-documents                             controllers.supportingdocuments.AnyDocumentsController.onPageLoad()
+POST        /supporting-documents/any-documents                             controllers.supportingdocuments.AnyDocumentsController.onSubmit()
 
-GET         /supporting-documents/upload-file                                controllers.supportingdocuments.UploadFileController.onPageLoad()
+GET         /supporting-documents/upload-file                               controllers.supportingdocuments.UploadFileController.onPageLoad()
 
-GET         /supporting-documents/your-file                                  controllers.supportingdocuments.YourFileController.onPageLoad()
-POST        /supporting-documents/your-file                                  controllers.supportingdocuments.YourFileController.onSubmit()
-GET         /supporting-documents/your-file/remove                           controllers.supportingdocuments.YourFileController.onRemove()
+GET         /supporting-documents/your-file                                 controllers.supportingdocuments.YourFileController.onPageLoad()
+POST        /supporting-documents/your-file                                 controllers.supportingdocuments.YourFileController.onSubmit()
+GET         /supporting-documents/your-file/remove                          controllers.supportingdocuments.YourFileController.onRemove()
 
-GET         /supporting-documents/uploaded-files                             controllers.supportingdocuments.UploadedFilesController.onPageLoad(page: Int ?= 1)
-POST        /supporting-documents/uploaded-files                             controllers.supportingdocuments.UploadedFilesController.onSubmit()
-GET         /supporting-documents/uploaded-files/download/:attachmentNumber  controllers.supportingdocuments.UploadedFilesController.onDownload(attachmentNumber: Int)
+GET         /supporting-documents/uploaded-files                            controllers.supportingdocuments.UploadedFilesController.onPageLoad(page: Int ?= 1)
+POST        /supporting-documents/uploaded-files                            controllers.supportingdocuments.UploadedFilesController.onSubmit()
+GET         /supporting-documents/uploaded-files/download/:attachmentNo     controllers.supportingdocuments.UploadedFilesController.onDownload(attachmentNo: Int)
 
-GET         /supporting-documents/remove-file/$attachmentNumber<[0-9]+>      controllers.supportingdocuments.RemoveFileController.onPageLoad(attachmentNumber: Int)
-POST        /supporting-documents/remove-file/$attachmentNumber<[0-9]+>      controllers.supportingdocuments.RemoveFileController.onSubmit(attachmentNumber: Int)
+GET         /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onPageLoad(attachmentNo: Int)
+POST        /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onSubmit(attachmentNo: Int)
 
 # Bank details
 GET         /bank-details/before-you-start                           controllers.bankdetails.BeforeYouStartBankDetailsController.onPageLoad()
@@ -462,7 +464,5 @@ POST        /warning/sad-reference-number                       controllers.warn
 GET         /warning/change-sad-reference-number                controllers.warning.SadReferenceNumberWarningController.onPageLoad(mode: Mode = CheckMode)
 POST        /warning/change-sad-reference-number                controllers.warning.SadReferenceNumberWarningController.onSubmit(mode: Mode = CheckMode)
 
-GET         /view/claim/:appId                                  controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
-
-GET         /view/purchases-imports/$applicationId<[0-9]+>      controllers.view.ViewPurchasesImportsController.onPageLoad(applicationId: Long)
+# Please keep this URL at the very bottom of this file
 GET         /:vrn/:appId                                        controllers.IndexController.onPageLoad(vrn: String, appId: Long)

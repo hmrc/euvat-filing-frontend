@@ -218,26 +218,25 @@ class PurchaseTypeController @Inject() (
       _               <- sessionRepository.set(updatedAnswers2)
     } yield updatedAnswers2
 
-  def addDetails(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  def addDetails(appId: Long, itemNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-      val ua = request.userAnswers
+    val ua = request.userAnswers
 
-      euVatRefundsService
-        .getPurchaseDetails(applicationId, itemNumber)
-        .flatMap { response =>
-          for {
-            purchaseType   <- Future.fromTry(resolvePurchaseType(response, itemNumber))
-            clearedAnswers <- Future.fromTry(clearStaleAnswers(ua, pagesToRemoveAnswers))
-            loadedAnswers  <- Future.fromTry(loadPurchase(clearedAnswers, response, purchaseType, itemNumber))
-            _              <- sessionRepository.set(loadedAnswers)
-          } yield Ok(renderView(form.fill(purchaseType), NormalMode))
-        }
-        .recover { case ex =>
-          logger.error(s"Error fetching purchase details for item $itemNumber", ex)
-          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-        }
+    euVatRefundsService
+      .getPurchaseDetails(appId, itemNo)
+      .flatMap { response =>
+        for {
+          purchaseType   <- Future.fromTry(resolvePurchaseType(response, itemNo))
+          clearedAnswers <- Future.fromTry(clearStaleAnswers(ua, pagesToRemoveAnswers))
+          loadedAnswers  <- Future.fromTry(loadPurchase(clearedAnswers, response, purchaseType, itemNo))
+          _              <- sessionRepository.set(loadedAnswers)
+        } yield Ok(renderView(form.fill(purchaseType), NormalMode))
+      }
+      .recover { case ex =>
+        logger.error(s"Error fetching purchase details for item $itemNo", ex)
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+      }
   }
 
   private val pagesToRemoveAnswers: List[Settable[_]] = List(
