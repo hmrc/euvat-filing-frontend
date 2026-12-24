@@ -953,4 +953,37 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       service.deleteUpload(133L, "ref-123").failed.futureValue mustEqual failure
     }
   }
+
+  "EuVatRefundsService.getApplicationHeader" - {
+    val applicationId = 133L
+    val expectedResponse = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
+
+    "should return the submission date and time from the connector" in {
+      when(mockConnector.getApplicationHeader(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getApplicationHeader(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getApplicationHeader(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getApplicationHeader(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
 }
