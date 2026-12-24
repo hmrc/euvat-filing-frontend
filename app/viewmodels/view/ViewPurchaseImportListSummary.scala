@@ -37,10 +37,21 @@ object ViewPurchaseImportListSummary {
       SummaryListRowViewModel(
         key   = KeyViewModel(Text(s"$itemType ($category)")).withCssClass("govuk-!-width-one-half"),
         value = Value(content = Text(s"$amount VAT claim")),
-        actions = Seq(
-          ActionItemViewModel("site.view", "#") // TODO: RA9.2 / RA9.3 routes
-            .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
-        )
+        actions = if (item.itemType == "P") {
+          Seq(
+            ActionItemViewModel("site.view",
+                                controllers.view.routes.SupportingDocumentsController.onPageLoad(item.itemNumber).url
+                               ) // TODO: RA9.2 / RA9.3 routes - Purchase link
+              .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
+          )
+        } else {
+          Seq(
+            ActionItemViewModel("site.view",
+                                controllers.view.routes.SupportingDocumentsController.onPageLoad(item.itemNumber).url
+                               ) // TODO: RA9.2 / RA9.3 routes - Import link
+              .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
+          )
+        }
       )
     }
 }

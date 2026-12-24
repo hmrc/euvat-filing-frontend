@@ -17,20 +17,28 @@
 package controllers
 
 import base.SpecBase
-import play.api.test.FakeRequest
+import models.UserAnswers
 import play.api.test.Helpers.*
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 
 class LanguageSwitchControllerSpec extends SpecBase {
+  val ua: UserAnswers = emptyUserAnswers
+    .set(JourneyVrnQuery, "123")
+    .success
+    .value
+    .set(JourneyAppIdQuery, 123)
+    .success
+    .value
 
   "LanguageSwitchController" - {
 
     "must return the configured fallback URL and language map" in {
-      val application = applicationBuilder().build()
+      val application = applicationBuilder(userAnswers = Some(ua)).build()
 
       running(application) {
         val controller = application.injector.instanceOf[controllers.LanguageSwitchController]
 
-        controller.fallbackURL mustEqual controllers.routes.IndexController.onPageLoad().url
+        controller.fallbackURL mustEqual routes.JourneyRecoveryController.onPageLoad().url
 
         val langs = controller.languageMap
         langs.keySet must contain("en")

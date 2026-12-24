@@ -18,22 +18,21 @@ package controllers
 
 import config.FrontendAppConfig
 import controllers.actions.*
-import models.UserAnswers
-
-import javax.inject.Inject
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import views.html.TaskListDashboardView
 import viewmodels.TaskListViewModel
+import views.html.TaskListDashboardView
 
+import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class TaskListDashboardController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  requireData: DataRequiredAction,
   sessionRepository: SessionRepository,
   appConfig: FrontendAppConfig,
   taskListViewModel: TaskListViewModel,
@@ -43,21 +42,14 @@ class TaskListDashboardController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData).async { implicit request =>
+  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     implicit val messages: Messages = messagesApi.preferred(request)
-    val originalAnswers = request.userAnswers.getOrElse(UserAnswers(request.userId))
-    val taskList = taskListViewModel.buildTaskList(originalAnswers)
-    val deleteLink = taskListViewModel.showDeleteLink(originalAnswers)
-    request.userAnswers match {
-      case Some(_) => Future.successful(Ok(view(taskList, deleteLink)))
-      case None    => sessionRepository.set(originalAnswers).map(_ => Ok(view(taskList, deleteLink)))
-    }
-  }
 
-  // Clear session before calling the manage frontend
-  def redirectToManageClaim: Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    val clearSessionAnswer = request.userAnswers.getOrElse(UserAnswers(request.userId)).clear()
-    sessionRepository.set(clearSessionAnswer).map(_ => Redirect(appConfig.claimDashboardUrl))
+    val userAnswers = request.userAnswers
+    val taskList = taskListViewModel.buildTaskList(userAnswers)
+    val deleteLink = taskListViewModel.showDeleteLink(userAnswers)
+
+    Future.successful(Ok(view(taskList, deleteLink)))
   }
 
 }

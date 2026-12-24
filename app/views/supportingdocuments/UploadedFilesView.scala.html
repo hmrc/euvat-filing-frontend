@@ -36,7 +36,7 @@
     readOnlyApplicationId.fold(
         controllers.supportingdocuments.routes.UploadedFilesController.onDownload(attachment.attachmentNumber).url
     )(appId =>
-        controllers.view.routes.ViewSupportingDocumentsController.onDownload(appId, attachment.attachmentNumber).url
+        controllers.view.routes.SupportingDocumentsController.onDownload(appId, attachment.attachmentNumber).url
     )
 }
 

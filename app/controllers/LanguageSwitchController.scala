@@ -17,8 +17,10 @@
 package controllers
 
 import config.FrontendAppConfig
+import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import play.api.i18n.Lang
 import play.api.mvc.*
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import uk.gov.hmrc.play.language.{LanguageController, LanguageUtils}
 
 import javax.inject.Inject
@@ -26,10 +28,29 @@ import javax.inject.Inject
 class LanguageSwitchController @Inject() (
   appConfig: FrontendAppConfig,
   languageUtils: LanguageUtils,
+  identify: IdentifierAction,
+  getData: DataRetrievalAction,
+  requireData: DataRequiredAction,
   cc: ControllerComponents
 ) extends LanguageController(languageUtils, cc) {
-
-  override def fallbackURL: String = routes.IndexController.onPageLoad().url
+  override def fallbackURL: String = routes.JourneyRecoveryController.onPageLoad().url
 
   override def languageMap: Map[String, Lang] = appConfig.languageMap
+
+  private val SwitchIndicatorKey = "switching-language"
+  private val FlashWithSwitchIndicator = Flash(Map(SwitchIndicatorKey -> "true"))
+  override def switchToLanguage(language: String): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
+    val enabled: Boolean = languageMap.get(language).exists(languageUtils.isLangAvailable)
+    val lang: Lang =
+      if (enabled) languageMap.getOrElse(language, languageUtils.getCurrentLang)
+      else languageUtils.getCurrentLang
+
+    val vrn: String = request.userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Missing or invalid Vrn"))
+    val appId: Long = request.userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Missing or invalid appId"))
+
+    val redirectURL: String = routes.IndexController.onPageLoad(vrn, appId).url
+
+    Redirect(redirectURL).withLang(Lang.apply(lang.code)).flashing(FlashWithSwitchIndicator)
+  }
+
 }

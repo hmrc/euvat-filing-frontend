@@ -53,8 +53,7 @@ class RemoveFileController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(attachmentNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-
+  def onPageLoad(attachmentNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     val ua = request.userAnswers
 
     ua
@@ -62,18 +61,17 @@ class RemoveFileController @Inject() (
       .map(_.applicationId)
       .fold(recoveryPage("Missing or invalid applicationId")) { applicationId =>
         service
-          .getAttachmentDetails(applicationId, attachmentNumber, ua)
+          .getAttachmentDetails(applicationId, attachmentNo, ua)
           .map(response => Ok(view(form, response)))
           .recoverWith { case e: Exception =>
-            logger.error(s"Failed to retrieve attachment for applicationId: $applicationId,attachmentNumber: $attachmentNumber", e)
+            logger.error(s"Failed to retrieve attachment for applicationId: $applicationId,attachmentNumber: $attachmentNo", e)
             recoveryPage("Get attachment failed")
           }
       }
 
   }
 
-  def onSubmit(attachmentNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-
+  def onSubmit(attachmentNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     val ua = request.userAnswers
 
     (ua.get(ClaimApplicationResponseQuery).map(_.applicationId), ua.get(UpdateSequenceNumberQuery)) match {
@@ -83,10 +81,10 @@ class RemoveFileController @Inject() (
           .fold(
             formWithErrors =>
               service
-                .getAttachmentDetails(applicationId, attachmentNumber, ua)
+                .getAttachmentDetails(applicationId, attachmentNo, ua)
                 .map(response => BadRequest(view(formWithErrors, response)))
                 .recoverWith { case e: Exception =>
-                  logger.error(s"Failed to retrieve attachment for applicationId: $applicationId, attachmentNumber: $attachmentNumber", e)
+                  logger.error(s"Failed to retrieve attachment for applicationId: $applicationId, attachmentNumber: $attachmentNo", e)
                   recoveryPage("Get attachment failed")
                 },
             value =>
@@ -94,10 +92,10 @@ class RemoveFileController @Inject() (
                 Future.successful(Redirect(navigator.nextPage(RemoveFilePage, NormalMode, request.userAnswers)))
               } else {
                 service
-                  .deleteAttachment(DeleteAttachmentRequest(applicationId, attachmentNumber, updateSequenceNumber), ua)
+                  .deleteAttachment(DeleteAttachmentRequest(applicationId, attachmentNo, updateSequenceNumber), ua)
                   .map(_ => Redirect(navigator.nextPage(RemoveFilePage, NormalMode, request.userAnswers)))
                   .recoverWith { case e: Exception =>
-                    logger.error(s"Failed to delete attachments for applicationId: $applicationId, attachmentNumber: $attachmentNumber", e)
+                    logger.error(s"Failed to delete attachments for applicationId: $applicationId, attachmentNumber: $attachmentNo", e)
                     recoveryPage("Delete attachments failed")
                   }
               }
