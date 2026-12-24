@@ -44,11 +44,12 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
 
   private val anImport = purchase.copy(itemNumber = 2, itemType = "I")
   private val eekImport = purchase.copy(itemNumber = 2, itemType = "I", currencyCode = Some("EEK"))
+  private val applicationId = 123L
 
   "rows" - {
 
     "builds a row for a purchase with key, value, half-width key and a View action" in {
-      val row = ViewPurchaseImportListSummary.rows(List(purchase), currencyConfig).head
+      val row = ViewPurchaseImportListSummary.rows(List(purchase), currencyConfig, applicationId).head
 
       row.key.content.asHtml.body mustBe "Purchase (Fuel)"
       row.key.classes must include("govuk-!-width-one-half")
@@ -56,16 +57,17 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
 
       val action = row.actions.value.items.head
       action.content.asHtml.body must include("View")
+      action.href mustBe controllers.purchase.routes.CheckYourPurchaseDetailsController.viewOnly(applicationId, purchase.itemNumber).url()
       action.visuallyHiddenText.value mustBe "purchase for fuel with a VAT claim of €53.00"
     }
 
     "labels imports as Import" in {
-      val row = ViewPurchaseImportListSummary.rows(List(anImport), currencyConfig).head
+      val row = ViewPurchaseImportListSummary.rows(List(anImport), currencyConfig, applicationId).head
       row.key.content.asHtml.body mustBe "Import (Fuel)"
     }
 
     "shows each item's own currency symbol" in {
-      val rows = ViewPurchaseImportListSummary.rows(List(purchase, eekImport), currencyConfig)
+      val rows = ViewPurchaseImportListSummary.rows(List(purchase, eekImport), currencyConfig, applicationId)
 
       rows.head.value.content.asHtml.body mustBe "€53.00 VAT claim"
       rows(1).value.content.asHtml.body mustBe "kr53.00 VAT claim"
@@ -73,13 +75,13 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
     }
 
     "has exactly one action (View) per row and no Change or Remove" in {
-      ViewPurchaseImportListSummary.rows(List(purchase, anImport), currencyConfig).foreach { row =>
+      ViewPurchaseImportListSummary.rows(List(purchase, anImport), currencyConfig, applicationId).foreach { row =>
         row.actions.value.items must have size 1
       }
     }
 
     "returns no rows for an empty list" in {
-      ViewPurchaseImportListSummary.rows(List.empty, currencyConfig) mustBe empty
+      ViewPurchaseImportListSummary.rows(List.empty, currencyConfig, applicationId) mustBe empty
     }
   }
 }

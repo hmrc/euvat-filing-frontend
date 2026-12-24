@@ -64,7 +64,7 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
         val currencyConfig = application.injector.instanceOf[CurrencyConfig].currencyConfig
         val msgs = messages(application)
         val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig)
-        val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig)(msgs)
+        val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig, applicationId)(msgs)
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(
