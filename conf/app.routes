@@ -12,7 +12,7 @@ GET         /account/signed-out                         controllers.auth.SignedO
 GET         /unauthorised                               controllers.UnauthorisedController.onPageLoad()
 
 GET         /make-claim                                 controllers.TaskListDashboardController.onPageLoad()
-GET         /redirect-to-manage-claim                   controllers.TaskListDashboardController.redirectToManageClaim()
+GET         /redirect-to-manage-claim                   controllers.IndexController.redirectToManageClaim()
 GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
 
 GET         /delete-claim                               controllers.DeleteClaimController.onPageLoad()

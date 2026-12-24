@@ -44,7 +44,7 @@
 
             <p class="govuk-body govuk-!-margin-top-6 govuk-!-display-none-print">
                 @messages("submitClaimSuccessful.returnToService")
-                <a href="@controllers.routes.TaskListDashboardController.redirectToManageClaim().url" class="govuk-link">@messages("submitClaimSuccessful.returnToClaims")</a>.
+                <a href="@routes.IndexController.redirectToManageClaim().url" class="govuk-link">@messages("submitClaimSuccessful.returnToClaims")</a>.
             </p>
         }
     }

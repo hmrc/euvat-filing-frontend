@@ -16,6 +16,7 @@
 
 package controllers
 
+import config.FrontendAppConfig
 import controllers.actions.{DataRetrievalAction, IdentifierAction}
 import models.UserAnswers
 import play.api.i18n.I18nSupport
@@ -32,6 +33,7 @@ class IndexController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   identify: IdentifierAction,
   sessionRepository: SessionRepository,
+  appConfig: FrontendAppConfig,
   getData: DataRetrievalAction
 )(using ExecutionContext)
     extends FrontendBaseController
@@ -45,7 +47,7 @@ class IndexController @Inject() (
       case Some("delete") => routes.DeleteClaimController.onPageLoad()
       case _              => routes.TaskListDashboardController.onPageLoad()
     }
-    val userAnswers = request.userAnswers.getOrElse(UserAnswers(vrn))
+    val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.userId))
 
     val updatedAnswers = for {
       answersWithVrn   <- userAnswers.set(JourneyVrnQuery, vrn)
@@ -57,4 +59,11 @@ class IndexController @Inject() (
     }
 
   }
+
+  // Clear session before calling the manage frontend
+  def redirectToManageClaim: Action[AnyContent] = (identify andThen getData).async { implicit request =>
+    val clearSessionAnswer = request.userAnswers.getOrElse(UserAnswers(request.userId)).clear()
+    sessionRepository.set(clearSessionAnswer).map(_ => Redirect(appConfig.claimDashboardUrl))
+  }
+
 }

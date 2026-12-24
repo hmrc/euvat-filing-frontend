@@ -57,7 +57,7 @@ class SubmitClaimSuccessfulControllerSpec extends SpecBase {
         document.text() must include("You submitted your claim at 9:30am GMT on 14 October 2026.")
         document.text() must include("The refunding country will email you about the progress of your claim.")
         document.select("[data-print-page]").text() mustBe "Print or save this page"
-        document.select(s"a[href='${routes.TaskListDashboardController.redirectToManageClaim().url}']").text() mustBe "return to your claims"
+        document.select(s"a[href='${routes.IndexController.redirectToManageClaim().url}']").text() mustBe "return to your claims"
         verify(mockEuVatRefundsService).getSubmissionDateTime(mockitoEq(applicationId))(any[HeaderCarrier]())
       }
     }

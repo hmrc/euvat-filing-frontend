@@ -17,17 +17,26 @@
 package controllers.auth
 
 import base.SpecBase
+import models.UserAnswers
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import views.html.auth.SignedOutView
 
 class SignedOutControllerSpec extends SpecBase {
 
   "SignedOut Controller" - {
+    val ua: UserAnswers = emptyUserAnswers
+      .set(JourneyVrnQuery, "999999")
+      .success
+      .value
+      .set(JourneyAppIdQuery, 9999L)
+      .success
+      .value
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder(userAnswers = None).build()
+      val application = applicationBuilder(userAnswers = Some(ua)).build()
 
       running(application) {
         val request = FakeRequest(GET, routes.SignedOutController.onPageLoad().url)
@@ -37,7 +46,7 @@ class SignedOutControllerSpec extends SpecBase {
         val view = application.injector.instanceOf[SignedOutView]
 
         status(result) mustEqual OK
-        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(view()(request, messages(application)).toString)
+        normalizeHtml(contentAsString(result)) mustEqual normalizeHtml(view("999999", 9999L)(request, messages(application)).toString)
       }
     }
   }

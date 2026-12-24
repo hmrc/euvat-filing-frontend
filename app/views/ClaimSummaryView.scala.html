@@ -54,7 +54,7 @@
 
 @layout(
     pageTitle    = titleNoForm(messages("claimSummary.title")),
-    backLinkUrl  = Some(controllers.routes.TaskListDashboardController.redirectToManageClaim().url),
+    backLinkUrl  = Some(routes.IndexController.redirectToManageClaim().url),
     backLinkText = Some(messages("claimSummary.backLink"))
 ) {
 
