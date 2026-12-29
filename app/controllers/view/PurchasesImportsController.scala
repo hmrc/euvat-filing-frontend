@@ -30,7 +30,7 @@ import views.html.purchasesOrImports.PurchaseImportSummaryView
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
-class ViewPurchasesImportsController @Inject() (
+class PurchasesImportsController @Inject()(
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
@@ -43,10 +43,10 @@ class ViewPurchasesImportsController @Inject() (
     with I18nSupport
     with Logging {
 
-  def onPageLoad(applicationId: Long): Action[AnyContent] =
+  def onPageLoad(appId: Long): Action[AnyContent] =
     (identify andThen getData).async { implicit request =>
       service
-        .getPurchaseImportList(PurchaseImportListRequest(applicationId))
+        .getPurchaseImportList(PurchaseImportListRequest(appId))
         .map { response =>
           val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig.currencyConfig)
           val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
@@ -61,7 +61,7 @@ class ViewPurchasesImportsController @Inject() (
           )
         }
         .recover { case e =>
-          logger.error(s"F3.9 failed for applicationId $applicationId", e)
+          logger.error(s"F3.9 failed for applicationId $appId", e)
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
     }

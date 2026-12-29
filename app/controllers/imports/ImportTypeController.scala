@@ -136,37 +136,36 @@ class ImportTypeController @Inject() (
     }
   }
 
-  def addDetails(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  def addDetails(appId: Long, itemNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-      val ua = request.userAnswers
+    val ua = request.userAnswers
 
-      euVatRefundsService
-        .getImportDetails(applicationId, itemNumber)
-        .flatMap { response =>
-          for {
-            importType     <- Future.fromTry(resolveImportType(response))
-            clearedAnswers <- Future.fromTry(clearStaleAnswers(ua, pagesToRemoveAnswers))
-            loadedAnswers  <- Future.fromTry(loadImport(clearedAnswers, response, importType, itemNumber))
-            _              <- sessionRepository.set(loadedAnswers)
-          } yield Ok(
-            view(
-              form.fill(importType),
-              NormalMode,
-              routes.ImportTypeController.onSubmit(NormalMode),
-              "importType",
-              "import.caption",
-              false,
-              legendKey = None
-            )
+    euVatRefundsService
+      .getImportDetails(appId, itemNo)
+      .flatMap { response =>
+        for {
+          importType     <- Future.fromTry(resolveImportType(response))
+          clearedAnswers <- Future.fromTry(clearStaleAnswers(ua, pagesToRemoveAnswers))
+          loadedAnswers  <- Future.fromTry(loadImport(clearedAnswers, response, importType, itemNo))
+          _              <- sessionRepository.set(loadedAnswers)
+        } yield Ok(
+          view(
+            form.fill(importType),
+            NormalMode,
+            routes.ImportTypeController.onSubmit(NormalMode),
+            "importType",
+            "import.caption",
+            false,
+            legendKey = None
           )
+        )
 
-        }
-        .recover { case ex =>
-          logger.error(s"Error fetching import details for item $itemNumber", ex)
-          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-        }
+      }
+      .recover { case ex =>
+        logger.error(s"Error fetching import details for item $itemNo", ex)
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+      }
   }
 
   private val pagesToRemoveAnswers: List[Settable[_]] = List(

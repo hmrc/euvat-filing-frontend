@@ -29,7 +29,7 @@ import views.html.supportingdocuments.UploadedFilesView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class ViewSupportingDocumentsController @Inject() (
+class SupportingDocumentsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
@@ -43,14 +43,14 @@ class ViewSupportingDocumentsController @Inject() (
     with Logging
     with AttachmentDownload {
 
-  def onPageLoad(applicationId: Long, page: Int): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    val baseUrl = routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url
+  def onPageLoad(appId: Long, page: Int): Action[AnyContent] = (identify andThen getData).async { implicit request =>
+    val baseUrl = routes.SupportingDocumentsController.onPageLoad(appId).url
     if (page < 1) Future.successful(Redirect(baseUrl))
     else
       service
         .getAllAttachments(
           GetAllAttachmentsRequest(
-            applicationId = applicationId,
+            applicationId = appId,
             orderBy       = Some(0),
             sortOrder     = Some("ASC"),
             startAt       = Some(paginationService.startAt(page)),
@@ -59,7 +59,7 @@ class ViewSupportingDocumentsController @Inject() (
         )
         .map { response =>
           val totalPages = paginationService.totalPages(response.totalAttachments)
-          if (page > totalPages && totalPages > 0) Redirect(routes.ViewSupportingDocumentsController.onPageLoad(applicationId, totalPages))
+          if (page > totalPages && totalPages > 0) Redirect(routes.SupportingDocumentsController.onPageLoad(appId, totalPages))
           else
             Ok(
               view(
@@ -70,17 +70,17 @@ class ViewSupportingDocumentsController @Inject() (
                 totalPages            = totalPages,
                 firstRecord           = paginationService.startAt(page) + 1,
                 maxFilesReached       = false,
-                readOnlyApplicationId = Some(applicationId)
+                readOnlyApplicationId = Some(appId)
               )
             )
         }
         .recover { case e: Exception =>
-          logger.error(s"Failed to retrieve attachments for applicationId: $applicationId", e)
+          logger.error(s"Failed to retrieve attachments for applicationId: $appId", e)
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
         }
   }
 
-  def onDownload(applicationId: Long, attachmentNumber: Int): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    downloadAttachment(service, applicationId, attachmentNumber)
+  def onDownload(appId: Long, attachmentNo: Int): Action[AnyContent] = (identify andThen getData).async { implicit request =>
+    downloadAttachment(service, appId, attachmentNo)
   }
 }

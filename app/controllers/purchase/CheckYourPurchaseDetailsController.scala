@@ -17,7 +17,7 @@
 package controllers.purchase
 
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
-import models.requests.UpdatePurchaseRequest
+import models.requests.{DataRequest, UpdatePurchaseRequest}
 import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
 import models.{CheckMode, InvoiceType, Mode, PurchaseOrImportType, SupplierAddress, UserAnswers}
 import play.api.mvc.Call
@@ -285,126 +285,122 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  def changeYourAnswers(appId: Long, itemNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-      request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
-        case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(applicationId, itemNumber)) =>
-          implicit val msgs = messagesApi.preferred(request)
+    request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
+      case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(appId, itemNo)) =>
+        implicit val msgs: Messages = messagesApi.preferred(request)
 
-          lazy val currencyList = CountryCode
-            .findCountryCode(request.userAnswers)
-            .flatMap(code => currencyConfig.currencyConfig.get(code))
-            .getOrElse(currencyConfig.default)
+        lazy val currencyList = CountryCode
+          .findCountryCode(request.userAnswers)
+          .flatMap(code => currencyConfig.currencyConfig.get(code))
+          .getOrElse(currencyConfig.default)
 
-          val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
-            request.userAnswers
-              .get(RefundingCurrencyPage)
-              .flatMap(code => currencyList.find(_.code == code))
-              .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
-              .orElse(Option.when(currencyList.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
-              .getOrElse(None -> None)
+        val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
+          request.userAnswers
+            .get(RefundingCurrencyPage)
+            .flatMap(code => currencyList.find(_.code == code))
+            .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
+            .orElse(Option.when(currencyList.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
+            .getOrElse(None -> None)
 
-          val showCurrencyRow = CountryCode.findCountryCode(request.userAnswers).exists(cc => currencyConfig.requiresCurrencySelection(cc))
-          val isAmended = isAmendedPurchase(request.userAnswers)
-          val sections = CheckYourPurchaseDetailsSummary.sections(request.userAnswers,
-                                                                  maybeCurrencyDisplayName,
-                                                                  maybeCurrencySymbol,
-                                                                  configPurchaseMapping,
-                                                                  showCurrencyRow
-                                                                 )(msgs, request)
-          Future.successful(
-            Ok(view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended))
-          )
+        val showCurrencyRow = CountryCode.findCountryCode(request.userAnswers).exists(cc => currencyConfig.requiresCurrencySelection(cc))
+        val isAmended = isAmendedPurchase(request.userAnswers)
+        val sections = CheckYourPurchaseDetailsSummary.sections(request.userAnswers,
+                                                                maybeCurrencyDisplayName,
+                                                                maybeCurrencySymbol,
+                                                                configPurchaseMapping,
+                                                                showCurrencyRow
+                                                               )(msgs, request)
+        Future.successful(
+          Ok(view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended))
+        )
 
-        case _ =>
-          euVatRefundsService
-            .getPurchaseDetails(applicationId, itemNumber)
-            .flatMap { resp =>
-              implicit val msgs = messagesApi.preferred(request)
+      case _ =>
+        euVatRefundsService
+          .getPurchaseDetails(appId, itemNo)
+          .flatMap { resp =>
+            implicit val msgs: Messages = messagesApi.preferred(request)
 
-              val countryCodeOpt = CountryCode.findCountryCode(request.userAnswers)
+            val countryCodeOpt = CountryCode.findCountryCode(request.userAnswers)
 
-              val currencyList = countryCodeOpt.flatMap(code => currencyConfig.currencyConfig.get(code)).getOrElse(currencyConfig.default)
+            val currencyList = countryCodeOpt.flatMap(code => currencyConfig.currencyConfig.get(code)).getOrElse(currencyConfig.default)
 
-              val purchaseTypeOpt: Option[models.PurchaseOrImportType] =
-                PurchaseOrImportType.codes.find(_._2 == resp.goodsDescriptionCategory).map(_._1)
+            val purchaseTypeOpt: Option[models.PurchaseOrImportType] =
+              PurchaseOrImportType.codes.find(_._2 == resp.goodsDescriptionCategory).map(_._1)
 
-              val invoiceTypeOpt: Option[InvoiceType] =
-                Some(
-                  if (resp.simplifiedInvoiceIndicator.exists(_.equalsIgnoreCase(true.toString))) InvoiceType.SimplifiedInvoice
-                  else InvoiceType.StandardInvoice
+            val invoiceTypeOpt: Option[InvoiceType] =
+              Some(
+                if (resp.simplifiedInvoiceIndicator.exists(_.equalsIgnoreCase(true.toString))) InvoiceType.SimplifiedInvoice
+                else InvoiceType.StandardInvoice
+              )
+            val supplierVatRegCheckOpt: Option[Boolean] =
+              Option.when(invoiceTypeOpt.contains(InvoiceType.SimplifiedInvoice))(
+                resp.supplierVatNumber.flatMap(s => Option(s).filter(_.nonEmpty)).isDefined
+              )
+
+            val supplierAddressOpt: Option[SupplierAddress] =
+              resp.supplierAddressLine1.map(l1 => SupplierAddress(l1, resp.supplierAddressLine2, resp.supplierAddressLine3))
+
+            val mappedUAF: Future[UserAnswers] = clearPurchaseAnswers(request.userAnswers).flatMap { clearedAnswers =>
+              var f: Future[UserAnswers] = Future.successful(clearedAnswers)
+
+              f = setIfPresent(f, purchaseTypeOpt, PurchaseTypePage)
+              f =
+                f.flatMap(ua => Future.fromTry(restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCategory, countryCodeOpt)))
+              f = setIfPresent(f, resp.goodsDescriptionText, DescribeItemsOnInvoicePage)
+              f = setIfPresent(f, invoiceTypeOpt, InvoiceTypePage)
+              f = setIfPresent(f, resp.invoiceNumber, InvoiceNumberPage)
+              f = setIfPresent(f, resp.invoiceDate.map(_.toLocalDate), InvoiceDatePage)
+              f = setIfPresent(f, resp.supplierName, SuppliersNamePage)
+              f = setIfPresent(f, supplierAddressOpt, SupplierAddressPage)
+              f = f.flatMap(ua => Future.fromTry(ua.remove(SupplierVatRegCheckPage)))
+              f = setIfPresent(f, supplierVatRegCheckOpt, SupplierVatRegCheckPage)
+              f = setIfPresent(f, resp.supplierVatNumber.flatMap(s => Option(s).filter(_.nonEmpty)), SupplierVatRegistrationNumberPage)
+              f = setIfPresent(f, resp.supplierTaxIdentifier.flatMap(s => Option(s).filter(_.nonEmpty)), SupplierTaxIdentifierNumberPage)
+              f = setIfPresent(f, resp.currencyCode, RefundingCurrencyPage)
+              f = setIfPresent(f, resp.taxableAmount, TotalPurchaseAmountBeforeVatPage)
+              f = setIfPresent(f, resp.vatAmount, TotalVatPaidPage)
+              f = setIfPresent(f, resp.deductibleVatAmount, TotalVatClaimPage)
+              f = f.flatMap(ua => Future.fromTry(ua.set(AddPurchaseResponsePage, AddPurchaseResponse(itemNo, resp.updateSequenceNumber))))
+
+              f = f.flatMap(ua => Future.fromTry(ua.set(PurchaseDetailResponseQuery, resp)))
+              f = f.flatMap(ua => Future.fromTry(ua.set(queries.PurchaseDetailRouteQuery, PurchaseDetailRoute(appId, itemNo))))
+
+              f
+            }
+
+            mappedUAF.flatMap { ua =>
+              implicit val reqHeader: DataRequest[AnyContent] = request
+
+              sessionRepository.set(ua).map { _ =>
+                lazy val currencyListFromUA = CountryCode
+                  .findCountryCode(ua)
+                  .flatMap(code => currencyConfig.currencyConfig.get(code))
+                  .getOrElse(currencyConfig.default)
+
+                val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
+                  ua
+                    .get(RefundingCurrencyPage)
+                    .flatMap(code => currencyListFromUA.find(_.code == code))
+                    .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
+                    .orElse(Option.when(currencyListFromUA.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
+                    .getOrElse(None -> None)
+
+                val showCurrencyRow = CountryCode.findCountryCode(ua).exists(cc => currencyConfig.requiresCurrencySelection(cc))
+                val isAmended = isAmendedPurchase(ua)
+                val sections = CheckYourPurchaseDetailsSummary
+                  .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow)(msgs, request)
+                Ok(
+                  view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended)
                 )
-              val supplierVatRegCheckOpt: Option[Boolean] =
-                Option.when(invoiceTypeOpt.contains(InvoiceType.SimplifiedInvoice))(
-                  resp.supplierVatNumber.flatMap(s => Option(s).filter(_.nonEmpty)).isDefined
-                )
-
-              val supplierAddressOpt: Option[SupplierAddress] =
-                resp.supplierAddressLine1.map(l1 => SupplierAddress(l1, resp.supplierAddressLine2, resp.supplierAddressLine3))
-
-              val mappedUAF: Future[UserAnswers] = clearPurchaseAnswers(request.userAnswers).flatMap { clearedAnswers =>
-                var f: Future[UserAnswers] = Future.successful(clearedAnswers)
-
-                f = setIfPresent(f, purchaseTypeOpt, PurchaseTypePage)
-                f = f.flatMap(ua =>
-                  Future.fromTry(
-                    restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCategory, countryCodeOpt)
-                  )
-                )
-                f = setIfPresent(f, resp.goodsDescriptionText, DescribeItemsOnInvoicePage)
-                f = setIfPresent(f, invoiceTypeOpt, InvoiceTypePage)
-                f = setIfPresent(f, resp.invoiceNumber, InvoiceNumberPage)
-                f = setIfPresent(f, resp.invoiceDate.map(_.toLocalDate), InvoiceDatePage)
-                f = setIfPresent(f, resp.supplierName, SuppliersNamePage)
-                f = setIfPresent(f, supplierAddressOpt, SupplierAddressPage)
-                f = f.flatMap(ua => Future.fromTry(ua.remove(SupplierVatRegCheckPage)))
-                f = setIfPresent(f, supplierVatRegCheckOpt, SupplierVatRegCheckPage)
-                f = setIfPresent(f, resp.supplierVatNumber.flatMap(s => Option(s).filter(_.nonEmpty)), SupplierVatRegistrationNumberPage)
-                f = setIfPresent(f, resp.supplierTaxIdentifier.flatMap(s => Option(s).filter(_.nonEmpty)), SupplierTaxIdentifierNumberPage)
-                f = setIfPresent(f, resp.currencyCode, RefundingCurrencyPage)
-                f = setIfPresent(f, resp.taxableAmount, TotalPurchaseAmountBeforeVatPage)
-                f = setIfPresent(f, resp.vatAmount, TotalVatPaidPage)
-                f = setIfPresent(f, resp.deductibleVatAmount, TotalVatClaimPage)
-                f = f.flatMap(ua => Future.fromTry(ua.set(AddPurchaseResponsePage, AddPurchaseResponse(itemNumber, resp.updateSequenceNumber))))
-
-                f = f.flatMap(ua => Future.fromTry(ua.set(PurchaseDetailResponseQuery, resp)))
-                f = f.flatMap(ua => Future.fromTry(ua.set(queries.PurchaseDetailRouteQuery, PurchaseDetailRoute(applicationId, itemNumber))))
-
-                f
-              }
-
-              mappedUAF.flatMap { ua =>
-                implicit val reqHeader = request
-
-                sessionRepository.set(ua).map { _ =>
-                  lazy val currencyListFromUA = CountryCode
-                    .findCountryCode(ua)
-                    .flatMap(code => currencyConfig.currencyConfig.get(code))
-                    .getOrElse(currencyConfig.default)
-
-                  val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
-                    ua
-                      .get(RefundingCurrencyPage)
-                      .flatMap(code => currencyListFromUA.find(_.code == code))
-                      .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
-                      .orElse(Option.when(currencyListFromUA.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
-                      .getOrElse(None -> None)
-
-                  val showCurrencyRow = CountryCode.findCountryCode(ua).exists(cc => currencyConfig.requiresCurrencySelection(cc))
-                  val isAmended = isAmendedPurchase(ua)
-                  val sections = CheckYourPurchaseDetailsSummary
-                    .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow)(msgs, request)
-                  Ok(
-                    view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended)
-                  )
-                }
               }
             }
-            .recover { case ex =>
-              logger.error("Error fetching purchase details", ex)
-              Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-            }
+          }
+          .recover { case ex =>
+            logger.error("Error fetching purchase details", ex)
+            Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+          }
   }
 }

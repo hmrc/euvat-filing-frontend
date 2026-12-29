@@ -46,13 +46,13 @@ class ControllerHelpersSpec extends SpecBase {
   private case object FailingStringPage extends QuestionPage[String] {
     override def path: JsPath = JsPath \ "failingStringPage"
 
-    override def cleanup(value: Option[String], userAnswers: models.UserAnswers) =
+    override def cleanup(value: Option[String], userAnswers: models.UserAnswers): Failure[Nothing] =
       Failure(new RuntimeException("cleanup failed"))
   }
 
   "currencySymbolFromSession" - {
     "falls back to Euro when no country selected" in {
-      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", emptyUserAnswers)
+      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", false, emptyUserAnswers)
       implicit val messages: Messages = stubMessages()
 
       val conf = play.api.Configuration(
@@ -228,7 +228,7 @@ class ControllerHelpersSpec extends SpecBase {
       val mockRepo = mock[SessionRepository]
       when(mockRepo.set(anyA[models.UserAnswers])) thenReturn Future.successful(true)
 
-      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", ua)
+      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", true, ua)
 
       val fut = ControllerHelpers.markArrivalAndRender(query, CheckMode, ua, mockRepo) { updated =>
         Future.successful(Ok("rendered"))
@@ -251,7 +251,7 @@ class ControllerHelpersSpec extends SpecBase {
       val mockRepo = mock[SessionRepository]
       when(mockRepo.set(anyA[models.UserAnswers])) thenReturn Future.successful(true)
 
-      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", ua)
+      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", true, ua)
 
       val fut = ControllerHelpers.markArrivalAndRender(query, CheckMode, ua, mockRepo) { updated =>
         Future.successful(Ok("rendered"))
@@ -271,7 +271,7 @@ class ControllerHelpersSpec extends SpecBase {
       val mockRepo = mock[SessionRepository]
       when(mockRepo.set(anyA[models.UserAnswers])) thenReturn Future.successful(true)
 
-      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", ua)
+      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", false, ua)
 
       val fut = ControllerHelpers.markArrivalAndRender(query, NormalMode, ua, mockRepo) { updated =>
         Future.successful(Ok("rendered"))
@@ -312,7 +312,7 @@ class ControllerHelpersSpec extends SpecBase {
   "currencyNameAndPrefix" - {
     "returns configured name and prefix" in {
       val updatedUA = emptyUserAnswers.set(RefundingCountryPage, "XX").success.value
-      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", updatedUA)
+      implicit val request: DataRequest[?] = DataRequest(FakeRequest("GET", "/"), userAnswersId, "", "", true, updatedUA)
       implicit val messages: Messages = stubMessages()
 
       val conf = play.api.Configuration(

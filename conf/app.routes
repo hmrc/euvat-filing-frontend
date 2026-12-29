@@ -1,7 +1,7 @@
 # microservice specific routes
 
 ->          /hmrc-frontend                              hmrcfrontend.Routes
-GET         /                                           controllers.IndexController.onPageLoad()
+
 GET         /assets/*file                               controllers.Assets.versioned(path="/public", file: Asset)
 GET         /language/:lang                             controllers.LanguageSwitchController.switchToLanguage(lang: String)
 GET         /refresh-session                            controllers.KeepAliveController.keepAlive()
@@ -11,31 +11,461 @@ GET         /account/sign-out                           controllers.auth.AuthCon
 GET         /account/signed-out                         controllers.auth.SignedOutController.onPageLoad()
 GET         /unauthorised                               controllers.UnauthorisedController.onPageLoad()
 
-GET         /make-claim-eu-vat-refund                   controllers.TaskListDashboardController.onPageLoad()
-GET         /redirect-to-manage-claim                   controllers.TaskListDashboardController.redirectToManageClaim()
+GET         /make-claim                                 controllers.TaskListDashboardController.onPageLoad()
+GET         /redirect-to-manage-claim                   controllers.IndexController.redirectToManageClaim()
+GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
 
 GET         /delete-claim                               controllers.DeleteClaimController.onPageLoad()
 POST        /delete-claim                               controllers.DeleteClaimController.onSubmit()
-
-GET         /purchases-imports/before-you-start         controllers.BeforeYouStartController.onPageLoad()
-POST        /purchases-imports/before-you-start         controllers.BeforeYouStartController.onSubmit()
-
-GET         /purchases-imports/select-item              controllers.PurchaseOrImportController.onPageLoad
-POST        /purchases-imports/select-item              controllers.PurchaseOrImportController.onSubmit
-
-GET         /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onPageLoad
-POST        /purchases-imports/summary                  controllers.PurchaseImportSummaryController.onSubmit
-
-GET         /purchases-imports/remove-item/:itemType/$itemNumber<[0-9]+>  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
-POST        /purchases-imports/remove-item              controllers.RemoveItemController.onSubmit
 
 GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
 
-GET         /view/claim-summary/:applicationId          controllers.view.ClaimSummaryController.onPageLoad(applicationId: Long)
+# Common for purchases and imports
+GET         /purchases-imports/before-you-start                   controllers.BeforeYouStartController.onPageLoad()
+POST        /purchases-imports/before-you-start                   controllers.BeforeYouStartController.onSubmit()
 
-GET         /view/purchases-imports/$applicationId<[0-9]+>   controllers.view.ViewPurchasesImportsController.onPageLoad(applicationId: Long)
+GET         /purchases-imports/select-item                        controllers.PurchaseOrImportController.onPageLoad
+POST        /purchases-imports/select-item                        controllers.PurchaseOrImportController.onSubmit
 
-GET         /view/supporting-documents/:applicationId   controllers.view.ViewSupportingDocumentsController.onPageLoad(applicationId: Long, page: Int ?= 1)
-GET         /view/supporting-documents/:applicationId/download/:attachmentNumber     controllers.view.ViewSupportingDocumentsController.onDownload(applicationId: Long, attachmentNumber: Int)
+GET         /purchases-imports/summary                            controllers.PurchaseImportSummaryController.onPageLoad
+POST        /purchases-imports/summary                            controllers.PurchaseImportSummaryController.onSubmit
+GET         /view/purchases-imports/:appId                        controllers.view.PurchasesImportsController.onPageLoad(appId: Long)
+
+GET         /purchases-imports/remove-item/:itemType/:itemNumber  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
+POST        /purchases-imports/remove-item                        controllers.RemoveItemController.onSubmit
+
+# Claim details
+GET         /claim-details/eu-member-state                        controllers.claim.RefundingCountryController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/eu-member-state                        controllers.claim.RefundingCountryController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-eu-member-state                 controllers.claim.RefundingCountryController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-eu-member-state                 controllers.claim.RefundingCountryController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/cannot-change-eu-state                 controllers.claim.CheckYourStateDetailsController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/cannot-change-eu-state                 controllers.claim.CheckYourStateDetailsController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/cannot-change-eu-state                 controllers.claim.CheckYourStateDetailsController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/cannot-change-eu-state                 controllers.claim.CheckYourStateDetailsController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/language                               controllers.claim.RefundingLanguageController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/language                               controllers.claim.RefundingLanguageController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-language                        controllers.claim.RefundingLanguageController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-language                        controllers.claim.RefundingLanguageController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/refund-period                          controllers.claim.RefundPeriodController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/refund-period                          controllers.claim.RefundPeriodController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-refund-period                   controllers.claim.RefundPeriodController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-refund-period                   controllers.claim.RefundPeriodController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/contact-details                        controllers.claim.ContactDetailsController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/contact-details                        controllers.claim.ContactDetailsController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-contact-details                 controllers.claim.ContactDetailsController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-contact-details                 controllers.claim.ContactDetailsController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/business-activity                      controllers.claim.BusinessActivityController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/business-activity                      controllers.claim.BusinessActivityController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-business-activity               controllers.claim.BusinessActivityController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-business-activity               controllers.claim.BusinessActivityController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/business-activity-2                    controllers.claim.BusinessActivityTwoController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/business-activity-2                    controllers.claim.BusinessActivityTwoController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-business-activity-2             controllers.claim.BusinessActivityTwoController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-business-activity-2             controllers.claim.BusinessActivityTwoController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/business-activity-3                    controllers.claim.BusinessActivityThreeController.onPageLoad()
+POST        /claim-details/business-activity-3                    controllers.claim.BusinessActivityThreeController.onSubmit()
+
+GET         /claim-details/second-SIC-code                        controllers.claim.BusinessActivityCodeTwoController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/second-SIC-code                        controllers.claim.BusinessActivityCodeTwoController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-second-SIC-code                 controllers.claim.BusinessActivityCodeTwoController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-second-SIC-code                 controllers.claim.BusinessActivityCodeTwoController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/third-SIC-code                         controllers.claim.BusinessActivityCodeThreeController.onPageLoad(mode: Mode = NormalMode)
+POST        /claim-details/third-SIC-code                         controllers.claim.BusinessActivityCodeThreeController.onSubmit(mode: Mode = NormalMode)
+GET         /claim-details/change-third-SIC-code                  controllers.claim.BusinessActivityCodeThreeController.onPageLoad(mode: Mode = CheckMode)
+POST        /claim-details/change-third-SIC-code                  controllers.claim.BusinessActivityCodeThreeController.onSubmit(mode: Mode = CheckMode)
+
+GET         /claim-details/remove-second-SIC-code                 controllers.claim.RemoveSecondBusinessActivityController.onPageLoad()
+POST        /claim-details/remove-second-SIC-code                 controllers.claim.RemoveSecondBusinessActivityController.onSubmit()
+
+GET         /claim-details/remove-third-SIC-code                  controllers.claim.RemoveThirdBusinessActivityController.onPageLoad()
+POST        /claim-details/remove-third-SIC-code                  controllers.claim.RemoveThirdBusinessActivityController.onSubmit()
+
+GET         /claim-details/check-your-answers                     controllers.claim.CheckYourClaimDetailsController.onPageLoad()
+POST        /claim-details/check-your-answers                     controllers.claim.CheckYourClaimDetailsController.onSubmit()
+
+# Purchase details
+GET        /purchase/category                                        controllers.purchase.PurchaseTypeController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/category                                        controllers.purchase.PurchaseTypeController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-category                                 controllers.purchase.PurchaseTypeController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-category                                 controllers.purchase.PurchaseTypeController.onSubmit(mode: Mode = CheckMode)
+GET        /purchase/category/:appId/:itemNo                         controllers.purchase.PurchaseTypeController.addDetails(appId: Long, itemNo: Int)
+
+GET        /purchase/fuel-use                                        controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "fuel-use", mode: Mode = NormalMode)
+POST       /purchase/fuel-use                                        controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "fuel-use", mode: Mode = NormalMode)
+GET        /purchase/change-fuel-use                                 controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "fuel-use", mode: Mode = CheckMode)
+POST       /purchase/change-fuel-use                                 controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "fuel-use", mode: Mode = CheckMode)
+
+GET        /purchase/transport-cost                                  controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "transport-cost", mode: Mode = NormalMode)
+POST       /purchase/transport-cost                                  controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "transport-cost", mode: Mode = NormalMode)
+GET        /purchase/change-transport-cost                           controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "transport-cost", mode: Mode = CheckMode)
+POST       /purchase/change-transport-cost                           controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "transport-cost", mode: Mode = CheckMode)
+
+GET        /purchase/food-drink-restaurant-cost                      controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "food-drink-restaurant-cost", mode: Mode = NormalMode)
+POST       /purchase/food-drink-restaurant-cost                      controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "food-drink-restaurant-cost", mode: Mode = NormalMode)
+GET        /purchase/change-food-drink-restaurant-cost               controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "food-drink-restaurant-cost", mode: Mode = CheckMode)
+POST       /purchase/change-food-drink-restaurant-cost               controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "food-drink-restaurant-cost", mode: Mode = CheckMode)
+
+GET        /purchase/luxury-entertainment-hospitality-cost           controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "luxury-entertainment-hospitality-cost", mode: Mode = NormalMode)
+POST       /purchase/luxury-entertainment-hospitality-cost           controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "luxury-entertainment-hospitality-cost", mode: Mode = NormalMode)
+GET        /purchase/change-luxury-entertainment-hospitality-cost    controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "luxury-entertainment-hospitality-cost", mode: Mode = CheckMode)
+POST       /purchase/change-luxury-entertainment-hospitality-cost    controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "luxury-entertainment-hospitality-cost", mode: Mode = CheckMode)
+
+GET        /purchase/other                                           controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "other", mode: Mode = NormalMode)
+POST       /purchase/other                                           controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "other", mode: Mode = NormalMode)
+GET        /purchase/change-other                                    controllers.purchase.PurchaseSubTypeController.onPageLoad(purchaseTypeSlug: String = "other", mode: Mode = CheckMode)
+POST       /purchase/change-other                                    controllers.purchase.PurchaseSubTypeController.onSubmit(purchaseTypeSlug: String = "other", mode: Mode = CheckMode)
+
+GET        /purchase/fuel-type                                       controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/fuel-type                                       controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-fuel-type                                controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-fuel-type                                controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/fuel-type-or-vehicle                            controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/fuel-type-or-vehicle                            controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-fuel-type-or-vehicle                     controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-fuel-type-or-vehicle                     controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/vehicle-use                                     controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/vehicle-use                                     controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-vehicle-use                              controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-vehicle-use                              controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/what-transport-cost                             controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/what-transport-cost                             controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-what-transport-cost                      controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-what-transport-cost                      controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/who-food-drink-for                              controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/who-food-drink-for                              controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-who-food-drink-for                       controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-who-food-drink-for                       controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/cost-for-publicity-purposes                     controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/cost-for-publicity-purposes                     controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-cost-for-publicity-purposes              controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-cost-for-publicity-purposes              controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/property-purchase-type                          controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/property-purchase-type                          controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-property-purchase-type                   controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-property-purchase-type                   controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/property-cost-type                              controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/property-cost-type                              controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-property-cost-type                       controllers.purchase.PurchaseSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-property-cost-type                       controllers.purchase.PurchaseSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/list-items                                      controllers.purchase.DescribeItemsOnInvoiceController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/list-items                                      controllers.purchase.DescribeItemsOnInvoiceController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-list-items                               controllers.purchase.DescribeItemsOnInvoiceController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-list-items                               controllers.purchase.DescribeItemsOnInvoiceController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/invoice-type                                    controllers.purchase.InvoiceTypeController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/invoice-type                                    controllers.purchase.InvoiceTypeController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-invoice-type                             controllers.purchase.InvoiceTypeController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-invoice-type                             controllers.purchase.InvoiceTypeController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/invoice-number                                  controllers.purchase.InvoiceNumberController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/invoice-number                                  controllers.purchase.InvoiceNumberController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-invoice-number                           controllers.purchase.InvoiceNumberController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-invoice-number                           controllers.purchase.InvoiceNumberController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/invoice-date                                    controllers.purchase.InvoiceDateController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/invoice-date                                    controllers.purchase.InvoiceDateController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-invoice-date                             controllers.purchase.InvoiceDateController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-invoice-date                             controllers.purchase.InvoiceDateController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-name                                   controllers.purchase.SuppliersNameController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-name                                   controllers.purchase.SuppliersNameController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-name                            controllers.purchase.SuppliersNameController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-name                            controllers.purchase.SuppliersNameController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-address                                controllers.purchase.SupplierAddressController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-address                                controllers.purchase.SupplierAddressController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-address                         controllers.purchase.SupplierAddressController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-address                         controllers.purchase.SupplierAddressController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-vat-registration-check                 controllers.purchase.SupplierVatRegCheckController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-vat-registration-check                 controllers.purchase.SupplierVatRegCheckController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-vat-registration-check          controllers.purchase.SupplierVatRegCheckController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-vat-registration-check          controllers.purchase.SupplierVatRegCheckController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-tax-number-check                       controllers.purchase.SupplierTaxNumberCheckController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-tax-number-check                       controllers.purchase.SupplierTaxNumberCheckController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-tax-number-check                controllers.purchase.SupplierTaxNumberCheckController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-tax-number-check                controllers.purchase.SupplierTaxNumberCheckController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-vat-registration                       controllers.purchase.SupplierVatRegistrationNumberController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-vat-registration                       controllers.purchase.SupplierVatRegistrationNumberController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-vat-registration                controllers.purchase.SupplierVatRegistrationNumberController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-vat-registration                controllers.purchase.SupplierVatRegistrationNumberController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/supplier-tax-identifier                         controllers.purchase.SupplierTaxIdentifierNumberController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/supplier-tax-identifier                         controllers.purchase.SupplierTaxIdentifierNumberController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-supplier-tax-identifier                  controllers.purchase.SupplierTaxIdentifierNumberController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-supplier-tax-identifier                  controllers.purchase.SupplierTaxIdentifierNumberController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/currency                                        controllers.purchase.RefundingCurrencyController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/currency                                        controllers.purchase.RefundingCurrencyController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-currency                                 controllers.purchase.RefundingCurrencyController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-currency                                 controllers.purchase.RefundingCurrencyController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/amount-without-vat                              controllers.purchase.TotalPurchaseAmountBeforeVatController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/amount-without-vat                              controllers.purchase.TotalPurchaseAmountBeforeVatController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-amount-without-vat                       controllers.purchase.TotalPurchaseAmountBeforeVatController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-amount-without-vat                       controllers.purchase.TotalPurchaseAmountBeforeVatController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/vat-paid                                        controllers.purchase.TotalVatPaidController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/vat-paid                                        controllers.purchase.TotalVatPaidController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-vat-paid                                 controllers.purchase.TotalVatPaidController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-vat-paid                                 controllers.purchase.TotalVatPaidController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/vat-claim                                       controllers.purchase.TotalVatClaimController.onPageLoad(mode: Mode = NormalMode)
+POST       /purchase/vat-claim                                       controllers.purchase.TotalVatClaimController.onSubmit(mode: Mode = NormalMode)
+GET        /purchase/change-vat-claim                                controllers.purchase.TotalVatClaimController.onPageLoad(mode: Mode = CheckMode)
+POST       /purchase/change-vat-claim                                controllers.purchase.TotalVatClaimController.onSubmit(mode: Mode = CheckMode)
+
+GET        /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
+POST       /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit()
+GET        /purchase/change-your-answers/:appId/:itemNo              controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
+
+# Import details
+GET        /import/category                                    controllers.imports.ImportTypeController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/category                                    controllers.imports.ImportTypeController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-category                             controllers.imports.ImportTypeController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-category                             controllers.imports.ImportTypeController.onSubmit(mode: Mode = CheckMode)
+GET        /import/category/:appId/:itemNo                     controllers.imports.ImportTypeController.addDetails(appId: Long, itemNo: Int)
+
+GET        /import/fuel-use                                    controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "fuel", mode: Mode = NormalMode)
+POST       /import/fuel-use                                    controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "fuel", mode: Mode = NormalMode)
+GET        /import/change-fuel-use                             controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "fuel", mode: Mode = CheckMode)
+POST       /import/change-fuel-use                             controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "fuel", mode: Mode = CheckMode)
+
+GET        /import/transport-cost                              controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "transport", mode: Mode = NormalMode)
+POST       /import/transport-cost                              controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "transport", mode: Mode = NormalMode)
+GET        /import/change-transport-cost                       controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "transport", mode: Mode = CheckMode)
+POST       /import/change-transport-cost                       controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "transport", mode: Mode = CheckMode)
+
+GET        /import/food-drink-restaurant-cost                  controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "foodAndDrink", mode: Mode = NormalMode)
+GET        /import/change-food-drink-restaurant-cost           controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "foodAndDrink", mode: Mode = CheckMode)
+POST       /import/food-drink-restaurant-cost                  controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "foodAndDrink", mode: Mode = NormalMode)
+POST       /import/change-food-drink-restaurant-cost           controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "foodAndDrink", mode: Mode = CheckMode)
+
+GET        /import/luxury-entertainment-hospitality-cost           controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "luxuries", mode: Mode = NormalMode)
+GET        /import/change-luxury-entertainment-hospitality-cost    controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "luxuries", mode: Mode = CheckMode)
+POST       /import/luxury-entertainment-hospitality-cost           controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "luxuries", mode: Mode = NormalMode)
+POST       /import/change-luxury-entertainment-hospitality-cost    controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "luxuries", mode: Mode = CheckMode)
+
+GET        /import/other                                       controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "other", mode: Mode = NormalMode)
+GET        /import/change-other                                controllers.imports.ImportSubCodeController.onPageLoad(importTypeKey: String = "other", mode: Mode = CheckMode)
+POST       /import/other                                       controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "other", mode: Mode = NormalMode)
+POST       /import/change-other                                controllers.imports.ImportSubCodeController.onSubmit(importTypeKey: String = "other", mode: Mode = CheckMode)
+
+GET        /import/fuel-type                                   controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/fuel-type                                   controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-fuel-type                            controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-fuel-type                            controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/fuel-type-or-vehicle                        controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/fuel-type-or-vehicle                        controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-fuel-type-or-vehicle                 controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-fuel-type-or-vehicle                 controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/vehicle-use                                 controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/vehicle-use                                 controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-vehicle-use                          controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-vehicle-use                          controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/what-transport-cost                         controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/what-transport-cost                         controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-what-transport-cost                  controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-what-transport-cost                  controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/who-food-drink-for                          controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/who-food-drink-for                          controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-who-food-drink-for                   controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-who-food-drink-for                   controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/cost-for-publicity-purposes                 controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/cost-for-publicity-purposes                 controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-cost-for-publicity-purposes          controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-cost-for-publicity-purposes          controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/property-purchase-type                      controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/property-purchase-type                      controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-property-purchase-type               controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-property-purchase-type               controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/property-cost-type                          controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/property-cost-type                          controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-property-cost-type                   controllers.imports.ImportSubCategoryController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-property-cost-type                   controllers.imports.ImportSubCategoryController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/list-items                                  controllers.imports.DescribeItemsOnImportDocController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/list-items                                  controllers.imports.DescribeItemsOnImportDocController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-list-items                           controllers.imports.DescribeItemsOnImportDocController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-list-items                           controllers.imports.DescribeItemsOnImportDocController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/sad-reference-check                         controllers.imports.SadReferenceCheckController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/sad-reference-check                         controllers.imports.SadReferenceCheckController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-sad-reference-check                  controllers.imports.SadReferenceCheckController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-sad-reference-check                  controllers.imports.SadReferenceCheckController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/sad-reference-number                        controllers.imports.SadReferenceNumberController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/sad-reference-number                        controllers.imports.SadReferenceNumberController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-sad-reference-number                 controllers.imports.SadReferenceNumberController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-sad-reference-number                 controllers.imports.SadReferenceNumberController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/import-document-details                     controllers.imports.ImportDetailsInfoController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/import-document-details                     controllers.imports.ImportDetailsInfoController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-import-document-details              controllers.imports.ImportDetailsInfoController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-import-document-details              controllers.imports.ImportDetailsInfoController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/import-date                                 controllers.imports.ImportDateController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/import-date                                 controllers.imports.ImportDateController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-import-date                          controllers.imports.ImportDateController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-import-date                          controllers.imports.ImportDateController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/supplier-name                               controllers.imports.ImportSuppliersNameController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/supplier-name                               controllers.imports.ImportSuppliersNameController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-supplier-name                        controllers.imports.ImportSuppliersNameController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-supplier-name                        controllers.imports.ImportSuppliersNameController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/supplier-address                            controllers.imports.ImportSupplierAddressController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/supplier-address                            controllers.imports.ImportSupplierAddressController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-supplier-address                     controllers.imports.ImportSupplierAddressController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-supplier-address                     controllers.imports.ImportSupplierAddressController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/currency                                    controllers.imports.ImportCurrencyController.onPageLoad(mode:Mode = NormalMode)
+POST       /import/currency                                    controllers.imports.ImportCurrencyController.onSubmit(mode:Mode = NormalMode)
+GET        /import/change-currency                             controllers.imports.ImportCurrencyController.onPageLoad(mode:Mode = CheckMode)
+POST       /import/change-currency                             controllers.imports.ImportCurrencyController.onSubmit(mode:Mode = CheckMode)
+
+GET        /import/amount-without-vat                          controllers.imports.TotalAmountWithoutVatController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/amount-without-vat                          controllers.imports.TotalAmountWithoutVatController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-amount-without-vat                   controllers.imports.TotalAmountWithoutVatController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-amount-without-vat                   controllers.imports.TotalAmountWithoutVatController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/vat-paid                                    controllers.imports.TotalVatPaidImportController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/vat-paid                                    controllers.imports.TotalVatPaidImportController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-vat-paid                             controllers.imports.TotalVatPaidImportController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-vat-paid                             controllers.imports.TotalVatPaidImportController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/vat-claim                                   controllers.imports.TotalVatClaimController.onPageLoad(mode: Mode = NormalMode)
+POST       /import/vat-claim                                   controllers.imports.TotalVatClaimController.onSubmit(mode: Mode = NormalMode)
+GET        /import/change-vat-claim                            controllers.imports.TotalVatClaimController.onPageLoad(mode: Mode = CheckMode)
+POST       /import/change-vat-claim                            controllers.imports.TotalVatClaimController.onSubmit(mode: Mode = CheckMode)
+
+GET        /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onPageLoad()
+POST       /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onSubmit()
+GET        /import/change-your-answers/:appId/:itemNo          controllers.imports.CheckYourImportDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
+
+# Supporting documents
+GET         /supporting-documents/before-you-start                          controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onPageLoad()
+POST        /supporting-documents/before-you-start                          controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onSubmit()
+
+GET         /supporting-documents/any-documents                             controllers.supportingdocuments.AnyDocumentsController.onPageLoad()
+POST        /supporting-documents/any-documents                             controllers.supportingdocuments.AnyDocumentsController.onSubmit()
+
+GET         /supporting-documents/upload-file                               controllers.supportingdocuments.UploadFileController.onPageLoad()
+
+GET         /supporting-documents/your-file                                 controllers.supportingdocuments.YourFileController.onPageLoad()
+POST        /supporting-documents/your-file                                 controllers.supportingdocuments.YourFileController.onSubmit()
+GET         /supporting-documents/your-file/remove                          controllers.supportingdocuments.YourFileController.onRemove()
+
+GET         /supporting-documents/uploaded-files                            controllers.supportingdocuments.UploadedFilesController.onPageLoad(page: Int ?= 1)
+POST        /supporting-documents/uploaded-files                            controllers.supportingdocuments.UploadedFilesController.onSubmit()
+GET         /supporting-documents/uploaded-files/download/:attachmentNo     controllers.supportingdocuments.UploadedFilesController.onDownload(attachmentNo: Int)
+
+GET         /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onPageLoad(attachmentNo: Int)
+POST        /supporting-documents/remove-file/:attachmentNo                 controllers.supportingdocuments.RemoveFileController.onSubmit(attachmentNo: Int)
+
+GET         /view/supporting-documents/:appId                               controllers.view.SupportingDocumentsController.onPageLoad(appId: Long, page: Int ?= 1)
+GET         /view/supporting-documents/:appId/download/:attachmentNo        controllers.view.SupportingDocumentsController.onDownload(appId: Long, attachmentNo: Int)
+
+# Bank details
+GET         /bank-details/before-you-start                           controllers.bankdetails.BeforeYouStartBankDetailsController.onPageLoad()
+POST        /bank-details/before-you-start                           controllers.bankdetails.BeforeYouStartBankDetailsController.onSubmit()
+
+GET         /bank-details/account-holder                             controllers.bankdetails.AccountHolderController.onPageLoad(mode: Mode = NormalMode)
+POST        /bank-details/account-holder                             controllers.bankdetails.AccountHolderController.onSubmit(mode: Mode = NormalMode)
+GET         /bank-details/change-account-holder                      controllers.bankdetails.AccountHolderController.onPageLoad(mode: Mode = CheckMode)
+POST        /bank-details/change-account-holder                      controllers.bankdetails.AccountHolderController.onSubmit(mode: Mode = CheckMode)
+
+GET         /bank-details/international-bank-account-details         controllers.bankdetails.BankDetailsController.onPageLoad(mode: Mode = NormalMode)
+POST        /bank-details/international-bank-account-details         controllers.bankdetails.BankDetailsController.onSubmit(mode: Mode = NormalMode)
+GET         /bank-details/change-international-bank-account-details  controllers.bankdetails.BankDetailsController.onPageLoad(mode: Mode = CheckMode)
+POST        /bank-details/change-international-bank-account-details  controllers.bankdetails.BankDetailsController.onSubmit(mode: Mode = CheckMode)
+
+GET         /bank-details/check-your-answers                         controllers.bankdetails.CheckYourBankDetailsController.onPageLoad()
+POST        /bank-details/check-your-answers                         controllers.bankdetails.CheckYourBankDetailsController.onSubmit()
+
+# Warnings
+GET         /warning/same-refund-period                         controllers.warning.PeriodOverlapWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/same-refund-period                         controllers.warning.PeriodOverlapWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-same-refund-period                  controllers.warning.PeriodOverlapWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-same-refund-period                  controllers.warning.PeriodOverlapWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/start-date                                 controllers.warning.RefundPeriodStartDateWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/start-date                                 controllers.warning.RefundPeriodStartDateWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-start-date                          controllers.warning.RefundPeriodStartDateWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-start-date                          controllers.warning.RefundPeriodStartDateWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/end-date                                   controllers.warning.RefundPeriodEndDateWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/end-date                                   controllers.warning.RefundPeriodEndDateWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-end-date                            controllers.warning.RefundPeriodEndDateWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-end-date                            controllers.warning.RefundPeriodEndDateWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/refund-period-too-short                    controllers.warning.RefundPeriodTooShortWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/refund-period-too-short                    controllers.warning.RefundPeriodTooShortWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-refund-period-too-short             controllers.warning.RefundPeriodTooShortWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-refund-period-too-short             controllers.warning.RefundPeriodTooShortWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/item-details                               controllers.warning.PurchaseWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/item-details                               controllers.warning.PurchaseWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-item-details                        controllers.warning.PurchaseWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-item-details                        controllers.warning.PurchaseWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/import-document-details                    controllers.warning.ImportDetailsWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/import-document-details                    controllers.warning.ImportDetailsWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-import-document-details             controllers.warning.ImportDetailsWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-import-document-details             controllers.warning.ImportDetailsWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/supplier-tax-identifier                    controllers.warning.SupplierTaxIdentifierWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/supplier-tax-identifier                    controllers.warning.SupplierTaxIdentifierWarningController.onSubmit()
+GET         /warning/change-supplier-tax-identifier             controllers.warning.SupplierTaxIdentifierWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-supplier-tax-identifier             controllers.warning.SupplierTaxIdentifierWarningController.onSubmit()
+
+GET         /warning/supplier-vat-registration                  controllers.warning.SupplierVrnWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/supplier-vat-registration                  controllers.warning.SupplierVrnWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-supplier-vat-registration           controllers.warning.SupplierVrnWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-supplier-vat-registration           controllers.warning.SupplierVrnWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/vat-paid                                   controllers.warning.VatPaidWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/vat-paid                                   controllers.warning.VatPaidWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-vat-paid                            controllers.warning.VatPaidWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-vat-paid                            controllers.warning.VatPaidWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/vat-claim                                  controllers.warning.VatClaimWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/vat-claim                                  controllers.warning.VatClaimWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-vat-claim                           controllers.warning.VatClaimWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-vat-claim                           controllers.warning.VatClaimWarningController.onSubmit(mode: Mode = CheckMode)
+
+GET         /warning/sad-reference-number                       controllers.warning.SadReferenceNumberWarningController.onPageLoad(mode: Mode = NormalMode)
+POST        /warning/sad-reference-number                       controllers.warning.SadReferenceNumberWarningController.onSubmit(mode: Mode = NormalMode)
+GET         /warning/change-sad-reference-number                controllers.warning.SadReferenceNumberWarningController.onPageLoad(mode: Mode = CheckMode)
+POST        /warning/change-sad-reference-number                controllers.warning.SadReferenceNumberWarningController.onSubmit(mode: Mode = CheckMode)
+
+# Please keep this URL at the very bottom of this file
+GET         /:vrn/:appId                                        controllers.IndexController.onPageLoad(vrn: String, appId: Long)

@@ -70,12 +70,6 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val earliestRefundStart: YearMonth = getYearMonth("refund.start.earliest")
   val latestRefundStart: YearMonth = getYearMonth("refund.start.latest")
 
-  val uploadStatusRefreshIntervalSeconds: Int =
-    configuration.get[Int]("upscan.status.refreshIntervalSeconds")
-
-  val uploadStatusMaxPollSeconds: Int =
-    configuration.get[Int]("upscan.status.maxPollSeconds")
-
   val supportingDocumentsMaxFiles: Int = configuration.get[Int]("supportingDocuments.maxFiles")
   val supportingDocumentsMaxTotalFileSize: Long = configuration.get[Long]("supportingDocuments.maxTotalFileSize")
 
