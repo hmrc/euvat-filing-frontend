@@ -49,7 +49,7 @@ class PurchasesImportsController @Inject()(
         .getPurchaseImportList(PurchaseImportListRequest(appId))
         .map { response =>
           val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig.currencyConfig)
-          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig, applicationId)
+          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig, appId)
           Ok(
             view(
               form           = None,

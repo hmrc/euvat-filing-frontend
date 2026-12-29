@@ -239,6 +239,7 @@ POST       /purchase/change-vat-claim                                controllers
 GET        /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onPageLoad()
 POST       /purchase/check-your-answers                              controllers.purchase.CheckYourPurchaseDetailsController.onSubmit()
 GET        /purchase/change-your-answers/:appId/:itemNo              controllers.purchase.CheckYourPurchaseDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
+GET        /view/purchase/:appId/:itemNo                            controllers.purchase.CheckYourPurchaseDetailsController.viewOnly(appId: Long, itemNo: Int)
 
 # Import details
 GET        /import/category                                    controllers.imports.ImportTypeController.onPageLoad(mode: Mode = NormalMode)
