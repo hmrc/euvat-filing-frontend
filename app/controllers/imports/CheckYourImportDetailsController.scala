@@ -75,21 +75,21 @@ class CheckYourImportDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int): Action[AnyContent] =
+  def changeYourAnswers(appId: Long, itemNo: Int): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
       implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
       val answers = request.userAnswers
-      val route = ImportDetailsRoute(applicationId, itemNumber)
+      val route = ImportDetailsRoute(appId, itemNo)
 
-      if (!answers.get(ClaimApplicationResponseQuery).map(_.applicationId).contains(applicationId)) {
-        logger.warn(s"Change your answers requested for application $applicationId which is not the claim in session")
+      if (!answers.get(ClaimApplicationResponseQuery).map(_.applicationId).contains(appId)) {
+        logger.warn(s"Change your answers requested for application $appId which is not the claim in session")
         Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
       } else if (answers.get(ImportDetailsRouteQuery).contains(route) && answers.get(ImportDetailsResponseQuery).isDefined) {
         Future.successful(changeView(answers))
       } else {
         euVatRefundsService
-          .getImportDetails(applicationId, itemNumber)
+          .getImportDetails(appId, itemNo)
           .flatMap { response =>
             for {
               loaded    <- Future.fromTry(loadImport(answers, response))
@@ -98,7 +98,7 @@ class CheckYourImportDetailsController @Inject() (
             } yield changeView(withRoute)
           }
           .recover { case ex =>
-            logger.error(s"Error fetching import details for item $itemNumber", ex)
+            logger.error(s"Error fetching import details for item $itemNo", ex)
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
       }

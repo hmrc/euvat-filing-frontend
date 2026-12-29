@@ -17,12 +17,11 @@
 package controllers.purchase
 
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
-import models.requests.{DataRequest, UpdatePurchaseRequest}
+import models.requests.UpdatePurchaseRequest
 import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
 import models.{CheckMode, InvoiceType, Mode, PurchaseOrImportType, SupplierAddress, UserAnswers}
 import play.api.mvc.Call
 import pages.PurchaseImportSummaryPage
-import pages.claim.RefundingCountryPage
 import pages.purchase.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
@@ -217,7 +216,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                 configPurchaseMapping,
                 currencyList.size > 1
               ),
-              Some(formAction(CheckMode)),
+              formAction(CheckMode),
               "checkYourPurchaseDetails",
               isPostSubmission = false,
               isAmended        = false
@@ -286,26 +285,25 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  def changeYourAnswers(appId: Long, itemNo: Int): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-      request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
-        case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(applicationId, itemNumber)) =>
-          implicit val msgs = messagesApi.preferred(request)
+    request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
+      case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(appId, itemNo)) =>
+        implicit val msgs: Messages = messagesApi.preferred(request)
 
-          lazy val currencyList = CountryCode
-            .findCountryCode(request.userAnswers)
-            .flatMap(code => currencyConfig.currencyConfig.get(code))
-            .getOrElse(currencyConfig.default)
+        lazy val currencyList = CountryCode
+          .findCountryCode(request.userAnswers)
+          .flatMap(code => currencyConfig.currencyConfig.get(code))
+          .getOrElse(currencyConfig.default)
 
-          val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
-            request.userAnswers
-              .get(RefundingCurrencyPage)
-              .flatMap(code => currencyList.find(_.code == code))
-              .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
-              .orElse(Option.when(currencyList.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
-              .getOrElse(None -> None)
+        val (maybeCurrencyDisplayName, maybeCurrencySymbol): (Option[String], Option[String]) =
+          request.userAnswers
+            .get(RefundingCurrencyPage)
+            .flatMap(code => currencyList.find(_.code == code))
+            .map(currency => Some(msgs(s"refundingCurrency.${currency.name}", currency.symbol)) -> Some(currency.symbol))
+            .orElse(Option.when(currencyList.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
+            .getOrElse(None -> None)
 
           val showCurrencyRow = CountryCode.findCountryCode(request.userAnswers).exists(cc => currencyConfig.requiresCurrencySelection(cc))
           val isAmended = isAmendedPurchase(request.userAnswers)
@@ -419,7 +417,7 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
 
     mappedUAF.flatMap { ua =>
-      implicit val reqHeader = request
+      implicit val reqHeader: DataRequest[AnyContent] = request
 
       sessionRepository.set(ua).map { _ =>
         lazy val currencyListFromUA = CountryCode
@@ -435,15 +433,20 @@ class CheckYourPurchaseDetailsController @Inject() (
             .orElse(Option.when(currencyListFromUA.lengthCompare(1) > 0)(Some(msgs("site.notProvided")) -> None))
             .getOrElse(None -> None)
 
-        val showCurrencyRow = CountryCode.findCountryCode(ua).exists(cc => currencyConfig.requiresCurrencySelection(cc))
-        val isAmended = isAmendedPurchase(ua)
-        val sections = CheckYourPurchaseDetailsSummary
-          .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow, viewOnly = viewOnly)(msgs, request)
-
-        (isAmended, sections)
-
+            val showCurrencyRow = CountryCode.findCountryCode(ua).exists(cc => currencyConfig.requiresCurrencySelection(cc))
+            val isAmended = isAmendedPurchase(ua)
+            val sections = CheckYourPurchaseDetailsSummary
+              .sections(ua, maybeCurrencyDisplayName, maybeCurrencySymbol, configPurchaseMapping, showCurrencyRow)(msgs, request)
+            Ok(
+              view(sections, formAction(CheckMode), "changeYourPurchaseDetails", isPostSubmission = false, isAmended = isAmended)
+            )
+          }
+        }
       }
-    }
+      .recover { case ex =>
+        logger.error("Error fetching purchase details", ex)
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+      }
   }
 
 }

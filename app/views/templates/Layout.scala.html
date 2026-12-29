@@ -37,7 +37,17 @@
     autocompleteJavascript: uk.gov.hmrc.hmrcfrontend.views.html.helpers.HmrcAccessibleAutocompleteJavascript
 )
 
-@(pageTitle: String, showBackLink: Boolean = true, backLinkUrl: Option[String] = None, backLinkText: Option[String] = None, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, useFullGrid: Boolean = false, useThreeQuartersGrid: Boolean = false, additionalHeadBlock: Option[Html] = None)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
+@(pageTitle: String,
+    showBackLink: Boolean = true,
+    backLinkUrl: Option[String] = None,
+    backLinkText: Option[String] = None,
+    timeout: Boolean = true,
+    showSignOut: Boolean = true,
+    showHmrcBanner: Boolean = false,
+    useFullGrid: Boolean = false,
+    useThreeQuartersGrid: Boolean = false,
+    additionalHeadBlock: Option[Html] = None
+)(contentBlock: Html)(implicit request: RequestHeader, messages: Messages)
 
 @head = {
     @if(timeout) {
@@ -81,7 +91,7 @@
             else twoThirdsMainContent(_))
     ),
     serviceURLs = ServiceURLs(
-        serviceUrl = Some(routes.IndexController.onPageLoad().url),
+        serviceUrl = Some(appConfig.claimDashboardUrl),
         signOutUrl = if(showSignOut) Some(controllers.auth.routes.AuthController.signOut().url) else None
     ),
     banners = Banners(
