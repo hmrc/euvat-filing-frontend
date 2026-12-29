@@ -292,7 +292,7 @@ class CheckYourPurchaseDetailsController @Inject() (
 
       request.userAnswers.get(queries.PurchaseDetailResponseQuery) match {
         case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(applicationId, itemNumber)) =>
-          implicit val msgs = messagesApi.preferred(request)
+          implicit val msgs: Messages = messagesApi.preferred(request)
 
           lazy val currencyList = CountryCode
             .findCountryCode(request.userAnswers)
@@ -366,7 +366,7 @@ class CheckYourPurchaseDetailsController @Inject() (
                    viewOnly: Boolean = false
                   ): Future[(Boolean, Seq[(String, Seq[CheckYourPurchaseDetailsSummary.Row])])] = {
 
-    implicit val msgs = messagesApi.preferred(request)
+    implicit val msgs: Messages = messagesApi.preferred(request)
 
     val countryCodeOpt = CountryCode.findCountryCode(answers)
 
@@ -420,7 +420,7 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
 
     mappedUAF.flatMap { ua =>
-      implicit val reqHeader = request
+      implicit val reqHeader: DataRequest[AnyContent] = request
 
       sessionRepository.set(ua).map { _ =>
         lazy val currencyListFromUA = CountryCode
