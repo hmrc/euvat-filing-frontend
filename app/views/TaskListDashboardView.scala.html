@@ -34,11 +34,11 @@
 
     @if(showDeleteLink) {
         <div class="govuk-body">
-            <a href="@controllers.routes.DeleteClaimController.onPageLoad().url" class="govuk-link">@messages("taskListDashboard.deleteLink")</a>
+            <a href="@routes.DeleteClaimController.onPageLoad().url" class="govuk-link">@messages("taskListDashboard.deleteLink")</a>
         </div>
     }
 
     <div class="govuk-body">
-       <a href="@controllers.routes.TaskListDashboardController.redirectToManageClaim().url" class="govuk-link" >@messages("taskListDashboard.dashboardLink")</a>
+       <a href="@routes.IndexController.redirectToManageClaim().url" class="govuk-link" >@messages("taskListDashboard.dashboardLink")</a>
     </div>
 }

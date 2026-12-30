@@ -16,19 +16,29 @@
 
 package controllers.auth
 
-import javax.inject.Inject
+import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.auth.SignedOutView
 
+import javax.inject.Inject
+import scala.concurrent.Future
+
 class SignedOutController @Inject() (
   val controllerComponents: MessagesControllerComponents,
+  identify: IdentifierAction,
+  getData: DataRetrievalAction,
+  requireData: DataRequiredAction,
   view: SignedOutView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = Action { implicit request =>
-    Ok(view())
+  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    val vrn: String = request.userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Missing or invalid Vrn"))
+    val appId: Long = request.userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Missing or invalid appId"))
+
+    Future.successful(Ok(view(vrn, appId)))
   }
 }

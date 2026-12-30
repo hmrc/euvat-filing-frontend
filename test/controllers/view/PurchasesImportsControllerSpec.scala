@@ -31,10 +31,10 @@ import views.html.purchasesOrImports.PurchaseImportSummaryView
 
 import scala.concurrent.Future
 
-class ViewPurchasesImportsControllerSpec extends SpecBase {
+class PurchasesImportsControllerSpec extends SpecBase {
 
   private val applicationId = 123L
-  private lazy val route_ = routes.ViewPurchasesImportsController.onPageLoad(applicationId).url
+  private lazy val route_ = routes.PurchasesImportsController.onPageLoad(applicationId).url
 
   private val item = PurchaseImport(
     itemNumber                  = 1,
@@ -49,7 +49,7 @@ class ViewPurchasesImportsControllerSpec extends SpecBase {
 
   private val response = PurchaseImportListResponse(totalItems = 1, purchaseImportList = List(item), totalVatClaims = BigDecimal(53))
 
-  "ViewPurchasesImportsController" - {
+  "PurchasesImportsController" - {
 
     "must return OK and the correct view" in {
       when(mockEuVatRefundsService.getPurchaseImportList(any())(any())).thenReturn(Future.successful(response))

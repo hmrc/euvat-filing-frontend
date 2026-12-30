@@ -17,20 +17,19 @@
 package viewmodels.checkAnswers
 
 import config.AmountFormatter.amountFormat
-import models.requests.DataRequest
-import models.{PurchaseImport, PurchaseOrImportType, UserAnswers}
-import queries.ClaimApplicationResponseQuery
-import controllers.imports.routes as importRoutes
-import controllers.purchase.routes as purchaseRoutes
 import controllers.imports.routes as importsRoutes
+import controllers.purchase.routes as purchaseRoutes
+import controllers.routes
+import models.{PurchaseImport, PurchaseOrImportType, UserAnswers}
+import models.requests.DataRequest
 import play.api.i18n.Messages
 import play.twirl.api.Html
+import queries.ClaimApplicationResponseQuery
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryListRow, Value}
 import utils.{Currency, CurrencyResolver}
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
-import controllers.routes
 
 object PurchaseImportListSummary {
 
