@@ -61,6 +61,14 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
       action.visuallyHiddenText.value mustBe "purchase for fuel with a VAT claim of €53.00"
     }
 
+    "prepopulate a import with a View action href with its applicationId and itemNumber" in {
+      val row = ViewPurchaseImportListSummary.rows(List(anImport), currencyConfig, applicationId).head
+
+      val action = row.actions.value.items.head
+      action.content.asHtml.body must include("View")
+      action.href mustBe controllers.imports.routes.CheckYourImportDetailsController.viewOnly(applicationId, anImport.itemNumber).url()
+    }
+
     "labels imports as Import" in {
       val row = ViewPurchaseImportListSummary.rows(List(anImport), currencyConfig, applicationId).head
       row.key.content.asHtml.body mustBe "Import (Fuel)"

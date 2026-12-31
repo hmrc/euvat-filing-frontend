@@ -30,7 +30,7 @@ import views.html.purchasesOrImports.PurchaseImportSummaryView
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
-class PurchasesImportsController @Inject()(
+class PurchasesImportsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,

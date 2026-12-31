@@ -39,14 +39,14 @@ object ViewPurchaseImportListSummary {
       val url: String = if (item.itemType == "P") {
         controllers.purchase.routes.CheckYourPurchaseDetailsController.viewOnly(applicationId, itemNumber).url()
       } else {
-        "#"
+        controllers.imports.routes.CheckYourImportDetailsController.viewOnly(applicationId, itemNumber).url()
       }
 
       SummaryListRowViewModel(
         key   = KeyViewModel(Text(s"$itemType ($category)")).withCssClass("govuk-!-width-one-half"),
         value = Value(content = Text(s"$amount VAT claim")),
         actions = Seq(
-          ActionItemViewModel("site.view", url) // TODO: RA9.3 routes is done on DTR-10724
+          ActionItemViewModel("site.view", url)
             .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
         )
       )

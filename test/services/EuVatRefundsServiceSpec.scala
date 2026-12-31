@@ -60,6 +60,35 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       result mustEqual expected
     }
   }
+
+  "EuVatRefundsService.submitApplication" - {
+    val applicationId = 123L
+
+    "should delegate the submission request to the connector" in {
+      val response = SubmitApplicationResponse("App123", LocalDateTime.of(2026, 4, 22, 0, 0), 2)
+      when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.successful(response))
+      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+
+      service.submitApplication(applicationId, emptyUserAnswers)(hc).futureValue mustEqual response
+      verify(mockSessionRepository).set(
+        org.mockito.ArgumentMatchers.argThat { (saved: UserAnswers) =>
+          saved.get(UpdateSequenceNumberQuery).contains(response.updateSequenceNumber)
+        }
+      )
+    }
+
+    "should propagate a submission failure" in {
+      val failure = new RuntimeException("Submission failed")
+      when(mockConnector.submitApplication(mockitoEq(applicationId))(any[HeaderCarrier]()))
+        .thenReturn(Future.failed(failure))
+
+      service.submitApplication(applicationId, emptyUserAnswers)(hc).failed.futureValue mustEqual failure
+      verify(mockSessionRepository, never()).set(any[UserAnswers])
+    }
+
+  }
+
   "EuVatRefundsService.getLatestApplications" - {
 
     val request = LatestApplicationRequest(
@@ -953,4 +982,37 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       service.deleteUpload(133L, "ref-123").failed.futureValue mustEqual failure
     }
   }
+
+  "EuVatRefundsService.getApplicationHeader" - {
+    val applicationId = 133L
+    val expectedResponse = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
+
+    "should return the submission date and time from the connector" in {
+      when(mockConnector.getApplicationHeader(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.getApplicationHeader(applicationId)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.getApplicationHeader(mockitoEq(applicationId))(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.getApplicationHeader(applicationId)(hc).failed.futureValue mustBe failure
+    }
+  }
+
 }
