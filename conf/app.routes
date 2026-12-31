@@ -370,6 +370,7 @@ POST       /import/change-vat-claim                            controllers.impor
 GET        /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onPageLoad()
 POST       /import/check-your-answers                          controllers.imports.CheckYourImportDetailsController.onSubmit()
 GET        /import/change-your-answers/:appId/:itemNo          controllers.imports.CheckYourImportDetailsController.changeYourAnswers(appId: Long, itemNo: Int)
+GET        /view/import/:appId/:itemNo                         controllers.imports.CheckYourImportDetailsController.viewOnly(appId: Long, itemNo: Int)
 
 # Supporting documents
 GET         /supporting-documents/before-you-start                          controllers.supportingdocuments.BeforeYouStartSupportingDocsController.onPageLoad()

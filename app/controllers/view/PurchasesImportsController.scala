@@ -30,7 +30,7 @@ import views.html.purchasesOrImports.PurchaseImportSummaryView
 import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
-class PurchasesImportsController @Inject()(
+class PurchasesImportsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
@@ -49,7 +49,7 @@ class PurchasesImportsController @Inject()(
         .getPurchaseImportList(PurchaseImportListRequest(appId))
         .map { response =>
           val symbol = CurrencyResolver.symbolForTotal(response.purchaseImportList, currencyConfig.currencyConfig)
-          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig)
+          val rows = ViewPurchaseImportListSummary.rows(response.purchaseImportList, currencyConfig.currencyConfig, appId)
           Ok(
             view(
               form           = None,

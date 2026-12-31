@@ -26,38 +26,57 @@
 
 @(
     sections: Seq[(String, Seq[(String, Option[String], Seq[(String, String, String)])])],
-    formAction: Call,
+    formAction: Option[Call],
     pageType: String,
-    isAmended: Boolean
+    isAmended: Boolean,
+    backLink: Boolean = false
 )(implicit request: Request[?], messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(messages(s"${pageType}.title")),
-    showBackLink = false) {
+    showBackLink = backLink) {
     @if(pageType == "changeYourImportDetails") {
         <h1 class="govuk-heading-l">
             <span class="govuk-caption-l">@messages("import.caption")</span>
             @messages(s"${pageType}.heading")
         </h1>
-    } else {
+        } else if(pageType == "viewImportDetails") {
+        <h1 class="govuk-heading-l">
+            @messages(s"${pageType}.heading")
+        </h1>
+        } else {
         <span class="govuk-caption-l">@messages("import.caption")</span>
         <h1 class="govuk-heading-l">
             @messages(s"${pageType}.heading")
         </h1>
     }
 
-    @formHelper(action = formAction, Symbol("autocomplete") -> "off") {
-        @for((labelKey, rows) <- sections) {
-            <div class="govuk-!-margin-bottom-9">
-                <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
-                @customSummaryList(rows)
-            </div>
+    @formAction match {
+
+        case Some(formAction) => {
+            @formHelper(action = formAction, Symbol("autocomplete") -> "off") {
+                @for((labelKey, rows) <- sections) {
+                <div class="govuk-!-margin-bottom-9">
+                    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
+                    @customSummaryList(rows)
+                </div>
+                }
+
+                @govukButton(
+                    ButtonViewModel(messages(
+                    if (pageType == "changeYourImportDetails" && !isAmended) "site.continue" else "site.save.continue"
+                    ))
+                )
+            }
         }
 
-        @govukButton(
-            ButtonViewModel(messages(
-                if (pageType == "changeYourImportDetails" && !isAmended) "site.continue" else "site.save.continue"
-            ))
-        )
+        case None => {
+            @for((labelKey, rows) <- sections) {
+                <div class="govuk-!-margin-bottom-9">
+                    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
+                    @customSummaryList(rows)
+                </div>
+            }
+        }
     }
 }
