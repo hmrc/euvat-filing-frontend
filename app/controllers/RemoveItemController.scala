@@ -186,7 +186,7 @@ class RemoveItemController @Inject() (
     (displayType, vatClaim)
   }
 
-  private def backLink: Call = routes.PurchaseImportSummaryController.onPageLoad
+  private def backLink: Call = routes.PurchaseImportSummaryController.onPageLoad(NormalMode)
 
   private def recoveryPage(msg: String): Future[Result] = {
     logger.warn(msg)

@@ -831,6 +831,19 @@ claimSummary.bankDetails.heading = Bank details
 
 viewPurchasesImports.view.hidden = {0} for {1} with a VAT claim of {2}
 
+amend.amendSubmittedClaim.title = Amend a submitted claim
+amend.amendSubmittedClaim.heading = Amend a submitted claim
+amend.amendSubmittedClaim.paragraph1 = You can amend a submitted claim. For example:
+amend.amendSubmittedClaim.canAmend.bullet1 = change claim details
+amend.amendSubmittedClaim.canAmend.bullet2 = edit purchases and imports
+amend.amendSubmittedClaim.canAmend.bullet3 = add or remove any supporting documents
+amend.amendSubmittedClaim.paragraph2 = You cannot:
+amend.amendSubmittedClaim.cannotAmend.bullet1 = change the refunding country
+amend.amendSubmittedClaim.cannotAmend.bullet2 = change the refund period
+amend.amendSubmittedClaim.cannotAmend.bullet3 = add or remove any purchases or imports
+amend.amendSubmittedClaim.bankDetails.subheading = Bank details
+amend.amendSubmittedClaim.paragraph3 = You will need to enter your BIC (Business Identifier Code) or SWIFT code and IBAN (International Bank Account Number) again.
+
 # Warning messages
 refundPeriodStartDateWarning.title = Are you sure the refund period start date is correct?
 refundPeriodStartDateWarning.heading = Are you sure the refund period start date is correct?

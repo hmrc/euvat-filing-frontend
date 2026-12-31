@@ -17,9 +17,10 @@
 package navigation
 
 import controllers.purchase.routes as purchaseRoutes
-import models.{CheckMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierTaxNumberCheck, UserAnswers}
+import models.{AmendMode, CheckMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierTaxNumberCheck, UserAnswers}
 import pages.purchase.*
 import play.api.mvc.Call
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import utils.{ConfigPurchaseOrImportMapping, CountryCode, CurrencyConfig}
 
 import javax.inject.{Inject, Singleton}
@@ -64,6 +65,10 @@ class PurchaseNavigator @Inject() (currencyConfig: CurrencyConfig, configPurchas
         } else {
           purchaseRoutes.CheckYourPurchaseDetailsController.onPageLoad()
         }
+      case AmendMode =>
+        val vrn = answers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+        val appId = answers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+        controllers.routes.IndexController.onPageLoad(vrn, appId) // TODO RA10.1: default to the amend summary page once built
     }
 
   def navigateFromSupplierAddressPage(mode: Mode)(userAnswers: UserAnswers): Call = {
@@ -130,6 +135,10 @@ class PurchaseNavigator @Inject() (currencyConfig: CurrencyConfig, configPurchas
         } else {
           purchaseRoutes.CheckYourPurchaseDetailsController.onPageLoad()
         }
+      case AmendMode =>
+        val vrn = userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+        val appId = userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+        controllers.routes.IndexController.onPageLoad(vrn, appId) // TODO amend journey
     }
 
 }

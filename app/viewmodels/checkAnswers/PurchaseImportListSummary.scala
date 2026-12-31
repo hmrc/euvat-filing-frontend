@@ -20,7 +20,7 @@ import config.AmountFormatter.amountFormat
 import controllers.imports.routes as importsRoutes
 import controllers.purchase.routes as purchaseRoutes
 import controllers.routes
-import models.{PurchaseImport, PurchaseOrImportType, UserAnswers}
+import models.{AmendMode, Mode, NormalMode, PurchaseImport, PurchaseOrImportType, UserAnswers}
 import models.requests.DataRequest
 import play.api.i18n.Messages
 import play.twirl.api.Html
@@ -33,7 +33,7 @@ import viewmodels.implicits.*
 
 object PurchaseImportListSummary {
 
-  def rows(userAnswers: UserAnswers, list: List[PurchaseImport], config: Map[String, Seq[Currency]])(implicit
+  def rows(userAnswers: UserAnswers, list: List[PurchaseImport], config: Map[String, Seq[Currency]], mode: Mode = NormalMode)(implicit
     messages: Messages,
     request: DataRequest[?]
   ): Seq[SummaryListRow] = {
@@ -53,14 +53,14 @@ object PurchaseImportListSummary {
         val changeOrAddDetailsHref = maybeAppId match
           case Some(appId) if vatClaim == 0 && item.itemType == "P" => purchaseRoutes.PurchaseTypeController.addDetails(appId, itemNumber).url
           case Some(appId) if vatClaim == 0 && item.itemType == "I" => importsRoutes.ImportTypeController.addDetails(appId, itemNumber).url
-          case Some(appId) if item.itemType == "P" => purchaseRoutes.CheckYourPurchaseDetailsController.changeYourAnswers(appId, itemNumber).url
-          case Some(appId) if item.itemType == "I" => importsRoutes.CheckYourImportDetailsController.changeYourAnswers(appId, itemNumber).url
+          case Some(appId) if item.itemType == "P" => purchaseRoutes.CheckYourPurchaseDetailsController.changeYourAnswers(appId, itemNumber, mode).url
+          case Some(appId) if item.itemType == "I" => importsRoutes.CheckYourImportDetailsController.changeYourAnswers(appId, itemNumber, mode).url
           case _                                   => routes.JourneyRecoveryController.onPageLoad().url
 
         val currencySymbol =
           if (vatClaim == 0) "" else item.currencyCode.map(CurrencyResolver.symbolForCode(_, config)).getOrElse("")
 
-        displaySummaryListRow(itemNumber, itemType, itemTypeCode, category, currencySymbol, vatClaim, changeOrAddDetailsHref)
+        displaySummaryListRow(itemNumber, itemType, itemTypeCode, category, currencySymbol, vatClaim, changeOrAddDetailsHref, mode)
       }
   }
 
@@ -70,13 +70,15 @@ object PurchaseImportListSummary {
                                     category: String,
                                     currencySymbol: String = "",
                                     vatClaim: BigDecimal = 0,
-                                    changeOrAddDetailsHref: String
+                                    changeOrAddDetailsHref: String,
+                                    mode: Mode
                                    )(implicit
     messages: Messages
   ): SummaryListRow = {
     val removeUrl = routes.RemoveItemController.onPageLoad(itemTypeCode, itemNumber).url
+    val canRemove = mode != AmendMode
     SummaryListRowViewModel(
-      key = itemType + " (" + category + ")",
+      key = KeyViewModel(itemType + " (" + category + ")").withCssClass("govuk-!-width-one-half"),
       value = if (vatClaim == 0) {
         Value(content = HtmlContent(Html("<strong class='govuk-tag'>Incomplete</strong>")))
       } else {
@@ -84,22 +86,30 @@ object PurchaseImportListSummary {
       },
       actions = if (vatClaim == 0) {
         Seq(
-          ActionItemViewModel("site.add", changeOrAddDetailsHref).withVisuallyHiddenText(
-            messages("purchaseImportSummary.incomplete.add.hidden", itemType, category)
+          Some(
+            ActionItemViewModel("site.add", changeOrAddDetailsHref).withVisuallyHiddenText(
+              messages("purchaseImportSummary.incomplete.add.hidden", itemType, category)
+            )
           ),
-          ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
-            messages("purchaseImportSummary.incomplete.remove.hidden", itemType, category)
+          Option.when(canRemove)(
+            ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
+              messages("purchaseImportSummary.incomplete.remove.hidden", itemType, category)
+            )
           )
-        )
+        ).flatten
       } else {
         Seq(
-          ActionItemViewModel("site.change", changeOrAddDetailsHref).withVisuallyHiddenText(
-            messages("purchaseImportSummary.complete.change.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
+          Some(
+            ActionItemViewModel("site.change", changeOrAddDetailsHref).withVisuallyHiddenText(
+              messages("purchaseImportSummary.complete.change.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
+            )
           ),
-          ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
-            messages("purchaseImportSummary.complete.remove.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
+          Option.when(canRemove)(
+            ActionItemViewModel("site.remove", removeUrl).withVisuallyHiddenText(
+              messages("purchaseImportSummary.complete.remove.hidden", itemType, category, currencySymbol + amountFormat(vatClaim))
+            )
           )
-        )
+        ).flatten
       }
     )
   }

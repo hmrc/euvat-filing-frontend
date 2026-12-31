@@ -968,11 +968,10 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
   }
 
   "EuVatRefundsService.deleteUpload" - {
-
     "should delete the upload through the connector" in {
       when(mockConnector.deleteUpload(mockitoEq(133L), mockitoEq("ref-123"))(any())).thenReturn(Future.unit)
 
-      service.deleteUpload(133L, "ref-123")(hc).futureValue mustEqual (())
+      service.deleteUpload(133L, "ref-123")(hc).futureValue mustEqual ()
     }
 
     "should propagate an exception from the connector" in {
@@ -980,6 +979,26 @@ class EuVatRefundsServiceSpec extends SpecBase with MockitoSugar with ScalaFutur
       when(mockConnector.deleteUpload(any[Long](), any())(any())).thenReturn(Future.failed(failure))
 
       service.deleteUpload(133L, "ref-123").failed.futureValue mustEqual failure
+    }
+  }
+
+  "EuVatRefundsService.amendApplication" - {
+    val request = AmendApplicationRequest(applicationId = 404L, updateSequenceNumber = 4)
+    val expectedResponse = AmendApplicationResponse(newApplicationId = 405L, newUpdateSequenceNum = 1)
+
+    "should return the amendment from the connector" in {
+      when(mockConnector.amendApplication(mockitoEq(request))(any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      service.amendApplication(request)(hc).futureValue mustEqual expectedResponse
+    }
+
+    "should propagate an exception from the connector" in {
+      val failure = new RuntimeException("Connector failed")
+      when(mockConnector.amendApplication(any())(any()))
+        .thenReturn(Future.failed(failure))
+
+      service.amendApplication(request)(hc).failed.futureValue mustEqual failure
     }
   }
 

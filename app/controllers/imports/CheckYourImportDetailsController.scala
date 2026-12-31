@@ -18,17 +18,17 @@ package controllers.imports
 
 import config.FrontendAppConfig
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import models.*
 import models.requests.{DataRequest, UpdateImportDetailsRequest}
 import models.responses.{AddImportResponse, ImportDetailsResponse}
-import models.{ImportSupplierAddress, PurchaseOrImport, PurchaseOrImportType, UserAnswers}
-import pages.claim.RefundingCountryPage
 import pages.{PurchaseImportSummaryPage, PurchaseOrImportPage}
+import pages.claim.RefundingCountryPage
 import pages.imports.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.libs.json.Writes
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, RequestHeader, Result}
-import queries.{ClaimApplicationResponseQuery, ImportDetailsResponseQuery, ImportDetailsRoute, ImportDetailsRouteQuery, ImportSubCategoryLabelQuery, ImportSubTypeLabelQuery, Settable, UpdateSequenceNumberQuery}
+import play.api.mvc.*
+import queries.*
 import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.http.HeaderCarrier
@@ -62,13 +62,13 @@ class CheckYourImportDetailsController @Inject() (
   def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
     request.userAnswers.get(ImportDetailsRouteQuery) match {
       case Some(route) =>
-        Redirect(routes.CheckYourImportDetailsController.changeYourAnswers(route.applicationId, route.itemNumber))
+        Redirect(routes.CheckYourImportDetailsController.changeYourAnswers(route.applicationId, route.itemNumber, NormalMode))
 
       case None =>
         Ok(
           view(
             sections(request.userAnswers),
-            Some(routes.CheckYourImportDetailsController.onSubmit()),
+            Some(routes.CheckYourImportDetailsController.onSubmit(NormalMode)),
             "checkYourImportDetails",
             isAmended = false
           )
@@ -76,7 +76,7 @@ class CheckYourImportDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(appId: Long, itemNo: Int): Action[AnyContent] =
+  def changeYourAnswers(appId: Long, itemNo: Int, mode: Mode): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
       implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
@@ -87,7 +87,7 @@ class CheckYourImportDetailsController @Inject() (
         logger.warn(s"Change your answers requested for application $appId which is not the claim in session")
         Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
       } else if (answers.get(ImportDetailsRouteQuery).contains(route) && answers.get(ImportDetailsResponseQuery).isDefined) {
-        Future.successful(changeView(answers))
+        Future.successful(changeView(answers, mode))
       } else {
         euVatRefundsService
           .getImportDetails(appId, itemNo)
@@ -96,7 +96,7 @@ class CheckYourImportDetailsController @Inject() (
               loaded    <- Future.fromTry(loadImport(answers, response))
               withRoute <- Future.fromTry(loaded.set(ImportDetailsRouteQuery, route).flatMap(_.set(ImportDetailsResponseQuery, response)))
               _         <- sessionRepository.set(withRoute)
-            } yield changeView(withRoute)
+            } yield changeView(withRoute, mode)
           }
           .recover { case ex =>
             logger.error(s"Error fetching import details for item $itemNo", ex)
@@ -138,8 +138,8 @@ class CheckYourImportDetailsController @Inject() (
       )
     )
 
-  def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
-    saveImport(request.userAnswers)
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+    saveImport(request.userAnswers, mode)
   }
 
   private def welshOrEnglishSupplierCountries(using request: RequestHeader): Map[String, String] =
@@ -151,17 +151,17 @@ class CheckYourImportDetailsController @Inject() (
   private def sections(answers: UserAnswers, viewOnly: Boolean = false)(implicit request: DataRequest[?]) =
     CheckYourImportDetailsSummary.sections(answers, configPurchaseOrImportMapping, currencyConfig, appConfig.supplierCountries, viewOnly)
 
-  private def changeView(answers: UserAnswers)(implicit request: DataRequest[?]): Result =
+  private def changeView(answers: UserAnswers, mode: Mode)(implicit request: DataRequest[?]): Result =
     Ok(
       view(
         sections(answers),
-        Some(routes.CheckYourImportDetailsController.onSubmit()),
+        Some(routes.CheckYourImportDetailsController.onSubmit(mode)),
         "changeYourImportDetails",
         isAmended(answers)
       )
     )
 
-  private def saveImport(answers: UserAnswers)(implicit request: DataRequest[?]): Future[Result] = {
+  private def saveImport(answers: UserAnswers, mode: Mode)(implicit request: DataRequest[?]): Future[Result] = {
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
     (answers.get(ClaimApplicationResponseQuery), answers.get(AddImportResponsePage), answers.get(ImportTypePage)) match {
@@ -176,7 +176,7 @@ class CheckYourImportDetailsController @Inject() (
               withoutRoute <- Future.fromTry(withSequence.remove(ImportDetailsRouteQuery).flatMap(_.remove(ImportDetailsResponseQuery)))
               completed    <- Future.fromTry(withoutRoute.remove(PurchaseImportSummaryPage))
               _            <- sessionRepository.set(completed)
-            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad)
+            } yield Redirect(controllers.routes.PurchaseImportSummaryController.onPageLoad(summaryMode(mode)))
           }
           .recover { case ex =>
             logger.error("Error updating import details", ex)
@@ -188,6 +188,8 @@ class CheckYourImportDetailsController @Inject() (
         Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
     }
   }
+
+  private def summaryMode(mode: Mode): Mode = if (mode == AmendMode) AmendMode else NormalMode
 
   private def updateRequest(answers: UserAnswers): Option[UpdateImportDetailsRequest] =
     for {
