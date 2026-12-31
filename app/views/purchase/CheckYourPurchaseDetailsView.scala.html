@@ -23,30 +23,51 @@
     customSummaryList: views.html.components.CustomSummaryList
 )
 
-@(sections: Seq[(String, Seq[(String, Option[String], Seq[(String, String, String)])])], fromAction: Call, pageType: String, isPostSubmission: Boolean, isAmended: Boolean)(implicit request: Request[_], messages: Messages)
+@(sections: Seq[(String, Seq[(String, Option[String], Seq[(String, String, String)])])], formAction: Option[Call], pageType: String, isPostSubmission: Boolean, isAmended: Boolean, backLink: Boolean = false)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages(if(isPostSubmission) s"${pageType}.title" else s"${pageType}.title")), showBackLink = false) {
-    <span class="govuk-caption-l">@messages("purchase.caption")</span>
-    <h1 class="govuk-heading-l">
-        @messages(if(isPostSubmission) s"${pageType}.heading" else s"${pageType}.heading")
-    </h1>
-
-    @formHelper(action = fromAction, Symbol("autoComplete") -> "off") {
-        @for((labelKey, rows) <- sections) {
-            <div class="govuk-!-margin-bottom-9">
-                <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
-                @customSummaryList(rows)
-            </div>
+@layout(pageTitle = titleNoForm(messages(if(isPostSubmission) s"${pageType}.title" else s"${pageType}.title")), showBackLink = backLink) {
+    @if(pageType == "viewPurchaseDetails") {
+        <h1 class="govuk-heading-l">
+            @messages(s"${pageType}.heading")
+        </h1>
+    } else {
+        <span class="govuk-caption-l">@messages("purchase.caption")</span>
+        <h1 class="govuk-heading-l">
+            @messages(if(isPostSubmission) s"${pageType}.heading" else s"${pageType}.heading")
+        </h1>
         }
 
-        @govukButton(ButtonViewModel(messages(
-            if (pageType == "checkYourPurchaseDetails") {
-                if (isPostSubmission && !isAmended) "site.continue" else "site.save.continue"
-            } else if (pageType == "changeYourPurchaseDetails") {
-                if (!isPostSubmission && !isAmended) "site.continue" else "site.save.continue"
-            } else {
-                "site.continue"
+    @formAction match {
+        case Some(formAction) => {
+            @formHelper(action = formAction, Symbol("autoComplete") -> "off") {
+                @for((labelKey, rows) <- sections) {
+                    <div class="govuk-!-margin-bottom-9">
+                        <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
+                        @customSummaryList(rows)
+                    </div>
+                }
+
+                @govukButton(ButtonViewModel(messages(
+                    if (pageType == "checkYourPurchaseDetails") {
+                        if (isPostSubmission && !isAmended) "site.continue" else "site.save.continue"
+                    } else if (pageType == "changeYourPurchaseDetails") {
+                        if (!isPostSubmission && !isAmended) "site.continue" else "site.save.continue"
+                    } else {
+                        "site.continue"
+                    }
+                )))
             }
-        )))
+        }
+
+        case None => {
+            @for((labelKey, rows) <- sections) {
+                <div class="govuk-!-margin-bottom-9">
+                    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">@messages(labelKey)</h2>
+                    @customSummaryList(rows)
+                </div>
+            }
+        }
+
     }
+
 }

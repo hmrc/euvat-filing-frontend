@@ -57,6 +57,7 @@ class ViewPurchaseImportListSummarySpec extends SpecBase {
 
       val action = row.actions.value.items.head
       action.content.asHtml.body must include("View")
+      action.href mustBe controllers.purchase.routes.CheckYourPurchaseDetailsController.viewOnly(applicationId, purchase.itemNumber).url()
       action.visuallyHiddenText.value mustBe "purchase for fuel with a VAT claim of €53.00"
     }
 

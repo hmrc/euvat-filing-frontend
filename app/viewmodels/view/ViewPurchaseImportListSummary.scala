@@ -36,14 +36,17 @@ object ViewPurchaseImportListSummary {
       val symbol = item.currencyCode.map(CurrencyResolver.symbolForCode(_, currencyConfig)).getOrElse("")
       val amount = symbol + amountFormat(item.deductibleVatAmount)
       val itemNumber: Int = item.itemNumber
-      val url: String = if (item.itemType == "P") { "#" }
-      else { controllers.imports.routes.CheckYourImportDetailsController.viewOnly(applicationId, itemNumber).url() }
+      val url: String = if (item.itemType == "P") {
+        controllers.purchase.routes.CheckYourPurchaseDetailsController.viewOnly(applicationId, itemNumber).url()
+      } else {
+        controllers.imports.routes.CheckYourImportDetailsController.viewOnly(applicationId, itemNumber).url()
+      }
 
       SummaryListRowViewModel(
         key   = KeyViewModel(Text(s"$itemType ($category)")).withCssClass("govuk-!-width-one-half"),
         value = Value(content = Text(s"$amount VAT claim")),
         actions = Seq(
-          ActionItemViewModel("site.view", url) // TODO: RA9.2 routes
+          ActionItemViewModel("site.view", url)
             .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
         )
       )

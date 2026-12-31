@@ -283,6 +283,9 @@ checkYourPurchaseDetails.refundingCurrency.change.hidden = Change currency
 changeYourPurchaseDetails.title = Change your answers
 changeYourPurchaseDetails.heading = Change your answers
 
+viewPurchaseDetails.title = Purchase details
+viewPurchaseDetails.heading = Purchase details
+
 purchase.checkYourPurchase.purchaseCategory = Purchase category
 purchase.checkYourPurchase.invoiceDetails = Invoice details
 purchase.checkYourPurchase.supplierDetails = Supplier details
