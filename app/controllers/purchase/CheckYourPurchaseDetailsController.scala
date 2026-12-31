@@ -17,23 +17,22 @@
 package controllers.purchase
 
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
-import models.requests.UpdatePurchaseRequest
-import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
 import models.{AmendMode, InvoiceType, Mode, NormalMode, PurchaseOrImportType, SupplierAddress, UserAnswers}
-import play.api.mvc.Call
+import models.requests.{DataRequest, UpdatePurchaseRequest}
+import models.responses.{AddPurchaseResponse, PurchaseDetailsResponse}
 import pages.PurchaseImportSummaryPage
 import pages.purchase.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import queries.{ClaimApplicationResponseQuery, InvoiceNumberFlagQuery, PurchaseDetailResponseQuery, PurchaseDetailRoute, PurchaseDetailRouteQuery, Settable, UpdateSequenceNumberQuery}
+import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
+import queries.*
 import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
-import utils.ControllerHelpers.setIfPresent
 import utils.{ConfigPurchaseOrImportMapping, CountryCode, CurrencyConfig, PurchaseOrImportHelpers}
+import utils.ControllerHelpers.setIfPresent
 import viewmodels.checkAnswers.CheckYourPurchaseDetailsSummary
 import views.html.purchase.CheckYourPurchaseDetailsView
 
@@ -56,7 +55,7 @@ class CheckYourPurchaseDetailsController @Inject() (
     with I18nSupport
     with Logging {
 
-  private def formAction(mode: Mode): Call = controllers.purchase.routes.CheckYourPurchaseDetailsController.onSubmit(mode)
+  private def formAction(mode: Mode): Call = routes.CheckYourPurchaseDetailsController.onSubmit(mode)
 
   private def summaryMode(mode: Mode): Mode = if (mode == AmendMode) AmendMode else NormalMode
 
@@ -190,7 +189,7 @@ class CheckYourPurchaseDetailsController @Inject() (
       case Some(route) =>
         Future.successful(
           Redirect(
-            controllers.purchase.routes.CheckYourPurchaseDetailsController.changeYourAnswers(route.applicationId, route.itemNumber, NormalMode)
+            routes.CheckYourPurchaseDetailsController.changeYourAnswers(route.applicationId, route.itemNumber, NormalMode)
           )
         )
       case None =>
@@ -289,13 +288,13 @@ class CheckYourPurchaseDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int, mode: Mode): Action[AnyContent] =
-    (identify andThen getData andThen requireData).async { implicit request =>
+  def changeYourAnswers(appId: Long, itemNo: Int, mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+    implicit request =>
       implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
       request.userAnswers.get(queries.PurchaseDetailResponseQuery) match
-        case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(applicationId, itemNumber)) =>
-          implicit val msgs = messagesApi.preferred(request)
+        case Some(_) if request.userAnswers.get(PurchaseDetailRouteQuery).contains(PurchaseDetailRoute(appId, itemNo)) =>
+          implicit val msgs: Messages = messagesApi.preferred(request)
 
           lazy val currencyList = CountryCode
             .findCountryCode(request.userAnswers)
@@ -324,17 +323,14 @@ class CheckYourPurchaseDetailsController @Inject() (
 
         case _ =>
           euVatRefundsService
-            .getPurchaseDetails(applicationId, itemNumber)
+            .getPurchaseDetails(appId, itemNo)
             .flatMap { resp =>
-              implicit val msgs = messagesApi.preferred(request)
+              implicit val msgs: Messages = messagesApi.preferred(request)
 
               val countryCodeOpt = CountryCode.findCountryCode(request.userAnswers)
-
               val currencyList = countryCodeOpt.flatMap(code => currencyConfig.currencyConfig.get(code)).getOrElse(currencyConfig.default)
-
               val purchaseTypeOpt: Option[models.PurchaseOrImportType] =
                 PurchaseOrImportType.codes.find(_._2 == resp.goodsDescriptionCategory).map(_._1)
-
               val invoiceTypeOpt: Option[InvoiceType] =
                 Some(
                   if (resp.simplifiedInvoiceIndicator.exists(_.equalsIgnoreCase(true.toString))) InvoiceType.SimplifiedInvoice
@@ -344,18 +340,14 @@ class CheckYourPurchaseDetailsController @Inject() (
                 Option.when(invoiceTypeOpt.contains(InvoiceType.SimplifiedInvoice))(
                   resp.supplierVatNumber.flatMap(s => Option(s).filter(_.nonEmpty)).isDefined
                 )
-
               val supplierAddressOpt: Option[SupplierAddress] =
                 resp.supplierAddressLine1.map(l1 => SupplierAddress(l1, resp.supplierAddressLine2, resp.supplierAddressLine3))
-
               val mappedUAF: Future[UserAnswers] = clearPurchaseAnswers(request.userAnswers).flatMap { clearedAnswers =>
                 var f: Future[UserAnswers] = Future.successful(clearedAnswers)
 
                 f = setIfPresent(f, purchaseTypeOpt, PurchaseTypePage)
                 f = f.flatMap(ua =>
-                  Future.fromTry(
-                    restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCategory, countryCodeOpt)
-                  )
+                  Future.fromTry(restorePurchaseCategoryAnswers(ua, purchaseTypeOpt, resp.goodsDescriptionSubCategory, countryCodeOpt))
                 )
                 f = setIfPresent(f, resp.goodsDescriptionText, DescribeItemsOnInvoicePage)
                 f = setIfPresent(f, invoiceTypeOpt, InvoiceTypePage)
@@ -371,16 +363,16 @@ class CheckYourPurchaseDetailsController @Inject() (
                 f = setIfPresent(f, resp.taxableAmount, TotalPurchaseAmountBeforeVatPage)
                 f = setIfPresent(f, resp.vatAmount, TotalVatPaidPage)
                 f = setIfPresent(f, resp.deductibleVatAmount, TotalVatClaimPage)
-                f = f.flatMap(ua => Future.fromTry(ua.set(AddPurchaseResponsePage, AddPurchaseResponse(itemNumber, resp.updateSequenceNumber))))
+                f = f.flatMap(ua => Future.fromTry(ua.set(AddPurchaseResponsePage, AddPurchaseResponse(itemNo, resp.updateSequenceNumber))))
 
                 f = f.flatMap(ua => Future.fromTry(ua.set(PurchaseDetailResponseQuery, resp)))
-                f = f.flatMap(ua => Future.fromTry(ua.set(queries.PurchaseDetailRouteQuery, PurchaseDetailRoute(applicationId, itemNumber))))
+                f = f.flatMap(ua => Future.fromTry(ua.set(queries.PurchaseDetailRouteQuery, PurchaseDetailRoute(appId, itemNo))))
 
                 f
               }
 
               mappedUAF.flatMap { ua =>
-                implicit val reqHeader = request
+                implicit val reqHeader: DataRequest[AnyContent] = request
 
                 sessionRepository.set(ua).map { _ =>
                   lazy val currencyListFromUA = CountryCode
@@ -410,5 +402,6 @@ class CheckYourPurchaseDetailsController @Inject() (
               logger.error("Error fetching purchase details", ex)
               Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
             }
-    }
+  }
+
 }

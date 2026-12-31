@@ -82,7 +82,7 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
         contentAsString(result) must include(routes.RemoveItemController.onPageLoad("I", 456).url)
         val savedAnswers = org.mockito.ArgumentCaptor.forClass(classOf[models.UserAnswers])
         org.mockito.Mockito.verify(mockSessionRepository).set(savedAnswers.capture())
-        savedAnswers.getValue.get(PurchaseImportTotalItemsQuery) mustEqual Some(2)
+        savedAnswers.getValue.get(PurchaseImportTotalItemsQuery) mustBe Some(2)
       }
     }
 
@@ -243,7 +243,7 @@ class PurchaseImportSummaryControllerSpec extends SpecBase {
           document.select("input[name=value]").size() mustBe 0
           document.select("form").size() mustBe 0
 
-          document.select(s"a[href='${config.claimDashboardUrl}']").size() mustBe 1
+          document.select(s"a[href='${config.claimDashboardUrl}']").size() mustBe 2
         }
       }
 

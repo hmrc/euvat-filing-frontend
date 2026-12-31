@@ -59,6 +59,12 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .execute[ApplicationResponse]
   }
 
+  def submitApplication(applicationId: Long)(implicit hc: HeaderCarrier): Future[SubmitApplicationResponse] = {
+    http
+      .get(url"$euVatRefundsBaseUrl/submit-refund-application/$applicationId")
+      .execute[SubmitApplicationResponse]
+  }
+
   def addPurchase(request: AddPurchaseRequest)(implicit hc: HeaderCarrier): Future[AddPurchaseResponse] = {
     http
       .post(url"$euVatRefundsBaseUrl/add-purchase")
@@ -280,4 +286,10 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
       .withBody(Json.toJson(request))
       .execute[AmendApplicationResponse]
   }
+
+  def getApplicationHeader(applicationId: Long)(implicit hc: HeaderCarrier): Future[GetApplicationHeaderResponse] =
+    http
+      .get(url"$euVatRefundsBaseUrl/get-application-header/$applicationId")
+      .execute[GetApplicationHeaderResponse]
+
 }

@@ -34,7 +34,6 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.CurrencyConfig
 import viewmodels.checkAnswers.PurchaseImportListSummary
 import views.html.purchasesOrImports.PurchaseImportSummaryView
-import views.html.purchase.CheckYourPurchaseDetailsView
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -51,7 +50,6 @@ class PurchaseImportSummaryController @Inject() (
   sessionRepository: SessionRepository,
   navigator: Navigator,
   service: EuVatRefundsService,
-  viewDetails: CheckYourPurchaseDetailsView,
   appConfig: FrontendAppConfig
 )(using ExecutionContext)
     extends FrontendBaseController

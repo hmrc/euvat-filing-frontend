@@ -17,12 +17,21 @@
 package controllers
 
 import base.SpecBase
+import models.UserAnswers
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import uk.gov.hmrc.play.bootstrap.binders.RedirectUrl
 import views.html.{JourneyRecoveryContinueView, JourneyRecoveryStartAgainView}
 
 class JourneyRecoveryControllerSpec extends SpecBase {
+  val ua: UserAnswers = emptyUserAnswers
+    .set(JourneyVrnQuery, "999999")
+    .success
+    .value
+    .set(JourneyAppIdQuery, 9999L)
+    .success
+    .value
 
   "JourneyRecovery Controller" - {
 
@@ -30,7 +39,7 @@ class JourneyRecoveryControllerSpec extends SpecBase {
 
       "must return OK and the continue view" in {
 
-        val application = applicationBuilder(userAnswers = None).build()
+        val application = applicationBuilder(userAnswers = Some(ua)).build()
 
         running(application) {
           val continueUrl = RedirectUrl("/foo")
@@ -47,10 +56,8 @@ class JourneyRecoveryControllerSpec extends SpecBase {
     }
 
     "when an absolute continue Url is supplied" - {
-
       "must return OK and the start again view" in {
-
-        val application = applicationBuilder(userAnswers = None).build()
+        val application = applicationBuilder(userAnswers = Some(ua)).build()
 
         running(application) {
           val continueUrl = RedirectUrl("https://foo.com")
@@ -61,7 +68,7 @@ class JourneyRecoveryControllerSpec extends SpecBase {
           val startAgainView = application.injector.instanceOf[JourneyRecoveryStartAgainView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual startAgainView()(request, messages(application)).toString
+          contentAsString(result) mustEqual startAgainView("999999", 9999L)(request, messages(application)).toString
         }
       }
     }
@@ -70,7 +77,7 @@ class JourneyRecoveryControllerSpec extends SpecBase {
 
       "must return OK and the start again view" in {
 
-        val application = applicationBuilder(userAnswers = None).build()
+        val application = applicationBuilder(userAnswers = Some(ua)).build()
 
         running(application) {
           val request = FakeRequest(GET, routes.JourneyRecoveryController.onPageLoad().url)
@@ -80,7 +87,7 @@ class JourneyRecoveryControllerSpec extends SpecBase {
           val startAgainView = application.injector.instanceOf[JourneyRecoveryStartAgainView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual startAgainView()(request, messages(application)).toString
+          contentAsString(result) mustEqual startAgainView("999999", 9999L)(request, messages(application)).toString
         }
       }
     }

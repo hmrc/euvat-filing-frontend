@@ -27,18 +27,23 @@ import viewmodels.implicits.*
 
 object ViewPurchaseImportListSummary {
 
-  def rows(list: List[PurchaseImport], currencyConfig: Map[String, Seq[Currency]])(implicit messages: Messages): Seq[SummaryListRow] =
+  def rows(list: List[PurchaseImport], currencyConfig: Map[String, Seq[Currency]], applicationId: Long)(implicit
+    messages: Messages
+  ): Seq[SummaryListRow] =
     list.map { item =>
       val itemType = if (item.itemType == "P") "Purchase" else "Import"
       val category = PurchaseOrImportType.codeToType.getOrElse(item.goodsDescriptionCategory, "Unknown")
       val symbol = item.currencyCode.map(CurrencyResolver.symbolForCode(_, currencyConfig)).getOrElse("")
       val amount = symbol + amountFormat(item.deductibleVatAmount)
+      val itemNumber: Int = item.itemNumber
+      val url: String = if (item.itemType == "P") { "#" }
+      else { controllers.imports.routes.CheckYourImportDetailsController.viewOnly(applicationId, itemNumber).url() }
 
       SummaryListRowViewModel(
         key   = KeyViewModel(Text(s"$itemType ($category)")).withCssClass("govuk-!-width-one-half"),
         value = Value(content = Text(s"$amount VAT claim")),
         actions = Seq(
-          ActionItemViewModel("site.view", "#") // TODO: RA9.2 / RA9.3 routes
+          ActionItemViewModel("site.view", url) // TODO: RA9.2 routes
             .withVisuallyHiddenText(messages("viewPurchasesImports.view.hidden", itemType.toLowerCase, category.toLowerCase, amount))
         )
       )

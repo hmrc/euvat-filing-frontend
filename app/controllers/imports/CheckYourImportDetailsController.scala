@@ -18,16 +18,17 @@ package controllers.imports
 
 import config.FrontendAppConfig
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import models.*
 import models.requests.{DataRequest, UpdateImportDetailsRequest}
 import models.responses.{AddImportResponse, ImportDetailsResponse}
-import models.*
 import pages.{PurchaseImportSummaryPage, PurchaseOrImportPage}
+import pages.claim.RefundingCountryPage
 import pages.imports.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.libs.json.Writes
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, RequestHeader, Result}
-import queries.{ClaimApplicationResponseQuery, ImportDetailsResponseQuery, ImportDetailsRoute, ImportDetailsRouteQuery, ImportSubCategoryLabelQuery, ImportSubTypeLabelQuery, Settable, UpdateSequenceNumberQuery}
+import play.api.mvc.*
+import queries.*
 import repositories.SessionRepository
 import services.EuVatRefundsService
 import uk.gov.hmrc.http.HeaderCarrier
@@ -67,7 +68,7 @@ class CheckYourImportDetailsController @Inject() (
         Ok(
           view(
             sections(request.userAnswers),
-            routes.CheckYourImportDetailsController.onSubmit(NormalMode),
+            Some(routes.CheckYourImportDetailsController.onSubmit(NormalMode)),
             "checkYourImportDetails",
             isAmended = false
           )
@@ -75,21 +76,21 @@ class CheckYourImportDetailsController @Inject() (
     }
   }
 
-  def changeYourAnswers(applicationId: Long, itemNumber: Int, mode: Mode): Action[AnyContent] =
+  def changeYourAnswers(appId: Long, itemNo: Int, mode: Mode): Action[AnyContent] =
     (identify andThen getData andThen requireData).async { implicit request =>
       implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
       val answers = request.userAnswers
-      val route = ImportDetailsRoute(applicationId, itemNumber)
+      val route = ImportDetailsRoute(appId, itemNo)
 
-      if (!answers.get(ClaimApplicationResponseQuery).map(_.applicationId).contains(applicationId)) {
-        logger.warn(s"Change your answers requested for application $applicationId which is not the claim in session")
+      if (!answers.get(ClaimApplicationResponseQuery).map(_.applicationId).contains(appId)) {
+        logger.warn(s"Change your answers requested for application $appId which is not the claim in session")
         Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
       } else if (answers.get(ImportDetailsRouteQuery).contains(route) && answers.get(ImportDetailsResponseQuery).isDefined) {
         Future.successful(changeView(answers, mode))
       } else {
         euVatRefundsService
-          .getImportDetails(applicationId, itemNumber)
+          .getImportDetails(appId, itemNo)
           .flatMap { response =>
             for {
               loaded    <- Future.fromTry(loadImport(answers, response))
@@ -98,11 +99,44 @@ class CheckYourImportDetailsController @Inject() (
             } yield changeView(withRoute, mode)
           }
           .recover { case ex =>
-            logger.error(s"Error fetching import details for item $itemNumber", ex)
+            logger.error(s"Error fetching import details for item $itemNo", ex)
             Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
       }
     }
+
+  def viewOnly(applicationId: Long, itemNumber: Int): Action[AnyContent] = {
+    (identify andThen getData andThen requireData).async { implicit request =>
+      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+
+      val emptyAnswers = UserAnswers("")
+
+      (for {
+        applicationHeaderResponse <- euVatRefundsService.getApplicationHeader(applicationId)
+        countryCode = applicationHeaderResponse.applicationHeader.refundingCountryCode
+        getImportDetailsResponse <- euVatRefundsService.getImportDetails(applicationId, itemNumber)
+        loadedImport             <- Future.fromTry(loadImport(emptyAnswers, getImportDetailsResponse, countryCode))
+        temporaryUa              <- Future.fromTry(loadedImport.set(RefundingCountryPage, countryCode.getOrElse("")))
+      } yield {
+        viewOnlyView(temporaryUa)
+      })
+        .recover { case ex =>
+          logger.error(s"Error fetching import details for applicationId $applicationId, item $itemNumber", ex)
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+        }
+    }
+  }
+
+  private def viewOnlyView(answers: UserAnswers)(implicit request: DataRequest[?]): Result =
+    Ok(
+      view(
+        sections(answers, viewOnly = true),
+        None,
+        "viewImportDetails",
+        isAmended = false,
+        backLink  = true
+      )
+    )
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
     saveImport(request.userAnswers, mode)
@@ -114,12 +148,14 @@ class CheckYourImportDetailsController @Inject() (
 
   private def sections(answers: UserAnswers)(implicit request: DataRequest[?]) =
     CheckYourImportDetailsSummary.sections(answers, configPurchaseOrImportMapping, currencyConfig, welshOrEnglishSupplierCountries)
+  private def sections(answers: UserAnswers, viewOnly: Boolean = false)(implicit request: DataRequest[?]) =
+    CheckYourImportDetailsSummary.sections(answers, configPurchaseOrImportMapping, currencyConfig, appConfig.supplierCountries, viewOnly)
 
   private def changeView(answers: UserAnswers, mode: Mode)(implicit request: DataRequest[?]): Result =
     Ok(
       view(
         sections(answers),
-        routes.CheckYourImportDetailsController.onSubmit(mode),
+        Some(routes.CheckYourImportDetailsController.onSubmit(mode)),
         "changeYourImportDetails",
         isAmended(answers)
       )
@@ -189,14 +225,16 @@ class CheckYourImportDetailsController @Inject() (
     AddImportResponsePage
   )
 
-  private def loadImport(answers: UserAnswers, response: ImportDetailsResponse)(implicit messages: Messages): Try[UserAnswers] =
+  private def loadImport(answers: UserAnswers, response: ImportDetailsResponse, countryCode: Option[String] = None)(implicit
+    messages: Messages
+  ): Try[UserAnswers] =
     PurchaseOrImportType.codes.collectFirst { case (importType, code) if code == response.goodsDescriptionCategory.trim => importType } match {
       case None =>
         Failure(new IllegalStateException(s"Unknown import category ${response.goodsDescriptionCategory} for item ${response.itemNumber}"))
 
       case Some(importType) =>
         importAnswerPages.foldLeft(Try(answers))((acc, page) => acc.flatMap(_.remove(page))).flatMap { cleared =>
-          val country = CountryCode.findCountryCode(cleared)
+          val country = countryCode.orElse(CountryCode.findCountryCode(cleared))
           val currency = response.currencyCode.filter(_ => country.exists(currencyConfig.requiresCurrencySelection))
           val hasSad = response.hasSadReferenceNumber.map(_.trim.toLowerCase).collect {
             case "true" | "y"  => true

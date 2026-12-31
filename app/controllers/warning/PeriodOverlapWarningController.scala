@@ -21,6 +21,7 @@ import controllers.claim.routes
 import models.{AmendMode, CheckMode, Mode, NormalMode}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.warning.PeriodOverlapWarningView
 
@@ -44,7 +45,10 @@ class PeriodOverlapWarningController @Inject() (
     mode match {
       case NormalMode => Redirect(routes.ContactDetailsController.onPageLoad(NormalMode))
       case CheckMode  => Redirect(routes.CheckYourClaimDetailsController.onPageLoad())
-      case AmendMode  => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO: amend journey
+      case AmendMode =>
+        val vrn = request.userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+        val appId = request.userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+        Redirect(controllers.routes.IndexController.onPageLoad(vrn, appId)) // TODO RA10.1: default to the amend summary page once built
     }
   }
 }

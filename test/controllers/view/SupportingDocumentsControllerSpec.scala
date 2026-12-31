@@ -33,7 +33,7 @@ import repositories.SessionRepository
 import java.util.Base64
 import scala.concurrent.Future
 
-class ViewSupportingDocumentsControllerSpec extends SpecBase {
+class SupportingDocumentsControllerSpec extends SpecBase {
 
   private val applicationId = 123L
 
@@ -63,7 +63,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           val document = Jsoup.parse(contentAsString(result))
           val msgs = messages(app)
 
@@ -76,10 +76,10 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
           document.text() must include(msgs("site.notProvided"))
 
           document
-            .select(s"a[href='${routes.ViewSupportingDocumentsController.onDownload(applicationId, 1).url}']")
+            .select(s"a[href='${routes.SupportingDocumentsController.onDownload(applicationId, 1).url}']")
             .text() mustEqual "hotel-invoice.pdf"
           document
-            .select(s"a[href='${routes.ViewSupportingDocumentsController.onDownload(applicationId, 2).url}']")
+            .select(s"a[href='${routes.SupportingDocumentsController.onDownload(applicationId, 2).url}']")
             .text() mustEqual "fuel-receipt.jpg"
         }
       }
@@ -89,7 +89,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           val document = Jsoup.parse(contentAsString(result))
           val msgs = messages(app)
 
@@ -107,7 +107,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           status(result) mustEqual OK
 
           val captor = ArgumentCaptor.forClass(classOf[GetAllAttachmentsRequest])
@@ -127,7 +127,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           status(result) mustEqual OK
           verify(mockSessionRepository, never()).set(any())
         }
@@ -138,7 +138,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           val document = Jsoup.parse(contentAsString(result))
 
           status(result) mustEqual OK
@@ -152,9 +152,9 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
           val document = Jsoup.parse(contentAsString(result))
-          val baseUrl = routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url
+          val baseUrl = routes.SupportingDocumentsController.onPageLoad(applicationId).url
 
           status(result) mustEqual OK
           document.select("nav.govuk-pagination").size() mustBe 1
@@ -168,7 +168,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId, 2).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId, 2).url)).value
           status(result) mustEqual OK
 
           val captor = ArgumentCaptor.forClass(classOf[GetAllAttachmentsRequest])
@@ -182,10 +182,10 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId, 5).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId, 5).url)).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.ViewSupportingDocumentsController.onPageLoad(applicationId, 2).url
+          redirectLocation(result).value mustEqual routes.SupportingDocumentsController.onPageLoad(applicationId, 2).url
         }
       }
 
@@ -193,10 +193,10 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId, 0).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId, 0).url)).value
 
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url
+          redirectLocation(result).value mustEqual routes.SupportingDocumentsController.onPageLoad(applicationId).url
         }
       }
 
@@ -205,7 +205,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         val app = application()
 
         running(app) {
-          val result = route(app, FakeRequest(GET, routes.ViewSupportingDocumentsController.onPageLoad(applicationId).url)).value
+          val result = route(app, FakeRequest(GET, routes.SupportingDocumentsController.onPageLoad(applicationId).url)).value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
@@ -227,7 +227,7 @@ class ViewSupportingDocumentsControllerSpec extends SpecBase {
         updateSequenceNumber = 1
       )
 
-      def downloadRequest = FakeRequest(GET, routes.ViewSupportingDocumentsController.onDownload(applicationId, 1).url)
+      def downloadRequest = FakeRequest(GET, routes.SupportingDocumentsController.onDownload(applicationId, 1).url)
 
       "must return the decoded file for the applicationId in the URL" in {
         when(mockEuVatRefundsService.getFullAttachmentDetails(mockitoEq(applicationId), mockitoEq(1))(any()))
