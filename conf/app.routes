@@ -13,7 +13,6 @@ GET         /unauthorised                               controllers.Unauthorised
 
 GET         /make-claim                                 controllers.TaskListDashboardController.onPageLoad()
 GET         /redirect-to-manage-claim                   controllers.IndexController.redirectToManageClaim()
-GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
 
 GET         /delete-claim                               controllers.DeleteClaimController.onPageLoad()
 POST        /delete-claim                               controllers.DeleteClaimController.onSubmit()
@@ -21,6 +20,12 @@ POST        /delete-claim                               controllers.DeleteClaimC
 GET         /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onPageLoad
 POST        /submit-claim/declaration                   controllers.SubmitClaimDeclarationController.onSubmit
 GET         /submit-claim/successful                    controllers.SubmitClaimSuccessfulController.onPageLoad
+
+GET         /view/claim/:appId                          controllers.view.ClaimSummaryController.onPageLoad(appId: Long)
+
+GET         /amend/submitted-claim/:appId               controllers.amend.AmendSubmittedClaimController.onPageLoad(appId: Long)
+POST        /amend/submitted-claim/:appId               controllers.amend.AmendSubmittedClaimController.onSubmit(appId: Long)
+
 
 # Common for purchases and imports
 GET         /purchases-imports/before-you-start                   controllers.BeforeYouStartController.onPageLoad()
@@ -33,7 +38,7 @@ GET         /purchases-imports/summary                            controllers.Pu
 POST        /purchases-imports/summary                            controllers.PurchaseImportSummaryController.onSubmit
 GET         /view/purchases-imports/:appId                        controllers.view.PurchasesImportsController.onPageLoad(appId: Long)
 
-GET         /purchases-imports/remove-item/:itemType/:itemNumber  controllers.RemoveItemController.onPageLoad(itemType: String, itemNumber: Int)
+GET         /purchases-imports/remove-item/:itemType/:itemNo      controllers.RemoveItemController.onPageLoad(itemType: String, itemNo: Int)
 POST        /purchases-imports/remove-item                        controllers.RemoveItemController.onSubmit
 
 # Claim details

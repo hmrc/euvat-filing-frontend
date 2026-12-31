@@ -18,7 +18,7 @@ package controllers.claim
 
 import controllers.actions.*
 import forms.claim.BusinessActivityCodeThreeFormProvider
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{AmendMode, CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.Navigator
 import pages.*
 import pages.claim.{BusinessActivityCodePage, BusinessActivityCodeThreePage, BusinessActivityCodeTwoPage}
@@ -26,7 +26,7 @@ import play.api.Logger
 import play.api.data.FormError
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import queries.{ClaimDetailsAmendedQuery, ClaimDetailsCompletedQuery}
+import queries.{ClaimDetailsAmendedQuery, ClaimDetailsCompletedQuery, JourneyAppIdQuery, JourneyVrnQuery}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.ControllerHelpers.*
@@ -73,11 +73,9 @@ class BusinessActivityCodeThreeController @Inject() (
             else None
 
           if (duplicateFrom.isDefined) {
-
             val duplicateError = FormError("value", "businessActivityCodeThree.error.duplicate", Seq(duplicateFrom.get, submitted))
             val filtered = formWithErrors.errors.filterNot(e => e.key == "value")
             val adjustedForm = formWithErrors.copy(errors = filtered :+ duplicateError)
-
             Future.successful(BadRequest(view(adjustedForm, mode)))
           } else {
             val adjustedForm = if (typed.trim.nonEmpty) {
@@ -115,6 +113,10 @@ class BusinessActivityCodeThreeController @Inject() (
               } yield mode match {
                 case CheckMode  => Redirect(routes.BusinessActivityThreeController.onPageLoad())
                 case NormalMode => Redirect(navigator.nextPage(BusinessActivityCodeThreePage, mode, updatedAnswers2))
+                case AmendMode =>
+                  val vrn = updatedAnswers2.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+                  val appId = updatedAnswers2.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+                  Redirect(controllers.routes.IndexController.onPageLoad(vrn, appId)) // TODO RA10.1: default to the amend summary page once built
               }
           }
         }

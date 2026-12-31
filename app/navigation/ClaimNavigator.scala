@@ -17,9 +17,10 @@
 package navigation
 
 import controllers.claim.routes as claimRoutes
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{AmendMode, CheckMode, Mode, NormalMode, UserAnswers}
 import pages.claim.{BusinessActivityPage, BusinessActivityTwoPage, CheckYourStateDetailsPage, CountryChangedPage}
 import play.api.mvc.Call
+import queries.{JourneyAppIdQuery, JourneyVrnQuery}
 import utils.{ConfigLanguageMapping, CountryCode}
 
 import javax.inject.{Inject, Singleton}
@@ -32,7 +33,11 @@ class ClaimNavigator @Inject() (configLanguageMapping: ConfigLanguageMapping) {
         mode match {
           case NormalMode => claimRoutes.RefundPeriodController.onPageLoad(NormalMode)
           case CheckMode  => claimRoutes.CheckYourClaimDetailsController.onPageLoad()
-        }
+          case AmendMode =>
+            val vrn = userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+            val appId = userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+            controllers.routes.IndexController.onPageLoad(vrn, appId)
+        } // TODO RA10.1: default to the amend summary page once built
       case _ => claimRoutes.RefundingLanguageController.onPageLoad(mode)
     }
   }

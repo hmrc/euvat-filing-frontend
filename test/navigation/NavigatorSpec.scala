@@ -481,5 +481,21 @@ class NavigatorSpec extends SpecBase {
       }
 
     }
+
+    "in Amend mode" - {
+
+      "must go from a page that doesn't exist yet" in {
+        case object UnknownPage extends Page
+        val ua = emptyUserAnswers
+          .set(JourneyVrnQuery, "999999999")
+          .success
+          .value
+          .set(JourneyAppIdQuery, 999L)
+          .success
+          .value
+        navigator.nextPage(UnknownPage, AmendMode, ua) mustBe
+          controllers.routes.IndexController.onPageLoad("999999999", 999L)
+      }
+    }
   }
 }

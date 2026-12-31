@@ -280,6 +280,13 @@ class EuVatRefundsConnector @Inject() (config: ServicesConfig, http: HttpClientV
         }
       }
 
+  def amendApplication(request: AmendApplicationRequest)(implicit hc: HeaderCarrier): Future[AmendApplicationResponse] = {
+    http
+      .post(url"$euVatRefundsBaseUrl/amend-application")
+      .withBody(Json.toJson(request))
+      .execute[AmendApplicationResponse]
+  }
+
   def getApplicationHeader(applicationId: Long)(implicit hc: HeaderCarrier): Future[GetApplicationHeaderResponse] =
     http
       .get(url"$euVatRefundsBaseUrl/get-application-header/$applicationId")

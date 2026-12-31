@@ -44,6 +44,7 @@ class Navigator @Inject() (
   def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call = mode match {
     case NormalMode => normalRoutes(page)(userAnswers)
     case CheckMode  => checkRoutes(page)(userAnswers)
+    case AmendMode  => amendRoutes(page)(userAnswers)
   }
 
   private val normalRoutes: Page => UserAnswers => Call = {
@@ -151,6 +152,14 @@ class Navigator @Inject() (
             userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Missing or invalid Vrn")),
             userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Missing or invalid appId"))
           )
+  }
+
+  private val amendRoutes: Page => UserAnswers => Call = {
+    // TODO RA10.1: default to the amend summary page once built
+    _ => userAnswers =>
+      val vrn = userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+      val appId = userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+      controllers.routes.IndexController.onPageLoad(vrn, appId)
   }
 
   private def navigateFromPurchaseOrImportPage(userAnswers: UserAnswers): Call =
