@@ -42,14 +42,23 @@ object CheckYourImportDetailsSummary {
   private def row(
     labelKey: String,
     value: Option[String],
-    url: String
+    url: String,
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Row = {
     val action = if (value.isDefined) "change" else "add"
+
+    val actionButton = {
+      if (viewOnly) {
+        Seq.empty
+      } else {
+        Seq((url, if (action == "add") "site.add" else "site.change", s"$prefix.$labelKey.$action.hidden"))
+      }
+    }
 
     (
       messages(s"$prefix.$labelKey.label"),
       Some(value.getOrElse(messages("site.notProvided"))),
-      Seq((url, if (action == "add") "site.add" else "site.change", s"$prefix.$labelKey.$action.hidden"))
+      actionButton
     )
   }
 
@@ -73,26 +82,36 @@ object CheckYourImportDetailsSummary {
   private def dynamicRow(
     label: String,
     value: Option[String],
-    url: String
+    url: String,
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Row = {
     val action = if (value.isDefined) "change" else "add"
+
+    val actionButton = {
+      if (viewOnly) {
+        Seq.empty
+      } else {
+        Seq(
+          (
+            url,
+            if (action == "add") "site.add" else "site.change",
+            messages(s"$prefix.category.$action.hidden", label)
+          )
+        )
+      }
+    }
 
     (
       label,
       Some(value.getOrElse(messages("site.notProvided"))),
-      Seq(
-        (
-          url,
-          if (action == "add") "site.add" else "site.change",
-          messages(s"$prefix.category.$action.hidden", label)
-        )
-      )
+      actionButton
     )
   }
 
   def categoryRows(
     answers: UserAnswers,
-    config: ConfigPurchaseOrImportMapping
+    config: ConfigPurchaseOrImportMapping,
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Seq[Row] = {
     val importType = answers.get(ImportTypePage)
     val country = CountryCode.findCountryCode(answers)
@@ -100,7 +119,8 @@ object CheckYourImportDetailsSummary {
     val typeRow = row(
       "importType",
       importType.map(value => messages(s"importType.$value")),
-      routes.ImportTypeController.onPageLoad(CheckMode).url
+      routes.ImportTypeController.onPageLoad(CheckMode).url,
+      viewOnly
     )
 
     val subCodeOptions = (
@@ -131,7 +151,8 @@ object CheckYourImportDetailsSummary {
           text(answers.get(DescribeItemsOnImportDocPage)),
           routes.DescribeItemsOnImportDocController
             .onPageLoad(CheckMode)
-            .url
+            .url,
+          viewOnly
         )
       )
     } else {
@@ -155,7 +176,8 @@ object CheckYourImportDetailsSummary {
               selection(selectedSubCode, subCodeOptions, config),
               routes.ImportSubCodeController
                 .onPageLoad(selectedType.toString, CheckMode)
-                .url
+                .url,
+              viewOnly
             )
           )
         }
@@ -186,7 +208,8 @@ object CheckYourImportDetailsSummary {
               options,
               config
             ),
-            subCategoryUrl(slug)
+            subCategoryUrl(slug),
+            viewOnly
           )
         )
       ).getOrElse(Seq.empty)
@@ -195,7 +218,7 @@ object CheckYourImportDetailsSummary {
     }
   }
 
-  def documentRows(answers: UserAnswers)(implicit
+  def documentRows(answers: UserAnswers, viewOnly: Boolean = false)(implicit
     messages: Messages
   ): Seq[Row] = {
     val sadAnswer = answers.get(SadReferenceCheckPage)
@@ -203,7 +226,8 @@ object CheckYourImportDetailsSummary {
     val sadRow = row(
       "sad",
       sadAnswer.map(value => messages(if (value) "site.yes" else "site.no")),
-      routes.SadReferenceCheckController.onPageLoad(CheckMode).url
+      routes.SadReferenceCheckController.onPageLoad(CheckMode).url,
+      viewOnly
     )
 
     val referenceRows = sadAnswer.toSeq.map {
@@ -211,21 +235,23 @@ object CheckYourImportDetailsSummary {
         row(
           "sadReference",
           text(answers.get(SadReferenceNumberPage)),
-          routes.SadReferenceNumberController.onPageLoad(CheckMode).url
+          routes.SadReferenceNumberController.onPageLoad(CheckMode).url,
+          viewOnly
         )
 
       case false =>
         row(
           "documentInformation",
           text(answers.get(ImportDetailsInfoPage)),
-          routes.ImportDetailsInfoController.onPageLoad(CheckMode).url
+          routes.ImportDetailsInfoController.onPageLoad(CheckMode).url,
+          viewOnly
         )
     }
 
-    Seq(sadRow) ++ referenceRows ++ Seq(rowImportDate(answers))
+    Seq(sadRow) ++ referenceRows ++ Seq(rowImportDate(answers, viewOnly))
   }
 
-  def rowImportDate(answers: UserAnswers)(implicit
+  def rowImportDate(answers: UserAnswers, viewOnly: Boolean = false)(implicit
     messages: Messages
   ): Row = {
     implicit val lang: Lang = messages.lang
@@ -235,22 +261,25 @@ object CheckYourImportDetailsSummary {
       answers
         .get(ImportDatePage)
         .map(_.format(DateTimeFormats.dateTimeFormat())),
-      routes.ImportDateController.onPageLoad(CheckMode).url
+      routes.ImportDateController.onPageLoad(CheckMode).url,
+      viewOnly
     )
   }
 
-  def rowSupplierName(answers: UserAnswers)(implicit
+  def rowSupplierName(answers: UserAnswers, viewOnly: Boolean = false)(implicit
     messages: Messages
   ): Row =
     row(
       "supplierName",
       text(answers.get(ImportSuppliersNamePage)),
-      routes.ImportSuppliersNameController.onPageLoad(CheckMode).url
+      routes.ImportSuppliersNameController.onPageLoad(CheckMode).url,
+      viewOnly
     )
 
   def rowSupplierAddress(
     answers: UserAnswers,
-    supplierCountries: Map[String, String]
+    supplierCountries: Map[String, String],
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Row = {
     val value = answers
       .get(ImportSupplierAddressPage)
@@ -272,7 +301,8 @@ object CheckYourImportDetailsSummary {
     row(
       "supplierAddress",
       value,
-      routes.ImportSupplierAddressController.onPageLoad(CheckMode).url
+      routes.ImportSupplierAddressController.onPageLoad(CheckMode).url,
+      viewOnly
     )
   }
 
@@ -287,7 +317,8 @@ object CheckYourImportDetailsSummary {
 
   def amountRows(
     answers: UserAnswers,
-    currencyConfig: CurrencyConfig
+    currencyConfig: CurrencyConfig,
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Seq[Row] = {
     val currencies = CountryCode
       .findCountryCode(answers)
@@ -316,7 +347,8 @@ object CheckYourImportDetailsSummary {
                 currency.symbol
               )
             ),
-            routes.ImportCurrencyController.onPageLoad(CheckMode).url
+            routes.ImportCurrencyController.onPageLoad(CheckMode).url,
+            viewOnly
           )
         )
       } else {
@@ -327,17 +359,20 @@ object CheckYourImportDetailsSummary {
       row(
         "amountWithoutVat",
         amount(answers.get(TotalAmountWithoutVatPage), selectedCurrency),
-        routes.TotalAmountWithoutVatController.onPageLoad(CheckMode).url
+        routes.TotalAmountWithoutVatController.onPageLoad(CheckMode).url,
+        viewOnly
       ),
       row(
         "vatPaid",
         amount(answers.get(TotalVatPaidImportPage), selectedCurrency),
-        routes.TotalVatPaidImportController.onPageLoad(CheckMode).url
+        routes.TotalVatPaidImportController.onPageLoad(CheckMode).url,
+        viewOnly
       ),
       row(
         "vatClaim",
         amount(answers.get(ImportTotalVatClaimPage), selectedCurrency),
-        routes.TotalVatClaimController.onPageLoad(CheckMode).url
+        routes.TotalVatClaimController.onPageLoad(CheckMode).url,
+        viewOnly
       )
     )
   }
@@ -346,19 +381,20 @@ object CheckYourImportDetailsSummary {
     answers: UserAnswers,
     config: ConfigPurchaseOrImportMapping,
     currencyConfig: CurrencyConfig,
-    supplierCountries: Map[String, String]
+    supplierCountries: Map[String, String],
+    viewOnly: Boolean = false
   )(implicit messages: Messages): Seq[Section] =
     Seq(
       s"$prefix.importCategory" ->
-        categoryRows(answers, config),
+        categoryRows(answers, config, viewOnly),
       s"$prefix.importDocumentDetails" ->
-        documentRows(answers),
+        documentRows(answers, viewOnly),
       s"$prefix.supplierDetails" ->
         Seq(
-          rowSupplierName(answers),
-          rowSupplierAddress(answers, supplierCountries)
+          rowSupplierName(answers, viewOnly),
+          rowSupplierAddress(answers, supplierCountries, viewOnly)
         ),
       s"$prefix.importAmounts" ->
-        amountRows(answers, currencyConfig)
+        amountRows(answers, currencyConfig, viewOnly)
     )
 }

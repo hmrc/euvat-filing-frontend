@@ -26,7 +26,7 @@ import play.api.data.FormError
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import play.api.{Configuration, Logger}
-import queries.{ClaimDetailsAmendedQuery, ClaimDetailsCompletedQuery}
+import queries.{ClaimDetailsAmendedQuery, ClaimDetailsCompletedQuery, JourneyAppIdQuery, JourneyVrnQuery}
 import repositories.SessionRepository
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.claim.BusinessActivityCodeTwoView
@@ -127,7 +127,10 @@ class BusinessActivityCodeTwoController @Inject() (
               case models.NormalMode =>
                 if (page3.contains("ba3Page")) Redirect(routes.BusinessActivityThreeController.onPageLoad().url)
                 else Redirect(routes.BusinessActivityTwoController.onPageLoad(NormalMode).url)
-              case AmendMode => Redirect(controllers.routes.IndexController.onPageLoad()) // TODO amend journey
+              case AmendMode =>
+                val vrn = updatedAnswers2.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+                val appId = updatedAnswers2.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+                Redirect(controllers.routes.IndexController.onPageLoad(vrn, appId)) // TODO RA10.1: default to the amend summary page once built
             }
           }
         }

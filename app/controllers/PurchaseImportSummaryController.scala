@@ -49,8 +49,7 @@ class PurchaseImportSummaryController @Inject() (
   currencyConfig: CurrencyConfig,
   sessionRepository: SessionRepository,
   navigator: Navigator,
-  service: EuVatRefundsService,
-  viewDetails: CheckYourPurchaseDetailsView
+  service: EuVatRefundsService
 )(using ExecutionContext)
     extends FrontendBaseController
     with Logging

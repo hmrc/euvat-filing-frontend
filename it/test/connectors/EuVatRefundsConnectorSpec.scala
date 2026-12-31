@@ -1348,7 +1348,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
       when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(204, "")))
 
-      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe ()
 
       verify(mockHttp).delete(url"$baseUrl/133/delete-upload/ref-123")
     }
@@ -1358,7 +1358,7 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       when(mockHttp.delete(any())(any())).thenReturn(mockRequestBuilder)
       when(mockRequestBuilder.execute[HttpResponse](any(), any())).thenReturn(Future.successful(HttpResponse(404, "")))
 
-      connector.deleteUpload(133L, "ref-123").futureValue shouldBe (())
+      connector.deleteUpload(133L, "ref-123").futureValue shouldBe ()
     }
 
     "fail when the backend returns an error" in {
@@ -1405,4 +1405,48 @@ class EuVatRefundsConnectorSpec extends AnyWordSpec with Matchers with MockitoSu
       }
     }
   }
+
+  "EuVatRefundsConnector.getApplicationHeader" should {
+    val expectedResponse: GetApplicationHeaderResponse = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
+
+    "call the correct URL and return the expected response" in {
+      reset(mockHttp, mockRequestBuilder)
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[GetApplicationHeaderResponse](any(), any()))
+        .thenReturn(Future.successful(expectedResponse))
+
+      val result = connector.getApplicationHeader(133L).futureValue
+
+      result shouldBe expectedResponse
+
+      verify(mockHttp).get(url"$baseUrl/get-application-header/133")
+      verify(mockRequestBuilder).execute[GetApplicationHeaderResponse](any(), any())
+    }
+
+    "propagate failures from the HTTP client" in {
+      val failure = new RuntimeException("boom")
+
+      when(mockHttp.get(any())(any())).thenReturn(mockRequestBuilder)
+      when(mockRequestBuilder.execute[GetApplicationHeaderResponse](any(), any()))
+        .thenReturn(Future.failed(failure))
+
+      whenReady(connector.getApplicationHeader(133L).failed) { ex =>
+        ex shouldBe failure
+      }
+    }
+  }
+
 }

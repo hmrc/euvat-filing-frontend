@@ -18,5 +18,5 @@ package models.requests
 
 import play.api.mvc.{Request, WrappedRequest}
 
-case class IdentifierRequest[A](request: Request[A], userId: String, identifierKey: String, identifierValue: String)
+case class IdentifierRequest[A](request: Request[A], userId: String, identifierKey: String, identifierValue: String, isAgent: Boolean = false)
     extends WrappedRequest[A](request)

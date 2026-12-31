@@ -29,7 +29,7 @@ import pages.imports.*
 import pages.purchase.*
 import pages.supportingdocuments.{AnyDocumentsPage, BeforeYouStartSupportingDocsPage}
 import play.api.mvc.Call
-import queries.PurchaseImportTotalItemsQuery
+import queries.{JourneyAppIdQuery, JourneyVrnQuery, PurchaseImportTotalItemsQuery}
 
 import javax.inject.{Inject, Singleton}
 
@@ -94,7 +94,13 @@ class Navigator @Inject() (
     case AccountHolderPage                 => _ => controllers.bankdetails.routes.BankDetailsController.onPageLoad(NormalMode)
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
     case SubmitClaimDeclarationPage        => _ => routes.SubmitClaimSuccessfulController.onPageLoad
-    case _                                 => _ => controllers.routes.IndexController.onPageLoad()
+    case _ =>
+      userAnswers =>
+        routes.IndexController
+          .onPageLoad(
+            userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Missing or invalid Vrn")),
+            userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Missing or invalid appId"))
+          )
   }
 
   private val checkRoutes: Page => UserAnswers => Call = {
@@ -139,12 +145,21 @@ class Navigator @Inject() (
     case AccountHolderPage                 => _ => controllers.bankdetails.routes.BankDetailsController.onPageLoad(CheckMode)
     case BankDetailsPage                   => _ => controllers.bankdetails.routes.CheckYourBankDetailsController.onPageLoad()
     case SubmitClaimDeclarationPage        => _ => routes.JourneyRecoveryController.onPageLoad()
-    case _                                 => _ => controllers.routes.IndexController.onPageLoad()
+    case _ =>
+      userAnswers =>
+        routes.IndexController
+          .onPageLoad(
+            userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Missing or invalid Vrn")),
+            userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Missing or invalid appId"))
+          )
   }
 
   private val amendRoutes: Page => UserAnswers => Call = {
     // TODO RA10.1: default to the amend summary page once built
-    case _ => _ => controllers.routes.IndexController.onPageLoad()
+    _ => userAnswers =>
+      val vrn = userAnswers.get(JourneyVrnQuery).getOrElse(throw new IllegalAccessException("Invalid or missing VRN"))
+      val appId = userAnswers.get(JourneyAppIdQuery).getOrElse(throw new IllegalStateException("Invalid or missing VRN"))
+      controllers.routes.IndexController.onPageLoad(vrn, appId)
   }
 
   private def navigateFromPurchaseOrImportPage(userAnswers: UserAnswers): Call =
